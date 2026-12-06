@@ -1,7 +1,8 @@
 /* 家屬端｜家屬關心頁
  *
  * 只回答家屬最常問的兩件事：「這週睡得好不好」「今天狀況怎麼樣」。
- * 資料來自 js/shared/demo-data.js（目前是示範資料，還沒接上資料庫）。
+ * 沒登入時用 js/shared/demo-data.js 的示範資料；登入後用資料庫算好的每日統計（CareMasterDB.familyDaily），
+ * 家屬只拿得到次數，看不到護理紀錄原文。
  */
 
 // ==========================================================================
@@ -33,6 +34,11 @@ function pastDates(n) {
 // 今天的資料在 hourlyRecords（即時，只算真的有存檔、execTime 有值的），
 // 過去的資料在 historyByDate（示範歷史種子）；統一整理成 { sleep, activity } 天數統計
 function getMentalCounts(dateStr) {
+  // 登入後：直接用資料庫算好的次數
+  if (CareMasterDB.familyDaily) {
+    const d = CareMasterDB.familyDaily[dateStr] || {};
+    return { sleep: d.sleep || 0, activity: d.activity || 0 };
+  }
   const today = getTodayDateStr();
   if (dateStr === today) {
     const recs = Object.values(CareMasterDB.hourlyRecords || {}).filter(r => r.mental && r.mental.execTime);
@@ -60,7 +66,9 @@ function renderFamilyView() {
 
   const todayCounts = getMentalCounts(getTodayDateStr());
   const recs = Object.values(CareMasterDB.hourlyRecords || {});
-  const hasFood = recs.some(r => (r.water && Number(r.water.actual) > 0) || (r.milk && (Number(r.milk.actualDM) > 0 || Number(r.milk.actualLowRes) > 0)));
+  const hasFood = CareMasterDB.familyDaily
+    ? ((CareMasterDB.familyDaily[getTodayDateStr()] || {}).foodMl || 0) > 0
+    : recs.some(r => (r.water && Number(r.water.actual) > 0) || (r.milk && (Number(r.milk.actualDM) > 0 || Number(r.milk.actualLowRes) > 0)));
 
   // ── 今日一句話摘要：純粹用資料組句子，不引用任何原始交班文字 ──
   let summary;

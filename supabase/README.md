@@ -6,6 +6,7 @@
 | `schema.sql` | 建立全部資料表、權限規則、稽核紀錄。可重複執行 |
 | `demo-seed.sql` | 示範資料：把你的帳號設成管理者，建立病人「奶奶」與 7 天紀錄 |
 | `patches/001-website-access.sql` | 給已經建好的資料庫補上網站要用的權限和欄位（新建的不用跑，schema.sql 已經包含） |
+| `patches/002-all-features.sql` | 排班、人員名單、採購、聊天室、傷口藥膏、預排指定、補充資訊、家屬統計（新建的不用跑） |
 | `tools/add-user.sql` | 新增護理師／家屬並指派給病人 |
 | `tools/reset-demo.sql` | 清空所有病人資料（測試用，帳號保留） |
 

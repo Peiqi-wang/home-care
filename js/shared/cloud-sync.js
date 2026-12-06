@@ -6,11 +6,12 @@
    ・已登入  ：頁面開始前先從資料庫載入真實資料，蓋掉 demo-data.js 的假資料；
                之後每隔 1 秒比對一次資料，有變動就寫回資料庫（存檔按鈕按下時立即寫）
 
-   目前已接上資料庫的項目：
+   接上資料庫的項目：
      每小時照護紀錄（20 項）、歷史紀錄、生命徵象圖表、每日 I/O 總表、
-     今日待辦／培雅指定任務、交班紀錄、固定處置（換管）、照護指引、後台設定
-   尚未接上（仍為示範資料、重新整理會還原）：
-     排班表、採購清單、聊天室、AI 訓練規則、傷口塗藥歷程
+     今日待辦／培雅指定任務、交班紀錄、固定處置（換管）、照護指引、後台設定、
+     排班表、護理人員名單、採購清單、聊天室、AI 訓練規則、傷口與塗藥紀錄、藥膏清單、
+     培雅預排的時段指定、補充資訊、培雅調整紀錄、家屬頁的每日統計
+   （patches/002 還沒跑的話，後面這幾項會先維持示範資料，不會壞掉）
    ========================================================================== */
 (function () {
   "use strict";
@@ -79,10 +80,18 @@
   function release() {
     released = true;
     document.addEventListener = origAdd;
+    if (PAGE === "family.html") {
+      // 家屬頁只看不改，不用自動存檔和即時同步
+      queued.forEach(fn => { try { fn.call(document, new Event("DOMContentLoaded")); } catch (e) { console.error(e); } });
+      document.documentElement.classList.remove("cloud-loading");
+      return;
+    }
     installPageHooks();
+    applySupplementNotes();
     queued.forEach(fn => { try { fn.call(document, new Event("DOMContentLoaded")); } catch (e) { console.error(e); } });
     document.documentElement.classList.remove("cloud-loading");
     takeSnapshots();
+    markAppliedAssignments();
     setInterval(tick, 1000);
     origAdd("visibilitychange", () => { if (document.visibilityState === "hidden") tick(); });
     subscribeRealtime();
@@ -105,7 +114,8 @@
       if (!pats.length) throw new Error("目前沒有可存取的病人資料（請管理者先建立病人資料，或把你指派給病人）");
       Cloud.patient = pats[0];
 
-      await loadAll();
+      if (PAGE === "family.html") await loadFamily();
+      else await loadAll();
     } catch (e) {
       console.error(e);
       Cloud.lastError = e;
@@ -244,6 +254,7 @@
      載入全部資料
      ====================================================================== */
   const PID = () => Cloud.patient.id;
+  const CONFIG_FIELDS = ["ivPresetOptions", "peiyaMedications", "extraSymptomOptions", "itemCategoryOverrides", "aiTrainingRules"];
   const profileName = {};   // uuid → 顯示名稱
   const care = { rowByKey: {} };   // `${hh}|${itemKey}` → care_records.id（今天）
 
@@ -278,8 +289,7 @@
     profileName[Cloud.me.id] = Cloud.me.display_name;
     const admin = members.find(m => m.profiles && m.profiles.role === "admin");
     if (admin) DB.patient.supervisor = admin.profiles.display_name;
-    const nurseNames = members.filter(m => m.profiles && m.profiles.role === "nurse").map(m => m.profiles.display_name);
-    nurseNames.forEach(n => { if (!DB.staffList.includes(n)) { DB.staffList.push(n); if (DB.staffProfiles) DB.staffProfiles.push({ id: "st-" + n, name: n, active: true }); } });
+    Cloud.nurseNames = members.filter(m => m.profiles && m.profiles.role === "nurse").map(m => m.profiles.display_name);
 
     // ---- 今天的每小時紀錄 ----
     blankHourRecords();
@@ -311,10 +321,11 @@
 
     // ---- 後台設定、照護指引 ----
     const conf = (cfg && cfg.config) || {};
-    ["ivPresetOptions", "peiyaMedications", "extraSymptomOptions", "itemCategoryOverrides"].forEach(f => {
+    CONFIG_FIELDS.forEach(f => {
       if (conf[f] !== undefined) DB[f] = conf[f];
     });
     if (!conf.peiyaMedications) DB.peiyaMedications = [];
+    if (!conf.aiTrainingRules) DB.aiTrainingRules = [];
     DB.houseworks = guides.map(g => ({ id: g.id, task: g.content, done: false }));
 
     // ---- 藥物醫囑（資料庫的醫囑 ＋ 培雅在後台設定的藥物） ----
@@ -345,23 +356,26 @@
     });
 
     // ---- 固定處置（換管） ----
-    if (tubes.length) {
-      const current = tubes.filter(t => !t.removed_on);
-      DB.disposals = current.map(t => {
-        const hist = tubes.filter(x => x.kind === t.kind).map(x => ({
-          changedAt: `${x.inserted_on} ${localHm(x.created_at)}`, operator: profileName[x.created_by] || "", note: x.note || "常規更換"
-        }));
-        return {
-          id: t.id, dbId: t.id, name: t.kind, cycle: t.cycle_label || `每 ${t.change_interval_days} 天`,
-          cycleDays: t.change_interval_days, verb: t.verb || "更換", lastDate: t.inserted_on,
-          nextDate: t.next_change_on, daysLeft: null, history: hist
-        };
-      });
-    }
+    buildDisposals(tubes);
 
-    // 示範用的聊天室、培雅調整紀錄先清空，避免和真實資料混在一起
-    DB.peiyaAdjustmentHistory = [];
-    DB.pendingHourAssignments = [];
+    // 排班、採購、聊天室、傷口…（在下面「其他功能」那一段）
+    await loadExtras();
+  }
+
+  // 換管紀錄：每一種管路取還沒移除的那筆當「目前」，同種類的全部當歷史
+  function buildDisposals(tubes) {
+    if (!tubes.length) return;
+    const current = tubes.filter(t => !t.removed_on);
+    CareMasterDB.disposals = current.map(t => {
+      const hist = tubes.filter(x => x.kind === t.kind).map(x => ({
+        changedAt: `${x.inserted_on} ${localHm(x.created_at)}`, operator: profileName[x.created_by] || "", note: x.note || "常規更換"
+      }));
+      return {
+        id: t.id, dbId: t.id, name: t.kind, cycle: t.cycle_label || `每 ${t.change_interval_days} 天`,
+        cycleDays: t.change_interval_days, verb: t.verb || "更換", lastDate: t.inserted_on,
+        nextDate: t.next_change_on, daysLeft: null, history: hist
+      };
+    });
   }
 
   // 用量測紀錄組出圖表要的資料
@@ -442,7 +456,7 @@
   /* ======================================================================
      比對與寫回
      ====================================================================== */
-  const snap = { items: {}, tasks: {}, disposals: {}, handover: {}, config: "", guides: {} };
+  const snap = { items: {}, tasks: {}, disposals: {}, handover: {}, config: "", guides: {}, roster: {}, schedule: {}, slots: {}, shop: {}, assign: {}, ointments: "", wounds: {} };
 
   // 待辦內容的比對用字串
   function taskKey(t) { return JSON.stringify([t.title, t.note || "", t.date || "", t.time, !!t.done, !!t.isUrgent]); }
@@ -451,7 +465,8 @@
     const DB = CareMasterDB;
     return JSON.stringify({
       ivPresetOptions: DB.ivPresetOptions || [], peiyaMedications: (DB.peiyaMedications || []).map(m => { const o = Object.assign({}, m); delete o.addedByPeiya; return o; }),
-      extraSymptomOptions: DB.extraSymptomOptions || [], itemCategoryOverrides: DB.itemCategoryOverrides || {}
+      extraSymptomOptions: DB.extraSymptomOptions || [], itemCategoryOverrides: DB.itemCategoryOverrides || {},
+      aiTrainingRules: DB.aiTrainingRules || []
     });
   }
 
@@ -468,6 +483,7 @@
     snap.config = configPayload();
     snap.guides = {};
     (DB.houseworks || []).forEach(g => { snap.guides[g.id] = g.task; });
+    takeExtraSnapshots();
   }
 
   let busy = null, pending = false;
@@ -476,6 +492,7 @@
     try {
       const DB = CareMasterDB;
       for (const h of Object.keys(DB.hourlyRecords)) for (const k of ITEM_KEYS) if (snap.items[`${h}|${k}`] !== itemSnapshot(DB.hourlyRecords[h], k)) return true;
+      if (has.chat && (DB.chatMessages || []).some(m => !m.dbId)) return true;
     } catch (e) {}
     return false;
   }
@@ -490,6 +507,7 @@
         await syncDisposals();
         await syncHandover();
         if (Cloud.me.role === "admin") { await syncConfig(); await syncGuides(); }
+        await syncExtras();
       } catch (e) {
         console.error(e);
         setPill("err", "雲端儲存失敗，稍後自動重試：" + (e.message || e));
@@ -740,6 +758,384 @@
   }
 
   /* ======================================================================
+     其他功能：排班、人員名單、採購、聊天室、傷口、藥膏清單、
+     培雅預排的時段指定、補充資訊、培雅調整紀錄
+     （這些表是 patches/002 加的；還沒跑 patch 的話，對應功能先維持示範資料）
+     ====================================================================== */
+  const has = {};   // 哪些功能有成功從資料庫載入（有才會自動存回去）
+  const EXTRA_TABLES = new Set(["shifts", "staff_roster", "shopping_items", "wounds", "wound_assessments", "hour_assignments", "option_lists", "team_notes"]);
+  const SLOT_HOURS = { "00-08": ["00", "08", 0], "08-20": ["08", "20", 0], "20-24": ["20", "00", 1] };   // 開始、結束、結束是不是隔天
+  let supplementFromCloud = null;
+  let loadedAssignments = [];
+
+  // 護理師頁打開時會把「今天」的預排指定套進每小時紀錄（在快照之前就做了），
+  // 這裡把那幾個時段標成「有改過」，下一秒才會真的存上去
+  function markAppliedAssignments() {
+    const left = new Set((CareMasterDB.pendingHourAssignments || []).map(a => a.id));
+    loadedAssignments.forEach(a => {
+      if (left.has(a.id)) return;
+      const item = a.type === "water" ? "water" : a.type === "milk" ? "milk" : "_hour";
+      delete snap.items[`${a.hour}|${item}`];
+    });
+  }
+
+  // 查詢失敗（通常是 patch 還沒跑、表不存在）就回傳 null，不讓整頁壞掉
+  async function soft(builder) {
+    try { return await q(builder); } catch (e) { console.warn("[cloud] 略過：", e.message); return null; }
+  }
+  // 「2026-12-06」＋「08:00」→ 資料庫用的時間
+  const isoAt = (dateStr, hm) => new Date(`${dateStr}T${hm}:00`).toISOString();
+  // 今天的顯示「14:05」，其他天顯示「12/05 14:05」
+  function chatTime(iso) {
+    const d = new Date(iso);
+    return ymd(d) === todayStr() ? localHm(iso) : `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${localHm(iso)}`;
+  }
+  // 只接受 2026-12-06 這種完整日期
+  const validDate = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? v : null;
+
+  async function loadExtras() {
+    const sb = Cloud.sb, pid = PID(), DB = CareMasterDB, today = todayStr();
+    const from = new Date(); from.setDate(from.getDate() - 14); from.setHours(0, 0, 0, 0);
+    const to = new Date(); to.setDate(to.getDate() + 90); to.setHours(0, 0, 0, 0);
+    const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
+
+    const [roster, shifts, shop, chat, assigns, supp, adjusts, opts, wounds, woundLogs] = await Promise.all([
+      soft(sb.from("staff_roster").select("id, name, active, sort_order").eq("patient_id", pid).is("removed_at", null).order("sort_order").order("created_at")),
+      soft(sb.from("shifts").select("id, label, starts_at, staff_name").eq("patient_id", pid).gte("starts_at", from.toISOString()).lt("starts_at", to.toISOString())),
+      soft(sb.from("shopping_items").select("*").eq("patient_id", pid).is("cancelled_at", null).or(`done.eq.false,done_at.gte.${weekAgo}`).order("created_at")),
+      soft(sb.from("chat_messages").select("id, sender_name, sender_role, body, created_at").eq("patient_id", pid).order("created_at", { ascending: false }).limit(200)),
+      soft(sb.from("hour_assignments").select("*").eq("patient_id", pid).is("applied_at", null).gte("target_date", today).order("target_date")),
+      soft(sb.from("team_notes").select("id, body, data, created_at").eq("patient_id", pid).eq("kind", "supplement").order("created_at", { ascending: false }).limit(100)),
+      soft(sb.from("team_notes").select("id, data, created_at").eq("patient_id", pid).eq("kind", "adjustment").gte("created_at", dayStartIso(-30)).order("created_at")),
+      soft(sb.from("option_lists").select("list_key, items").eq("patient_id", pid)),
+      soft(sb.from("wounds").select("id, site, first_noted, healed_on, ointments, created_at").eq("patient_id", pid).order("created_at")),
+      soft(sb.from("wound_assessments").select("id, wound_id, assessed_at, ointments, recorded_by").eq("patient_id", pid).is("voided_at", null).order("assessed_at", { ascending: false }).limit(1000))
+    ]);
+
+    // ---- 護理人員名單：資料庫的名單＋有帳號的護理師（沒在名單上的自動補進去） ----
+    has.roster = roster !== null;
+    if (has.roster) {
+      DB.staffProfiles = roster.map(r => ({ id: r.id, dbId: r.id, name: r.name, active: r.active }));
+      (Cloud.nurseNames || []).forEach(n => { if (!DB.staffProfiles.some(p => p.name === n)) DB.staffProfiles.push({ id: "st-" + n, name: n, active: true }); });
+      DB.staffList = DB.staffProfiles.map(p => p.name);
+    }
+
+    // ---- 排班：日期 → 三個時段各是誰 ----
+    has.schedule = shifts !== null;
+    if (has.schedule) {
+      DB.scheduleByDate = {};
+      shifts.forEach(r => {
+        const ds = ymd(new Date(r.starts_at));
+        if (!SLOT_HOURS[r.label]) return;
+        (DB.scheduleByDate[ds] = DB.scheduleByDate[ds] || { "00-08": "", "08-20": "", "20-24": "" })[r.label] = r.staff_name || "";
+      });
+      const todaySched = DB.scheduleByDate[today] || {};
+      Object.keys(DB.staffSlots).forEach(k => { DB.staffSlots[k].nurse = todaySched[k] || "未排班"; });
+    }
+
+    // ---- 採購清單（完成超過 7 天的就不載入了） ----
+    has.shopping = shop !== null;
+    if (has.shopping) {
+      DB.shoppingList = shop.map(r => ({
+        id: r.id, dbId: r.id, item: r.item, start: r.start_on || "", end: r.end_on || "",
+        done: r.done, doneAt: r.done_at ? new Date(r.done_at).getTime() : null, addedBy: r.added_by_name || ""
+      }));
+    }
+
+    // ---- 聊天室（最近 200 則） ----
+    has.chat = chat !== null;
+    if (has.chat) {
+      DB.chatMessages = chat.reverse().map(m => ({
+        dbId: m.id, sender: m.sender_role, name: m.sender_name, time: chatTime(m.created_at), text: m.body, read: true
+      }));
+    }
+
+    // ---- 培雅預排的時段指定（還沒到那天、還沒套用的） ----
+    has.assign = assigns !== null;
+    if (has.assign) {
+      DB.pendingHourAssignments = assigns.map(r => ({
+        id: r.id, dbId: r.id, date: r.target_date, hour: r.hour, type: r.kind, typeLabel: r.kind_label || "",
+        value: r.value, assignedAt: r.assigned_at || "", applied: false
+      }));
+      snap.assign = {};
+      DB.pendingHourAssignments.forEach(a => { snap.assign[a.id] = a.dbId; });
+      loadedAssignments = DB.pendingHourAssignments.slice();
+    }
+
+    // ---- 培雅的補充資訊（頁面的變數要等頁面載完才能設，見 applySupplementNotes） ----
+    has.supplement = supp !== null;
+    if (has.supplement) supplementFromCloud = supp.map(n => ({ dbId: n.id, time: (n.data && n.data.time) || chatTime(n.created_at), text: n.body || "" }));
+
+    // ---- 培雅調整紀錄：也放回歷史紀錄裡（source = peiya） ----
+    has.adjust = adjusts !== null;
+    if (has.adjust) {
+      DB.peiyaAdjustmentHistory = adjusts.map(r => Object.assign({}, r.data, { dbId: r.id }));
+      DB.peiyaAdjustmentHistory.forEach(e => {
+        if (!e.date) return;
+        const changed = e.previousValue !== null && e.previousValue !== "" && String(e.previousValue) !== String(e.newValue);
+        const list = DB.historyByDate[e.date] = DB.historyByDate[e.date] || [];
+        list.push({
+          date: e.date, time: String(e.timestamp || "").split(" ")[1] || "", type: `培雅調整：${e.typeLabel || ""}`,
+          category: "培雅指定任務", content: `${e.targetTime} ${e.typeLabel || ""} ${changed ? `${e.previousValue} → ${e.content}` : e.content}`,
+          operator: e.adjustedBy || "", source: "peiya", itemKey: e.type
+        });
+      });
+    }
+
+    // ---- 護理師也能改的選項清單（藥膏） ----
+    has.options = opts !== null;
+    if (has.options) {
+      const oint = opts.find(o => o.list_key === "ointments");
+      if (oint && Array.isArray(oint.items)) DB.availableOintments = oint.items;
+    }
+
+    // ---- 傷口與每次塗藥紀錄（新的在前面） ----
+    has.wounds = wounds !== null && woundLogs !== null;
+    if (has.wounds) {
+      DB.wounds = wounds.map(w => ({
+        id: w.id, dbId: w.id, location: w.site, status: w.healed_on ? "已癒合" : "未癒合",
+        createdDate: w.first_noted || ymd(new Date(w.created_at)), healedDate: w.healed_on, ointments: w.ointments || [],
+        history: woundLogs.filter(a => a.wound_id === w.id).map(a => ({
+          dbId: a.id, date: ymd(new Date(a.assessed_at)), time: localHm(a.assessed_at),
+          ointments: a.ointments || [], operator: profileName[a.recorded_by] || ""
+        }))
+      }));
+    }
+  }
+
+  // 補充資訊是培雅頁自己宣告的變數，頁面程式跑完才能把雲端的內容放進去
+  function applySupplementNotes() {
+    if (!supplementFromCloud) return;
+    try { if (typeof peiyaSupplementNotes !== "undefined") peiyaSupplementNotes = supplementFromCloud; } catch (e) {}
+  }
+
+  // 排班改了今天的人，頂部的值班人員也要跟著換
+  function syncStaffSlotsToPage() {
+    const DB = CareMasterDB, s = (DB.scheduleByDate || {})[todayStr()] || {};
+    if (!has.schedule) return;
+    Object.keys(DB.staffSlots).forEach(k => { DB.staffSlots[k].nurse = s[k] || "未排班"; });
+    snap.slots = {}; Object.keys(DB.staffSlots).forEach(k => { snap.slots[k] = DB.staffSlots[k].nurse; });
+  }
+
+  // ---- 比對用的快照 ----
+  const rosterKey = (p, i) => JSON.stringify([p.name, !!p.active, i]);
+  const shopKey = s => JSON.stringify([s.item, s.start || "", s.end || "", !!s.done]);
+  const woundKey = w => JSON.stringify([w.location, w.status, w.healedDate || null, w.ointments || []]);
+  function takeExtraSnapshots() {
+    const DB = CareMasterDB;
+    snap.roster = {}; (DB.staffProfiles || []).forEach((p, i) => { if (p.dbId) snap.roster[p.id] = rosterKey(p, i); });
+    snap.schedule = {}; Object.keys(DB.scheduleByDate || {}).forEach(d => { snap.schedule[d] = JSON.stringify(DB.scheduleByDate[d]); });
+    snap.slots = {}; Object.keys(DB.staffSlots || {}).forEach(k => { snap.slots[k] = DB.staffSlots[k].nurse; });
+    snap.shop = {}; (DB.shoppingList || []).forEach(s => { if (s.dbId) snap.shop[s.id] = shopKey(s); });
+    snap.ointments = JSON.stringify(DB.availableOintments || []);
+    snap.wounds = {}; (DB.wounds || []).forEach(w => { if (w.dbId) snap.wounds[w.id] = woundKey(w); });
+  }
+
+  async function syncExtras() {
+    if (has.schedule) await syncSchedule();
+    if (has.roster && Cloud.me.role === "admin") await syncRoster();
+    if (has.shopping) await syncShopping();
+    if (has.chat) await syncChat();
+    if (has.assign) await syncAssignments();
+    if (has.supplement || has.adjust) await syncNotes();
+    if (has.options) await syncOintments();
+    if (has.wounds) await syncWounds();
+  }
+
+  // ---- 排班：有改的時段寫進 shifts（同一個開始時間只有一筆，所以用 upsert） ----
+  async function syncSchedule() {
+    const DB = CareMasterDB, today = todayStr();
+    // 護理師頁直接換「今天」的值班人員 → 也算是改了今天的排班
+    Object.keys(DB.staffSlots || {}).forEach(k => {
+      const name = DB.staffSlots[k].nurse;
+      if (name === snap.slots[k]) return;
+      snap.slots[k] = name;
+      const day = DB.scheduleByDate[today] = DB.scheduleByDate[today] || { "00-08": "", "08-20": "", "20-24": "" };
+      day[k] = name === "未排班" ? "" : name;
+    });
+    for (const d of Object.keys(DB.scheduleByDate || {})) {
+      const now = JSON.stringify(DB.scheduleByDate[d]);
+      if (snap.schedule[d] === now) continue;
+      const before = snap.schedule[d] ? JSON.parse(snap.schedule[d]) : {};
+      const rows = Object.keys(SLOT_HOURS).filter(k => (DB.scheduleByDate[d][k] || "") !== (before[k] || "")).map(k => {
+        const [s, e, nextDay] = SLOT_HOURS[k];
+        const end = new Date(`${d}T${e}:00:00`); if (nextDay) end.setDate(end.getDate() + 1);
+        return { patient_id: PID(), label: k, starts_at: isoAt(d, `${s}:00`), ends_at: end.toISOString(), staff_name: DB.scheduleByDate[d][k] || null };
+      });
+      const ok = !rows.length || await guarded(`${d} 排班`, () => q(Cloud.sb.from("shifts").upsert(rows, { onConflict: "patient_id,starts_at" })));
+      if (ok) snap.schedule[d] = now;
+    }
+  }
+
+  // ---- 人員名單（管理者）：新的新增、改的更新、刪掉的標記移除 ----
+  async function syncRoster() {
+    const list = CareMasterDB.staffProfiles || [];
+    const seen = new Set();
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i], k = rosterKey(p, i);
+      seen.add(p.id);
+      if (snap.roster[p.id] === k) continue;
+      const ok = await guarded(`人員【${p.name}】`, async () => {
+        const row = { name: p.name, active: !!p.active, sort_order: i };
+        if (p.dbId) await q(Cloud.sb.from("staff_roster").update(row).eq("id", p.dbId));
+        else p.dbId = (await q(Cloud.sb.from("staff_roster").insert(Object.assign(row, { patient_id: PID() })).select("id").single())).id;
+      });
+      if (ok) snap.roster[p.id] = k;
+    }
+    for (const id of Object.keys(snap.roster)) {
+      if (seen.has(id)) continue;
+      const ok = !isUuid(id) || await guarded("移除人員", () => q(Cloud.sb.from("staff_roster").update({ removed_at: new Date().toISOString() }).eq("id", id)));
+      if (ok) delete snap.roster[id];
+    }
+  }
+
+  // ---- 採購清單（打勾完成過 7 天會從畫面消失，但資料庫裡還在） ----
+  async function syncShopping() {
+    for (const s of CareMasterDB.shoppingList || []) {
+      const k = shopKey(s);
+      if (snap.shop[s.id] === k) continue;
+      const row = {
+        item: s.item, start_on: validDate(s.start), end_on: validDate(s.end), done: !!s.done,
+        done_at: s.done ? new Date(s.doneAt || Date.now()).toISOString() : null, done_by: s.done ? Cloud.me.id : null
+      };
+      const ok = await guarded(`採購【${s.item}】`, async () => {
+        if (s.dbId) await q(Cloud.sb.from("shopping_items").update(row).eq("id", s.dbId));
+        else s.dbId = (await q(Cloud.sb.from("shopping_items").insert(Object.assign(row, { patient_id: PID(), added_by_name: s.addedBy || Cloud.me.display_name })).select("id").single())).id;
+      });
+      if (ok) snap.shop[s.id] = k;
+    }
+  }
+
+  // ---- 聊天室：還沒送上去的訊息（沒有 dbId）就送 ----
+  async function syncChat() {
+    for (const m of CareMasterDB.chatMessages || []) {
+      if (m.dbId || m._sending) continue;
+      const role = ["peiya", "nurse", "system"].includes(m.sender) ? m.sender : "nurse";
+      if (role !== "system") m.name = Cloud.me.display_name;
+      m._sending = true;
+      const ok = await guarded("聊天訊息", async () => {
+        const row = await q(Cloud.sb.from("chat_messages").insert({
+          patient_id: PID(), sender_id: Cloud.me.id, sender_name: m.name || "", sender_role: role, body: m.text || ""
+        }).select("id").single());
+        m.dbId = row.id;
+      });
+      if (!ok) m.dbId = "rejected";   // 資料庫拒絕的就不要一直重送
+      m._sending = false;
+    }
+  }
+
+  // 別人傳來的訊息：加到聊天室，沒打開就加未讀數字
+  function receiveChat(row) {
+    const DB = CareMasterDB;
+    if ((DB.chatMessages || []).some(m => m.dbId === row.id)) return;
+    DB.chatMessages.push({ dbId: row.id, sender: row.sender_role, name: row.sender_name, time: chatTime(row.created_at), text: row.body, read: false });
+    const drawerId = PAGE === "peiya.html" ? "peiyaChatDrawer" : "chatDrawer";
+    const drawer = document.getElementById(drawerId);
+    const open = drawer && !drawer.classList.contains("hidden");
+    try {
+      if (PAGE === "peiya.html") {
+        if (open) { DB.chatMessages[DB.chatMessages.length - 1].read = true; callAll(["renderPeiyaChatMessages"]); }
+        else { peiyaChatUnreadCount++; callAll(["updatePeiyaChatBadge"]); }
+      } else if (!IS_FRAME) {
+        if (open) { DB.chatMessages[DB.chatMessages.length - 1].read = true; callAll(["renderChatMessages"]); }
+        else { chatUnreadCount++; callAll(["updateChatBadge"]); }
+      }
+    } catch (e) { console.error(e); }
+    if (!open && !IS_FRAME && row.sender_role !== "system") {
+      toast(`💬 ${row.sender_name}：${String(row.body).slice(0, 20)}`);
+      try { if (typeof window.sendDeviceNotification === "function") window.sendDeviceNotification(`💬 ${row.sender_name} 傳來新訊息`, row.body); } catch (e) {}
+    }
+  }
+
+  // ---- 培雅預排的時段指定：新的新增；從清單上消失的（當天套用了）標記已套用 ----
+  async function syncAssignments() {
+    const list = CareMasterDB.pendingHourAssignments || [];
+    const seen = new Set();
+    for (const a of list) {
+      seen.add(a.id);
+      if (a.dbId) continue;
+      const ok = await guarded(`${a.date} ${a.hour}:00 指定`, async () => {
+        a.dbId = (await q(Cloud.sb.from("hour_assignments").insert({
+          patient_id: PID(), target_date: a.date, hour: a.hour, kind: a.type, kind_label: a.typeLabel || null,
+          value: String(a.value), assigned_at: a.assignedAt || null
+        }).select("id").single())).id;
+      });
+      if (ok) snap.assign[a.id] = a.dbId;
+    }
+    for (const id of Object.keys(snap.assign)) {
+      if (seen.has(id)) continue;
+      const ok = await guarded("套用預排指定", () => q(Cloud.sb.from("hour_assignments").update({ applied_at: new Date().toISOString() }).eq("id", snap.assign[id])));
+      if (ok) delete snap.assign[id];
+    }
+  }
+
+  // ---- 補充資訊、培雅調整紀錄：只會新增 ----
+  async function syncNotes() {
+    let notes = [];
+    try { if (typeof peiyaSupplementNotes !== "undefined") notes = peiyaSupplementNotes; } catch (e) {}
+    if (has.supplement) for (const n of notes.slice().reverse()) {
+      if (n.dbId) continue;
+      const ok = await guarded("補充資訊", async () => {
+        n.dbId = (await q(Cloud.sb.from("team_notes").insert({ patient_id: PID(), kind: "supplement", body: n.text, data: { time: n.time }, written_by: Cloud.me.id }).select("id").single())).id;
+      });
+      if (!ok) n.dbId = "rejected";
+    }
+    if (has.adjust) for (const e of CareMasterDB.peiyaAdjustmentHistory || []) {
+      if (e.dbId) continue;
+      const data = Object.assign({}, e); delete data.dbId;
+      const ok = await guarded("培雅調整紀錄", async () => {
+        e.dbId = (await q(Cloud.sb.from("team_notes").insert({ patient_id: PID(), kind: "adjustment", body: e.content, data, written_by: Cloud.me.id }).select("id").single())).id;
+      });
+      if (!ok) e.dbId = "rejected";
+    }
+  }
+
+  // ---- 藥膏清單 ----
+  async function syncOintments() {
+    const now = JSON.stringify(CareMasterDB.availableOintments || []);
+    if (snap.ointments === now) return;
+    const ok = await guarded("藥膏清單", () => q(Cloud.sb.from("option_lists").upsert({ patient_id: PID(), list_key: "ointments", items: JSON.parse(now) })));
+    if (ok) snap.ointments = now;
+  }
+
+  // ---- 傷口：傷口本身有改就更新；新的塗藥紀錄就新增一筆 ----
+  async function syncWounds() {
+    for (const w of CareMasterDB.wounds || []) {
+      const k = woundKey(w);
+      if (snap.wounds[w.id] !== k) {
+        const row = { site: w.location, healed_on: w.status === "已癒合" ? (validDate(w.healedDate) || todayStr()) : null, ointments: w.ointments || [] };
+        const ok = await guarded(`傷口【${w.location}】`, async () => {
+          if (w.dbId) await q(Cloud.sb.from("wounds").update(row).eq("id", w.dbId));
+          else w.dbId = (await q(Cloud.sb.from("wounds").insert(Object.assign(row, { patient_id: PID(), first_noted: validDate(w.createdDate) || todayStr(), created_by: Cloud.me.id })).select("id").single())).id;
+        });
+        if (ok) snap.wounds[w.id] = k;
+      }
+      if (!w.dbId) continue;
+      for (const h of (w.history || []).slice().reverse()) {
+        if (h.dbId) continue;
+        const ok = await guarded(`${w.location} 塗藥紀錄`, async () => {
+          h.dbId = (await q(Cloud.sb.from("wound_assessments").insert({
+            wound_id: w.dbId, patient_id: PID(), assessed_at: isoAt(h.date, String(h.time || "00:00").slice(0, 5)),
+            ointments: h.ointments || [], recorded_by: Cloud.me.id
+          }).select("id").single())).id;
+        });
+        if (!ok) h.dbId = "rejected";
+      }
+    }
+  }
+
+  /* ======================================================================
+     家屬頁：只拿每天的統計數字（睡眠、活動、飲食），看不到護理紀錄原文
+     ====================================================================== */
+  async function loadFamily() {
+    const p = Cloud.patient;
+    CareMasterDB.patient = Object.assign({}, CareMasterDB.patient, { name: p.name });
+    const rows = await soft(Cloud.sb.rpc("family_daily", { pid: p.id, days: 7 }));
+    CareMasterDB.familyDaily = {};
+    (rows || []).forEach(r => { CareMasterDB.familyDaily[r.day] = { sleep: r.sleep, activity: r.activity, foodMl: Number(r.food_ml) || 0 }; });
+  }
+
+  /* ======================================================================
      頁面掛鉤
      ====================================================================== */
   function installPageHooks() {
@@ -777,7 +1173,9 @@
     });
 
     // 存檔後立刻寫入雲端（不用等下一秒的自動比對）
-    ["saveSingleItem", "saveHandoverNote", "toggleTodayTask", "addTaskFromAdmin", "addTodayTaskAdmin", "saveSharedConfig"].forEach(name => {
+    ["saveSingleItem", "saveHandoverNote", "toggleTodayTask", "addTaskFromAdmin", "addTodayTaskAdmin", "saveSharedConfig",
+      "sendChatMessage", "sendPeiyaChatMessage", "addShoppingItem", "toggleShoppingItem", "saveScheduleForDate", "addStaffAdmin",
+      "toggleStaffActive", "addNewWound", "onWoundStatusChange", "savePeiyaSupplementNote", "addAiTrainingRule", "submitHourAssignmentFromAdmin"].forEach(name => {
       const fn = window[name];
       if (typeof fn !== "function") return;
       window[name] = function () { const r = fn.apply(this, arguments); setTimeout(tick, 0); return r; };
@@ -818,12 +1216,15 @@
     const pid = PID();
     const ch = Cloud.sb.channel(`patient-${pid}-${PAGE}-${Math.random().toString(36).slice(2, 7)}`);
     const tables = PAGE === "peiya.html"
-      ? ["care_records", "tasks", "handover_notes", "tubes", "vitals", "intake_output"]
-      : ["tasks", "patient_config", "care_guides"];
+      ? ["care_records", "tasks", "handover_notes", "tubes", "vitals", "intake_output",
+         "shifts", "staff_roster", "shopping_items", "wounds", "wound_assessments", "team_notes", "hour_assignments", "option_lists", "chat_messages"]
+      : ["tasks", "patient_config", "care_guides",
+         "shifts", "staff_roster", "shopping_items", "wounds", "wound_assessments", "hour_assignments", "option_lists", "tubes", "chat_messages"];
     tables.forEach(t => ch.on("postgres_changes", { event: "*", schema: "public", table: t, filter: `patient_id=eq.${pid}` }, (payload) => {
       const row = payload.new || {};
-      const actor = row.recorded_by || row.written_by || row.updated_by || row.done_by || row.created_by;
+      const actor = row.updated_by || row.recorded_by || row.written_by || row.sender_id || row.done_by || row.created_by;
       if (actor && actor === Cloud.me.id) return;   // 自己剛寫的，不用重新載入
+      if (t === "chat_messages") { if (payload.eventType === "INSERT") receiveChat(row); return; }   // 聊天直接加上去，不用整個重抓
       if (t === "patient_config") lastRemoteConfigAt = Date.now();
       clearTimeout(reloadTimer);
       reloadTimer = setTimeout(() => remoteReload(t), 800);
@@ -844,13 +1245,23 @@
           CareMasterDB.todayTasks.forEach(t => { if (t.source !== "disposal") snap.tasks[t.id] = taskKey(t); });
           callAll(["renderTodayTasks", "refreshReminderBadge", "refreshOverviewStats", "renderDashboard"]);
           toast("培雅更新了任務");
+        } else if (table === "tubes") {
+          buildDisposals(await q(Cloud.sb.from("tubes").select("*").eq("patient_id", PID()).order("inserted_on")));
+          snap.disposals = {};
+          (CareMasterDB.disposals || []).forEach(d => { if (d.dbId) snap.disposals[d.id] = d.lastDate; });
+          callAll(["renderDisposals", "renderTodayTasks", "refreshReminderBadge"]);
+        } else if (EXTRA_TABLES.has(table)) {
+          await loadExtras();
+          takeExtraSnapshots();
+          syncStaffSlotsToPage();
+          callAll(["renderShopping", "renderWoundsList", "syncStaffSlotUI", "renderTodayTasks", "refreshReminderBadge", "renderDisposals"]);
         } else {
           const [cfg, guides] = await Promise.all([
             q(Cloud.sb.from("patient_config").select("config").eq("patient_id", PID()).maybeSingle()),
             q(Cloud.sb.from("care_guides").select("id, content, sort_order").eq("patient_id", PID()).order("sort_order").order("created_at"))
           ]);
           const conf = (cfg && cfg.config) || {};
-          ["ivPresetOptions", "peiyaMedications", "extraSymptomOptions", "itemCategoryOverrides"].forEach(f => { if (conf[f] !== undefined) CareMasterDB[f] = conf[f]; });
+          CONFIG_FIELDS.forEach(f => { if (conf[f] !== undefined) CareMasterDB[f] = conf[f]; });
           CareMasterDB.houseworks = guides.map(g => ({ id: g.id, task: g.content, done: false }));
           CareShared.load();
           snap.config = configPayload();
@@ -861,7 +1272,10 @@
       } else {
         await loadAll();
         takeSnapshots();
-        callAll(["renderOverviewAll", "renderAdminTasks"]);
+        applySupplementNotes();
+        callAll(["renderOverviewAll", "renderAdminTasks", "renderStaffRoster", "renderWeekScheduleOverview", "renderShiftStatus",
+                 "renderSupplementList", "renderAssignedHours", "renderAiTrainingRules"]);
+        try { if (typeof scheduleSelectedDate !== "undefined" && scheduleSelectedDate && typeof renderScheduleGrid === "function") renderScheduleGrid(scheduleSelectedDate); } catch (e) {}
       }
     } catch (e) { console.error(e); }
   }
