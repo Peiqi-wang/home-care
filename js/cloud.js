@@ -58,7 +58,7 @@
     html.cloud-loading body { visibility: hidden; }
     html.cloud-loading::after { content: "正在載入雲端資料…"; position: fixed; inset: 0; display: flex;
       align-items: center; justify-content: center; font: 600 15px system-ui, sans-serif; color: #5B4636; background: #FBF7F2; }
-    .cloud-pill { position: fixed; z-index: 9999; right: 12px; bottom: 12px; padding: 6px 12px; border-radius: 9999px;
+    .cloud-pill { position: fixed; z-index: 9999; left: 50%; transform: translateX(-50%); bottom: 10px; white-space: nowrap; padding: 6px 12px; border-radius: 9999px;
       font: 600 12px system-ui, sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.15); transition: opacity .3s; }
     .cloud-pill.ok { background: #ECFDF5; color: #047857; } .cloud-pill.saving { background: #EFF6FF; color: #1D4ED8; }
     .cloud-pill.err { background: #FEF2F2; color: #B91C1C; }`;
