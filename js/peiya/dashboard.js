@@ -109,18 +109,18 @@ function renderPeiyaDashboard() {
 
   // 照護團隊
   const nurses = [];
-  ["00-08", "08-20", "20-24"].forEach(k => { const n = CareMasterDB.staffSlots[k] && CareMasterDB.staffSlots[k].nurse; if (n && !nurses.includes(n)) nurses.push(n); });
+  ["00-08", "08-20", "20-24"].forEach(k => { const n = CareMasterDB.staffSlots[k] && CareMasterDB.staffSlots[k].nurse; if (n && n !== "未排班" && !nurses.includes(n)) nurses.push(n); });
   const team = [
     { name: "陳醫師", role: "主治醫師", av: "醫", cls: "bg-sky-100 text-sky-700", chat: false },
-    ...nurses.slice(0, 4).map(n => ({ name: n, role: n === getNurseForNow() ? "值班中" : "護理師", av: n[0], cls: "bg-honey-100 text-honey-700", chat: n === getNurseForNow() }))
+    ...nurses.slice(0, 4).map(n => ({ name: n, role: n === getNurseForNow() ? "值班中" : "護理師", av: n[0], cls: "bg-honey-100 text-honey-700", chat: n === getNurseForNow(), phone: CareMasterDB.staffPhone(n) }))
   ];
   const tl = document.getElementById("pdTeamList");
   if (tl) tl.innerHTML = team.map(m => `
     <li class="flex items-center gap-2">
       <span class="dash-avatar ${m.cls}">${pEsc(m.av)}</span>
       <span class="flex-1 min-w-0 truncate"><b class="text-walnut-800">${pEsc(m.name)}</b> <span class="text-walnut-400">（${pEsc(m.role)}）</span></span>
-      <button type="button" class="w-7 h-7 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center" title="傳訊息" onclick="${m.chat ? "togglePeiyaChatDrawer()" : "showToast('示意功能：即時通訊目前僅開放聯絡值班護理師')"}"><i data-lucide="message-circle-more" class="w-3.5 h-3.5"></i></button>
-      <button type="button" class="w-7 h-7 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center" title="撥打電話" onclick="showToast('示意功能：撥打電話')"><i data-lucide="phone" class="w-3.5 h-3.5"></i></button>
+      <button type="button" class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center flex-shrink-0" title="傳訊息" aria-label="傳訊息" onclick="${m.chat ? "togglePeiyaChatDrawer()" : "showToast('示意功能：即時通訊目前僅開放聯絡值班護理師')"}"><i data-lucide="message-circle-more" class="w-4 h-4"></i></button>
+      ${CareMasterDB.phoneButtonHtml(m.name, m.phone)}
     </li>`).join("");
   safeCreateIcons();
 }
