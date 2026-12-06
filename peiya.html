@@ -324,6 +324,21 @@
             </table>
           </div>
         </div>
+        <!-- 0914 會議：血糖＆胰島素／血氧／舒張壓 不跟主圖畫在一起，分三張小圖 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-xl border border-walnut-200 p-2.5">
+            <p class="text-[11px] font-bold text-walnut-500 mb-1">血糖 <span class="font-normal text-walnut-400">＆ 胰島素（僅顯示過去施打量）</span></p>
+            <div class="h-32"><canvas id="ovSugarChart"></canvas></div>
+          </div>
+          <div class="rounded-xl border border-walnut-200 p-2.5">
+            <p class="text-[11px] font-bold text-walnut-500 mb-1">血氧 SpO₂ <span class="font-normal text-walnut-400">%</span></p>
+            <div class="h-32"><canvas id="ovSpo2Chart"></canvas></div>
+          </div>
+          <div class="rounded-xl border border-walnut-200 p-2.5">
+            <p class="text-[11px] font-bold text-walnut-500 mb-1">舒張壓 <span class="font-normal text-walnut-400">mmHg</span></p>
+            <div class="h-32"><canvas id="ovDiaChart"></canvas></div>
+          </div>
+        </div>
       </div>
 
         <div class="dash-card dash-card--rose p-4 lg:col-span-12 min-[1360px]:col-span-3 flex flex-col">
@@ -1201,7 +1216,7 @@
     function getOverviewSeries() {
       const today = new Date();
       if (ovRange === "day") {
-        const labels = [], bt = [], hr = [], rr = [], spo2 = [], sys = [], dia = [], sugar = [];
+        const labels = [], bt = [], hr = [], rr = [], spo2 = [], sys = [], dia = [], sugar = [], insulin = [];
         let water = 0, milk = 0, ivf = 0, u = 0, st = 0, drain = 0;
         for (let i = 0; i < 24; i++) {
           const h = String(i).padStart(2, "0");
@@ -1221,10 +1236,10 @@
           labels.push(`${h}:00`);
           const bp = String(v.bp || "").split("/");
           bt.push(ovNum(v.bt)); hr.push(ovNum(v.hr)); rr.push(ovNum(v.rr)); spo2.push(ovNum(v.spo2));
-          sys.push(ovNum(bp[0])); dia.push(ovNum(bp[1])); sugar.push(ovNum(g.sugar));
+          sys.push(ovNum(bp[0])); dia.push(ovNum(bp[1])); sugar.push(ovNum(g.sugar)); insulin.push(ovNum(String(g.insulin || "").replace(/[^\d.]/g, "")));
         }
         const intake = water + milk + ivf, output = u + st + drain;
-        return { labels, bt, hr, rr, spo2, sys, dia, sugar, rangeLabel: `${ovIso(today)}（今日）`,
+        return { labels, bt, hr, rr, spo2, sys, dia, sugar, insulin, rangeLabel: `${ovIso(today)}（今日）`,
           io: [{ date: ovFmt(today), intake, output, total: intake - output }] };
       }
       const h = CareMasterDB.chartData.history30d;
@@ -1244,7 +1259,7 @@
         const output = (row.u || 0) + (row.s || 0) + (row.drain || 0);
         io.push({ date: ovFmt(dateOf(i)), intake, output, total: intake - output });
       }
-      return { labels, bt: sl(h.bt), hr: sl(h.pulse), rr: sl(h.resp), spo2: sl(h.spo2), sys: sl(h.bpSystolic), dia: sl(h.bpDiastolic), sugar: sl(h.sugar),
+      return { labels, bt: sl(h.bt), hr: sl(h.pulse), rr: sl(h.resp), spo2: sl(h.spo2), sys: sl(h.bpSystolic), dia: sl(h.bpDiastolic), sugar: sl(h.sugar), insulin: sl(h.insulin),
         rangeLabel: labels.length ? `${ovIso(dateOf(start))} ～ ${ovFmt(dateOf(end - 1))}` : "—", io: io.reverse() };
     }
 
@@ -1285,22 +1300,47 @@
       const cv = document.getElementById("ovVitalsChart");
       if (!cv || !window.Chart) return;
       const ds = (label, data, color, axis, dash) => ({ label, data, borderColor: color, backgroundColor: color, tension: 0.3, spanGaps: true, pointRadius: 2.5, borderWidth: 2, yAxisID: axis, borderDash: dash || [] });
+      const tick = { font: { size: 10 } };
+      // 主圖：只畫 體溫（藍）／心率（紅）／呼吸（黑）
       ovCharts.push(new Chart(cv, {
         type: "line",
         data: { labels: d.labels, datasets: [
-          ds("體溫 °C", d.bt, "#2563EB", "yBt"), ds("心率", d.hr, "#DC2626", "y"), ds("呼吸", d.rr, "#111827", "y"),
-          ds("血氧 %", d.spo2, "#16A34A", "y"), ds("收縮壓", d.sys, "#7C3AED", "y"), ds("舒張壓", d.dia, "#A78BFA", "y", [5, 4])
+          ds("體溫 °C", d.bt, "#2563EB", "yBt"), ds("心率 次/分", d.hr, "#DC2626", "y"), ds("呼吸 次/分", d.rr, "#111827", "y")
         ] },
         options: {
           responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
           plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
           scales: {
-            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
-            y: { position: "left", ticks: { font: { size: 10 } }, suggestedMin: 10, suggestedMax: 140 },
-            yBt: { position: "right", grid: { display: false }, suggestedMin: 35, suggestedMax: 39, ticks: { font: { size: 10 } } }
+            x: { grid: { display: false }, ticks: tick },
+            y: { position: "left", ticks: tick, suggestedMin: 10, suggestedMax: 120 },
+            yBt: { position: "right", grid: { display: false }, suggestedMin: 35, suggestedMax: 39, ticks: tick }
           }
         }
       }));
+      // 三張小圖：血糖＆胰島素／血氧／舒張壓
+      const small = (id, datasets, scales, legend) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        ovCharts.push(new Chart(el, {
+          data: { labels: d.labels, datasets },
+          options: {
+            responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
+            plugins: { legend: { display: !!legend, position: "bottom", labels: { boxWidth: 8, font: { size: 9 } } } },
+            scales: Object.assign({ x: { grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 7 } } }, scales)
+          }
+        }));
+      };
+      small("ovSugarChart", [
+        Object.assign(ds("血糖 mg/dL", d.sugar, "#B45309", "y"), { type: "line" }),
+        { type: "bar", label: "胰島素 U", data: d.insulin || [], backgroundColor: "rgba(124,58,237,0.35)", borderRadius: 3, yAxisID: "yIns", barPercentage: 0.5 }
+      ], {
+        y: { position: "left", ticks: tick, suggestedMin: 80, suggestedMax: 200 },
+        yIns: { position: "right", grid: { display: false }, ticks: tick, suggestedMin: 0, suggestedMax: 6 }
+      }, true);
+      small("ovSpo2Chart", [Object.assign(ds("血氧 %", d.spo2, "#16A34A", "y"), { type: "line" })],
+        { y: { ticks: tick, suggestedMin: 90, suggestedMax: 100 } });
+      small("ovDiaChart", [Object.assign(ds("舒張壓", d.dia, "#7C3AED", "y"), { type: "line" })],
+        { y: { ticks: tick, suggestedMin: 50, suggestedMax: 100 } });
     }
 
     /* ==================================================================
