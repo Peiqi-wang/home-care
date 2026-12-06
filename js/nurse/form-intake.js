@@ -296,7 +296,7 @@ function renderMedsListForHour(h) {
   const saved = (rec && rec.meds && rec.meds.execTime) ? rec.meds.items : null;
   const nurseMeds = nurseMedicationOrders();
   if (nurseMeds.length === 0) {
-    container.innerHTML = `<p class="text-[11px] text-walnut-400 italic sm:col-span-2 lg:col-span-3">目前公版沒有常規藥物項目，請由下方「＋ 新增藥物」自行新增後再勾選紀錄</p>`;
+    container.innerHTML = `<p class="text-xs text-walnut-400 italic sm:col-span-2 lg:col-span-3">目前公版沒有常規藥物項目，請由下方「＋ 新增藥物」自行新增後再勾選紀錄</p>`;
     return;
   }
   container.innerHTML = nurseMeds.map(m => {
@@ -308,8 +308,8 @@ function renderMedsListForHour(h) {
       }">
         <input type="checkbox" data-med-name="${m.name}" ${isChecked ? 'checked' : ''} class="rounded text-honey-600">
         <div>
-          <span class="text-xs text-walnut-800 block">${m.name}${m.addedByPeiya ? ' <span class="text-[9px] font-bold text-plum-700 bg-plum-50 border border-plum-100 px-1 rounded">培雅設定</span>' : ''}</span>
-          <span class="text-[10px] text-walnut-400 font-mono">${m.freq}${(Array.isArray(m.hours) && m.hours.length) ? ` (${m.hours.join('-')})` : ' (未設定時段)'}</span>
+          <span class="text-xs text-walnut-800 block">${m.name}${m.addedByPeiya ? ' <span class="text-xs font-bold text-plum-700 bg-plum-50 border border-plum-100 px-1 rounded">培雅設定</span>' : ''}</span>
+          <span class="text-xs text-walnut-400 font-mono">${m.freq}${(Array.isArray(m.hours) && m.hours.length) ? ` (${m.hours.join('-')})` : ' (未設定時段)'}</span>
         </div>
       </label>
     `;

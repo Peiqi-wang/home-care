@@ -58,7 +58,7 @@ function renderOverviewAll() {
   if (noteBox) {
     noteBox.innerHTML = Object.keys(overviewSlotLabels).map(slot => `
       <div class="bg-walnut-50 rounded-xl p-2.5 border-l-4 ${overviewSlotColors[slot]}">
-        <p class="text-[10px] font-bold ${overviewSlotColors[slot].split(' ')[1]} mb-0.5">${overviewSlotLabels[slot]}</p>
+        <p class="text-xs font-bold ${overviewSlotColors[slot].split(' ')[1]} mb-0.5">${overviewSlotLabels[slot]}</p>
         <p class="text-xs text-walnut-700 leading-relaxed">${overviewNotes[slot] || '（尚無交班紀錄）'}</p>
       </div>`).join('');
   }

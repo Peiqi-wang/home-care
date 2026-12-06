@@ -104,8 +104,8 @@ function renderOverviewVitals() {
   const tileBox = document.getElementById("ovVitalTiles");
   if (tileBox) tileBox.innerHTML = tiles.map(([t, v, u, c]) => `
     <div class="rounded-xl border border-walnut-200 bg-walnut-50/60 p-2.5">
-      <p class="text-[10px] font-bold text-walnut-500">${t}<span class="font-normal">${ovRange === "day" ? "（最新）" : "（週平均）"}</span></p>
-      <p class="text-lg font-extrabold font-mono" style="color:${c}">${v}<span class="text-[10px] text-walnut-400 font-semibold ml-0.5">${u}</span></p>
+      <p class="text-xs font-bold text-walnut-500">${t}<span class="font-normal">${ovRange === "day" ? "（最新）" : "（週平均）"}</span></p>
+      <p class="text-lg font-extrabold font-mono" style="color:${c}">${v}<span class="text-xs text-walnut-400 font-semibold ml-0.5">${u}</span></p>
     </div>`).join("");
   const ct = document.getElementById("ovChartTitle");
   if (ct) ct.textContent = ovRange === "day" ? "今日生命徵象（依實際量測時段）" : "近一週生命徵象（每日代表值）";
@@ -123,7 +123,7 @@ function renderOverviewVitals() {
   if (!cv || !window.Chart) return;
   // 圖表一條線的設定
   const ds = (label, data, color, axis, dash) => ({ label, data, borderColor: color, backgroundColor: color, tension: 0.3, spanGaps: true, pointRadius: 2.5, borderWidth: 2, yAxisID: axis, borderDash: dash || [] });
-  const tick = { font: { size: 10 } };
+  const tick = { font: { size: chartFont(10) } };
   // 主圖：只畫 體溫（藍）／心率（紅）／呼吸（黑）
   ovCharts.push(new Chart(cv, {
     type: "line",
@@ -132,7 +132,7 @@ function renderOverviewVitals() {
     ] },
     options: {
       responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
-      plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: chartFont(10) } } } },
       scales: {
         x: { grid: { display: false }, ticks: tick },
         y: { position: "left", ticks: tick, suggestedMin: 10, suggestedMax: 120 },
@@ -148,8 +148,8 @@ function renderOverviewVitals() {
       data: { labels: d.labels, datasets },
       options: {
         responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
-        plugins: { legend: { display: !!legend, position: "bottom", labels: { boxWidth: 8, font: { size: 9 } } } },
-        scales: Object.assign({ x: { grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 7 } } }, scales)
+        plugins: { legend: { display: !!legend, position: "bottom", labels: { boxWidth: 8, font: { size: chartFont(9) } } } },
+        scales: Object.assign({ x: { grid: { display: false }, ticks: { font: { size: chartFont(9) }, maxRotation: 0, autoSkip: true, maxTicksLimit: 7 } } }, scales)
       }
     }));
   };

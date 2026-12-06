@@ -8,12 +8,12 @@ function renderChatMessages() {
     // 培雅調整通知：在聊天室中「顯示」，但正式資料來源是 peiyaAdjustmentHistory
     if (m.sender === 'system') {
       return `<div class="flex justify-center">
-        <div class="px-2.5 py-1 rounded-full bg-plum-50 border border-plum-100 text-[10px] text-plum-700 font-bold">${m.time} ${m.text}</div>
+        <div class="px-2.5 py-1 rounded-full bg-plum-50 border border-plum-100 text-xs text-plum-700 font-bold">${m.time} ${m.text}</div>
       </div>`;
     }
     return `
     <div class="flex flex-col ${m.sender === 'nurse' ? 'items-end' : 'items-start'}">
-      <span class="text-[9px] text-walnut-400 mb-0.5">${m.name} ${m.time}</span>
+      <span class="text-xs text-walnut-400 mb-0.5">${m.name} ${m.time}</span>
       <div class="p-2.5 rounded-2xl max-w-[85%] text-xs ${m.sender === 'nurse' ? 'bg-honey-600 text-white' : 'bg-white border text-walnut-800'}">${m.text}</div>
     </div>`;
   }).join('');

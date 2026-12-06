@@ -34,7 +34,7 @@ function loadHourData(h) {
     noticeBox.className = PEIYA_NOTICE_CLASS_OFF;
     noticeBadge.classList.add("hidden");
     noticeAssignedAt.classList.add("hidden");
-    noticeText.className = "text-[11px] text-walnut-400 font-medium";
+    noticeText.className = "text-xs text-walnut-400 font-medium";
     noticeText.innerText = "本時段無培雅指定";
   }
 
@@ -43,7 +43,7 @@ function loadHourData(h) {
   document.getElementById("waterPlanBadge").innerText = waterPlanSet ? `常規: ${rec.water.plan}cc` : "常規未設定";
   if (rec.water.peiyaAssigned) {
     document.getElementById("waterPeiyaBadge").innerText = `培雅指定: ${rec.water.peiyaAssigned} cc`;
-    document.getElementById("waterPeiyaVal").innerHTML = `${rec.water.peiyaAssigned} c.c.` + (rec.water.peiyaAssignedAt ? `<span class="block text-[10px] font-normal text-peiyaGray mt-0.5">於 ${rec.water.peiyaAssignedAt} 指定</span>` : '');
+    document.getElementById("waterPeiyaVal").innerHTML = `${rec.water.peiyaAssigned} c.c.` + (rec.water.peiyaAssignedAt ? `<span class="block text-xs font-normal text-peiyaGray mt-0.5">於 ${rec.water.peiyaAssignedAt} 指定</span>` : '');
   } else {
     document.getElementById("waterPeiyaBadge").innerText = "無指定";
     document.getElementById("waterPeiyaVal").innerText = "無指定";

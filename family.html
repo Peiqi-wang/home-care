@@ -2,7 +2,8 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script src="js/shared/font-size.js"></script>
   <title>安心居家照護 · 家屬關心頁</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -24,6 +25,11 @@
 
   <div class="max-w-md mx-auto px-5 py-10 space-y-5 content-layer">
 
+    <!-- 字級大小：長輩、家屬看不清楚可以放大 -->
+    <div class="flex justify-end -mb-2">
+      <button type="button" data-font-size-btn onclick="cycleFontSize()" class="font-size-btn h-10 px-4 rounded-2xl bg-white/90 border border-walnut-200 text-walnut-700 warm-card text-sm" title="字級大小"></button>
+    </div>
+
     <!-- 頂部問候 + 今日一句話摘要（完全由資料生成的白話句子，不是護理師原始文字） -->
     <div class="rounded-3xl p-6 text-center warm-card fade-in text-white"
          style="background: linear-gradient(135deg, #5C97CB 0%, #96477F 100%);">
@@ -35,22 +41,22 @@
 
     <!-- 睡眠：家屬最常問的事，先一句話講今天，再用清楚標示的圖表看這幾天的狀況 -->
     <div class="bg-white rounded-3xl p-6 warm-card border border-plum-100 fade-in delay-1">
-      <p class="text-[11px] font-bold text-plum-600 mb-2">😴 昨晚到今天，睡得好嗎？</p>
+      <p class="text-xs font-bold text-plum-600 mb-2">😴 昨晚到今天，睡得好嗎？</p>
       <p class="text-sm leading-relaxed text-walnut-700" id="sleepText">—</p>
       <div class="mt-4 pt-4 border-t border-walnut-100">
-        <p class="text-[11px] font-bold text-walnut-500 mb-1">最近幾天的休息次數</p>
-        <p class="text-[10px] text-walnut-400 mb-2">長條愈高，代表那天休息、睡得比較安穩的次數愈多</p>
+        <p class="text-xs font-bold text-walnut-500 mb-1">最近幾天的休息次數</p>
+        <p class="text-xs text-walnut-400 mb-2">長條愈高，代表那天休息、睡得比較安穩的次數愈多</p>
         <div class="h-40"><canvas id="sleepChart"></canvas></div>
       </div>
     </div>
 
     <!-- 精神與食慾：一段話帶過 -->
     <div class="bg-white rounded-3xl p-6 warm-card border border-honey-100 fade-in delay-2">
-      <p class="text-[11px] font-bold text-honey-700 mb-2">🙂 精神與食慾</p>
+      <p class="text-xs font-bold text-honey-700 mb-2">🙂 精神與食慾</p>
       <p class="text-sm leading-relaxed text-walnut-700" id="moodText">—</p>
     </div>
 
-    <p class="text-center text-[10px] text-walnut-400 pt-2">資料由居家護理團隊每日更新・如有任何疑問歡迎隨時聯繫居家護理師</p>
+    <p class="text-center text-xs text-walnut-400 pt-2">資料由居家護理團隊每日更新・如有任何疑問歡迎隨時聯繫居家護理師</p>
   </div>
 
   <script src="js/family/board.js"></script>

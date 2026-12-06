@@ -69,7 +69,7 @@ function renderExecTimePanel(id) {
     return `<option value="${v}" ${v === min ? "selected" : ""}>${v}</option>`;
   }).join("");
   host.innerHTML = `
-    <p class="text-[10px] text-walnut-400 font-bold leading-snug">本時段固定小時，只能調整分鐘</p>
+    <p class="text-xs text-walnut-400 font-bold leading-snug">本時段固定小時，只能調整分鐘</p>
     <div class="flex items-center justify-center gap-1 text-sm font-mono font-bold text-walnut-800">
       <span class="px-2 py-1 bg-walnut-100 rounded-lg text-walnut-500">${activeHour}</span>
       <span>:</span>

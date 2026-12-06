@@ -91,8 +91,8 @@ function renderPeiyaDashboard() {
   if (rl) rl.innerHTML = today.risks.slice(0, 4).map(r => `
     <li class="flex items-center gap-2">
       <i data-lucide="${icon[r.level]}" class="w-4 h-4 flex-shrink-0 ${col[r.level]}"></i>
-      <span class="flex-1 min-w-0"><span class="font-bold text-walnut-800">${pEsc(r.name)}</span><span class="block text-[10px] text-walnut-400 truncate">${pEsc(r.why)}</span></span>
-      <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${badge[r.level]}">${r.level}</span>
+      <span class="flex-1 min-w-0"><span class="font-bold text-walnut-800">${pEsc(r.name)}</span><span class="block text-xs text-walnut-400 truncate">${pEsc(r.why)}</span></span>
+      <span class="px-2.5 py-0.5 rounded-full border text-xs font-bold ${badge[r.level]}">${r.level}</span>
     </li>`).join("");
 
   // 近期關鍵提醒：取通知中心尚未處理的前 4 筆（真實資料）
@@ -103,7 +103,7 @@ function renderPeiyaDashboard() {
     const [ic, c] = lvlIcon[n.level] || lvlIcon.general;
     return `<li class="flex items-start gap-2" title="${pEsc(n.body || "")}">
       <i data-lucide="${ic}" class="w-4 h-4 flex-shrink-0 mt-px ${c}"></i>
-      <span class="flex-1 min-w-0"><span class="block truncate font-semibold text-walnut-800">${pEsc(n.title)}</span><span class="block truncate text-[10px] text-walnut-400">${pEsc(n.body || "")}</span></span>
+      <span class="flex-1 min-w-0"><span class="block truncate font-semibold text-walnut-800">${pEsc(n.title)}</span><span class="block truncate text-xs text-walnut-400">${pEsc(n.body || "")}</span></span>
     </li>`;
   }).join("") : `<li class="text-walnut-400">目前沒有待處理的提醒</li>`;
 
@@ -145,9 +145,9 @@ function renderSupplementList() {
   if (!el) return;
   el.innerHTML = peiyaSupplementNotes.length === 0
     ? ''
-    : `<p class="text-[10px] font-bold text-walnut-500 mt-2 mb-1">已儲存的補充資訊：</p>` +
+    : `<p class="text-xs font-bold text-walnut-500 mt-2 mb-1">已儲存的補充資訊：</p>` +
       peiyaSupplementNotes.map(n => `
-        <div class="text-[11px] text-walnut-600 bg-white/70 border border-plum-100 rounded-lg px-2.5 py-1.5 mt-1">
+        <div class="text-xs text-walnut-600 bg-white/70 border border-plum-100 rounded-lg px-2.5 py-1.5 mt-1">
           <span class="font-mono text-plum-600 font-bold">${n.time}</span> ${n.text}
         </div>`).join('');
 }

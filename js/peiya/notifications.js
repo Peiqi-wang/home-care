@@ -165,10 +165,10 @@ function renderNotificationFeed(containerId, limit) {
         <span class="text-base flex-shrink-0 leading-5">${n.icon}</span>
         <span class="flex-1 min-w-0">
           <span class="flex items-center gap-1.5">
-            <span class="text-[9px] font-bold ${meta.text} px-1.5 py-0.5 rounded-full bg-white/70">${meta.label}</span>
+            <span class="text-xs font-bold ${meta.text} px-1.5 py-0.5 rounded-full bg-white/70">${meta.label}</span>
             <span class="text-xs font-bold ${checked ? 'text-walnut-500 line-through' : 'text-walnut-800'} leading-snug truncate">${n.title}</span>
           </span>
-          <span class="block text-[11px] text-walnut-500 leading-snug mt-1">${checked ? `已勾選・${notifCheckedAgoText(n.checkedAt)}` : n.body}</span>
+          <span class="block text-xs text-walnut-500 leading-snug mt-1">${checked ? `已勾選・${notifCheckedAgoText(n.checkedAt)}` : n.body}</span>
         </span>
         ${checked ? '' : '<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-walnut-300 flex-shrink-0 mt-1"></i>'}
       </button>
@@ -183,7 +183,7 @@ function renderNotificationFeed(containerId, limit) {
   if (completed.length > 0) {
     html += `
       <div class="pt-3 mt-1 border-t border-walnut-100">
-        <p class="text-[10px] font-bold text-walnut-400 mb-2">✅ 已完成（48 小時內顯示，之後自動清除）</p>
+        <p class="text-xs font-bold text-walnut-400 mb-2">✅ 已完成（48 小時內顯示，之後自動清除）</p>
         <div class="space-y-1.5">${completed.map(n => renderItem(n, true)).join('')}</div>
       </div>`;
   }
@@ -238,7 +238,7 @@ function renderBellPanelContent() {
             <button onclick="bellPanelItemClick(${idx})" class="flex-1 min-w-0 text-left flex items-start gap-2.5">
               <span class="text-base flex-shrink-0">${item.icon}</span>
               <span class="flex-1 min-w-0">
-                <span class="text-[9px] font-bold ${meta.text} block">${meta.label}</span>
+                <span class="text-xs font-bold ${meta.text} block">${meta.label}</span>
                 <span class="text-xs text-walnut-700 block leading-snug">${item.title}</span>
               </span>
             </button>

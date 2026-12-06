@@ -62,7 +62,7 @@ function dashComputeRisks(offset) {
 // 風險等級的小標籤（顏色依等級）
 function dashLevelBadge(level) {
   const map = { "高": "bg-red-50 text-red-600 border-red-200", "中高": "bg-orange-50 text-orange-600 border-orange-200", "中": "bg-amber-50 text-amber-600 border-amber-200", "低": "bg-emerald-50 text-emerald-600 border-emerald-200" };
-  return `<span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${map[level] || map["中"]}">${level}</span>`;
+  return `<span class="px-2.5 py-0.5 rounded-full border text-xs font-bold ${map[level] || map["中"]}">${level}</span>`;
 }
 
 // 畫護理師首頁的儀表板
@@ -111,7 +111,7 @@ function renderDashboard() {
   if (rl) rl.innerHTML = today.risks.slice(0, 4).map(r => `
     <li class="flex items-center gap-2" title="${dashEsc(r.why)}">
       <i data-lucide="${riskIcon[r.level]}" class="w-4 h-4 flex-shrink-0 ${riskColor[r.level]}"></i>
-      <span class="flex-1 min-w-0"><span class="font-bold text-walnut-800">${dashEsc(r.name)}</span><span class="block text-[10px] text-walnut-400 truncate">${dashEsc(r.why)}</span></span>
+      <span class="flex-1 min-w-0"><span class="font-bold text-walnut-800">${dashEsc(r.name)}</span><span class="block text-xs text-walnut-400 truncate">${dashEsc(r.why)}</span></span>
       ${dashLevelBadge(r.level)}
     </li>`).join("");
 
@@ -129,7 +129,7 @@ function renderDashboard() {
     <li class="flex items-center gap-2 cursor-pointer hover:bg-walnut-50 rounded-lg -mx-1 px-1 py-0.5" onclick="switchMainTab('${a.go}')">
       <i data-lucide="${a.icon}" class="w-4 h-4 flex-shrink-0 ${a.color}"></i>
       <span class="flex-1 min-w-0 truncate font-semibold text-walnut-800">${dashEsc(a.text)}</span>
-      <span class="text-[11px] font-mono font-bold flex-shrink-0 ${a.rightCls}">${dashEsc(a.right)}</span>
+      <span class="text-xs font-mono font-bold flex-shrink-0 ${a.rightCls}">${dashEsc(a.right)}</span>
     </li>`).join("") : `<li class="text-walnut-400">目前沒有需要注意的提醒</li>`;
 
   // ---- 照護團隊 ----
@@ -170,9 +170,9 @@ function renderDashboard() {
   if (grid) {
     grid.innerHTML = tiles.map(t => `
       <div class="rounded-xl border border-walnut-100 bg-white p-2.5">
-        <div class="flex items-center justify-between gap-1">
+        <div class="flex flex-wrap items-center justify-between gap-x-1">
           <span class="flex items-center gap-1 text-xs font-bold text-walnut-700 whitespace-nowrap"><i data-lucide="${t.icon}" class="w-3.5 h-3.5" style="color:${t.color}"></i>${t.title}</span>
-          <span class="text-sm font-extrabold font-mono whitespace-nowrap" style="color:${t.color}">${t.value}<span class="text-[10px] font-semibold text-walnut-500 ml-0.5">${t.unit}</span></span>
+          <span class="text-sm font-extrabold font-mono whitespace-nowrap ml-auto" style="color:${t.color}">${t.value}<span class="text-xs font-semibold text-walnut-500 ml-0.5">${t.unit}</span></span>
         </div>
         <div class="h-24 mt-1"><canvas id="dashChart-${t.key}"></canvas></div>
       </div>`).join("");
@@ -197,8 +197,8 @@ function renderDashboard() {
           responsive: true, maintainAspectRatio: false, animation: false,
           plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { label: (c) => `${c.formattedValue} ${t.unit}` } } },
           scales: {
-            x: { grid: { display: false }, ticks: { font: { size: 9 }, color: "#7793B0", maxRotation: 0, autoSkip: true, maxTicksLimit: 4 } },
-            y: { grid: { color: "#EEF3F8" }, border: { display: false }, ticks: { font: { size: 9 }, color: "#9FBDD9", maxTicksLimit: 3 }, suggestedMin: t.min, suggestedMax: t.max, beginAtZero: t.type === "bar" }
+            x: { grid: { display: false }, ticks: { font: { size: chartFont(9) }, color: "#7793B0", maxRotation: 0, autoSkip: true, maxTicksLimit: 4 } },
+            y: { grid: { color: "#EEF3F8" }, border: { display: false }, ticks: { font: { size: chartFont(9) }, color: "#9FBDD9", maxTicksLimit: 3 }, suggestedMin: t.min, suggestedMax: t.max, beginAtZero: t.type === "bar" }
           }
         }
       }));
@@ -223,7 +223,7 @@ function renderDashboard() {
     tg.innerHTML = trends.map(t => {
       const dir = trendOf(t.data);
       return `<div class="min-w-0 border-l first:border-l-0 border-walnut-100 pl-3 first:pl-0">
-        <p class="text-[11px] font-bold text-walnut-600">${t.title}</p>
+        <p class="text-xs font-bold text-walnut-600">${t.title}</p>
         <p class="text-sm font-extrabold ${trendCls[dir]}">${dir}</p>
         <div class="h-24 mt-1"><canvas id="dashTrend-${t.key}"></canvas></div>
       </div>`;

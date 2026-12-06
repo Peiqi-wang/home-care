@@ -40,7 +40,7 @@ function renderStaffRoster() {
       <span class="w-8 h-8 rounded-full ${pal.bg} ${pal.text} flex items-center justify-center font-bold text-xs flex-shrink-0">${p.name.slice(0, 1)}</span>
       <p class="font-bold text-walnut-800 truncate flex-1">${p.name}</p>
       <div class="flex items-center gap-1.5 flex-shrink-0">
-        <button onclick="toggleStaffActive('${p.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-full transition-colors ${p.active ? 'bg-honey-100 text-honey-700 hover:bg-honey-200' : 'bg-walnut-200 text-walnut-500 hover:bg-walnut-300'}">${p.active ? '在職' : '停用'}</button>
+        <button onclick="toggleStaffActive('${p.id}')" class="text-xs font-bold px-2.5 py-1 rounded-full transition-colors ${p.active ? 'bg-honey-100 text-honey-700 hover:bg-honey-200' : 'bg-walnut-200 text-walnut-500 hover:bg-walnut-300'}">${p.active ? '在職' : '停用'}</button>
         <button onclick="deleteStaffAdmin('${p.id}')" class="text-walnut-300 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-lg transition-colors" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
       </div>
     </div>`;
@@ -106,16 +106,16 @@ function renderScheduleGrid(dateStr) {
     const isCurrent = isToday && k === currentKey;
     const meta = SLOT_META[k];
     return `
-    <div class="flex items-center gap-3 p-3 rounded-xl border transition-colors ${isCurrent ? 'bg-plum-50 border-plum-200' : 'bg-walnut-50 border-walnut-200'}">
+    <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 p-3 rounded-xl border transition-colors ${isCurrent ? 'bg-plum-50 border-plum-200' : 'bg-walnut-50 border-walnut-200'}">
       <span class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${isCurrent ? 'bg-plum-600 text-white' : 'bg-white text-walnut-400 border border-walnut-200'}">
         <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
       </span>
-      <div class="w-24 flex-shrink-0 leading-tight">
+      <div class="flex-1 sm:flex-none sm:w-28 min-w-0 leading-tight">
         <p class="font-bold text-xs ${isCurrent ? 'text-plum-800' : 'text-walnut-700'}">${meta.short}</p>
-        <p class="font-mono text-[10px] ${isCurrent ? 'text-plum-500' : 'text-walnut-400'}">${SLOT_LABELS[k]}</p>
+        <p class="font-mono text-xs ${isCurrent ? 'text-plum-500' : 'text-walnut-400'}">${SLOT_LABELS[k]}</p>
       </div>
-      <select id="schedSelect-${k}" class="flex-1 text-xs p-2 bg-white border border-walnut-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-plum-300">${options}</select>
-      ${isCurrent ? `<span class="flex items-center gap-1 text-[10px] font-bold text-plum-600 flex-shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-plum-500 animate-pulse"></span> 值班中</span>` : ''}
+      <select id="schedSelect-${k}" class="order-last sm:order-none w-full sm:w-auto sm:flex-1 min-w-0 text-xs p-2 bg-white border border-walnut-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-plum-300">${options}</select>
+      ${isCurrent ? `<span class="flex items-center gap-1 text-xs font-bold text-plum-600 flex-shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-plum-500 animate-pulse"></span> 值班中</span>` : ''}
     </div>`;
   }).join('') + `
     <button onclick="saveScheduleForDate()" class="w-full bg-plum-600 hover:bg-plum-700 text-white font-bold text-xs py-2.5 rounded-xl warm-card flex items-center justify-center gap-1.5 transition-all mt-1">
@@ -214,10 +214,10 @@ function renderWeekScheduleOverview() {
     cards.push(`
       <button onclick="jumpScheduleToDate('${ds}')"
         class="flex-shrink-0 w-32 text-left p-2.5 rounded-xl border transition-colors ${isToday ? 'bg-plum-50 border-plum-300' : 'bg-walnut-50 border-walnut-200 hover:border-plum-200'}">
-        <p class="text-[11px] font-bold ${isToday ? 'text-plum-700' : 'text-walnut-600'}">${ds.slice(5)}（${weekdayNames[d.getDay()]}）${isToday ? '・今天' : ''}</p>
+        <p class="text-xs font-bold ${isToday ? 'text-plum-700' : 'text-walnut-600'}">${ds.slice(5)}（${weekdayNames[d.getDay()]}）${isToday ? '・今天' : ''}</p>
         <div class="mt-1.5 space-y-1">
           ${order.map(k => `
-            <div class="flex items-center gap-1 text-[10px] ${isToday ? 'text-plum-700' : 'text-walnut-500'}">
+            <div class="flex items-center gap-1 text-xs ${isToday ? 'text-plum-700' : 'text-walnut-500'}">
               <i data-lucide="${SLOT_META[k].icon}" class="w-3 h-3 flex-shrink-0 ${isToday ? 'text-plum-400' : 'text-walnut-300'}"></i>
               <span class="font-bold flex-shrink-0">${SLOT_META[k].short}</span>
               <span class="truncate">${sched[k] || "—"}</span>

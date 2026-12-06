@@ -122,15 +122,15 @@ function renderTodayTasks() {
       <div class="flex items-center justify-between">
         <span class="font-bold ${t.done ? 'line-through text-walnut-400' : 'text-walnut-800'}">${t.title}</span>
         <span class="flex items-center gap-1">
-          ${isOverdue ? '<span class="text-[9px] font-bold text-white bg-red-600 px-1.5 py-0.5 rounded-full animate-pulse">已逾時</span>' : ''}
-          <span class="text-[10px] font-mono text-red-600 font-bold">${t.time}</span>
+          ${isOverdue ? '<span class="text-xs font-bold text-white bg-red-600 px-1.5 py-0.5 rounded-full animate-pulse">已逾時</span>' : ''}
+          <span class="text-xs font-mono text-red-600 font-bold">${t.time}</span>
         </span>
       </div>
-      <p class="text-[10px] text-walnut-500">${t.note}</p>
-      <p class="text-[9px] text-peiyaGray flex items-center justify-between gap-2"><span>${t.source === 'disposal' ? '固定處置到期，自動加入' : `培雅於 ${t.assignedAt || '--'} 指定`}</span>${(IS_ADMIN_MODE && t.source !== 'disposal') ? `<button type="button" onclick="deleteTaskFromAdmin('${t.id}')" class="text-[10px] font-bold text-walnut-400 hover:text-red-600">刪除</button>` : ''}</p>
+      <p class="text-xs text-walnut-500">${t.note}</p>
+      <p class="text-xs text-peiyaGray flex items-center justify-between gap-2"><span>${t.source === 'disposal' ? '固定處置到期，自動加入' : `培雅於 ${t.assignedAt || '--'} 指定`}</span>${(IS_ADMIN_MODE && t.source !== 'disposal') ? `<button type="button" onclick="deleteTaskFromAdmin('${t.id}')" class="text-xs font-bold text-walnut-400 hover:text-red-600">刪除</button>` : ''}</p>
       <label class="flex items-center space-x-1.5 pt-1 cursor-pointer">
         <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodayTask('${t.id}')" class="rounded text-honey-600">
-        <span class="text-[11px] font-semibold text-walnut-600">標記完成</span>
+        <span class="text-xs font-semibold text-walnut-600">標記完成</span>
       </label>
     </div>
   `;

@@ -87,13 +87,13 @@ const SYMPTOM_FIELDS = [
     SYMPTOM_FIELDS.push({ key, id, label: opt.label, type });
     if (!grid) return;
     const inputs = type === "count"
-      ? `<span class="text-[10px] text-walnut-500 font-bold">次數</span><input type="number" id="input${id}Count" placeholder="次" class="w-16 border-b font-mono font-bold" disabled>`
-      : `<span class="text-[10px] text-walnut-500 font-bold">開始</span><input type="time" id="input${id}Start" class="border-b font-mono font-bold" disabled><span class="text-[10px] text-walnut-500 font-bold">結束</span><input type="time" id="input${id}End" class="border-b font-mono font-bold" disabled>`;
+      ? `<span class="text-xs text-walnut-500 font-bold">次數</span><input type="number" id="input${id}Count" placeholder="次" class="w-16 border-b font-mono font-bold" disabled>`
+      : `<span class="text-xs text-walnut-500 font-bold">開始</span><input type="time" id="input${id}Start" class="border-b font-mono font-bold" disabled><span class="text-xs text-walnut-500 font-bold">結束</span><input type="time" id="input${id}End" class="border-b font-mono font-bold" disabled>`;
     grid.insertAdjacentHTML("beforeend", `
             <div class="bg-white p-2.5 rounded-xl border flex flex-wrap items-center gap-2">
               <label class="font-bold flex items-center gap-1.5 cursor-pointer min-w-[92px]"><input type="checkbox" id="chk${id}" onchange="onSymptomToggle()" class="w-3.5 h-3.5 accent-honey-600"> ${esc(opt.label)}</label>
               ${inputs}
-              <span class="text-[9px] font-bold text-plum-700 bg-plum-50 border border-plum-100 px-1 rounded">培雅新增</span>
+              <span class="text-xs font-bold text-plum-700 bg-plum-50 border border-plum-100 px-1 rounded">培雅新增</span>
             </div>`);
   });
 })();
@@ -122,7 +122,7 @@ function renderCustomSymptomRows(list) {
     <div class="flex items-center gap-2 custom-symptom-row">
       <input type="text" value="${String(it && it.name || "").replace(/"/g, '&quot;')}" placeholder="請輸入其他症狀名稱"
              class="custom-symptom-name flex-1 min-w-0 p-1.5 border border-walnut-300 rounded-lg focus:outline-none">
-      <button type="button" onclick="removeCustomSymptomRow(${i})" class="text-[10px] font-bold text-walnut-400 hover:text-red-600 flex-shrink-0">移除</button>
+      <button type="button" onclick="removeCustomSymptomRow(${i})" class="text-xs font-bold text-walnut-400 hover:text-red-600 flex-shrink-0">移除</button>
     </div>`).join("");
 }
 
@@ -294,7 +294,7 @@ function renderMentalActivities(place, checkedList) {
   const box = document.getElementById("mentalActivitiesBox");
   const options = mentalActivityOptions[place] || [];
   if (options.length === 0) {
-    box.innerHTML = `<p class="text-[11px] text-walnut-400 italic">如廁中，不需選擇活動項目</p>`;
+    box.innerHTML = `<p class="text-xs text-walnut-400 italic">如廁中，不需選擇活動項目</p>`;
     return;
   }
   box.innerHTML = options.map(opt => `

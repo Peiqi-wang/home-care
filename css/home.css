@@ -73,8 +73,8 @@
                -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --fs-title: clamp(1.55rem, 1.15rem + 1.75vw, 2.25rem);
   --fs-card-title: clamp(1.15rem, 1.02rem + .55vw, 1.375rem);
-  --fs-body: clamp(.95rem, .9rem + .2vw, 1.0625rem);
-  --fs-small: clamp(.8125rem, .78rem + .15vw, .875rem);
+  --fs-body: clamp(1.0625rem, 1rem + .2vw, 1.1875rem);
+  --fs-small: clamp(.9375rem, .9rem + .15vw, 1rem);
 }
 
 /* --------------------------------------------------------------------------
@@ -512,7 +512,7 @@ a:focus-visible {
 
 .site-footer__en {
   letter-spacing: .08em;
-  font-size: .75rem;
+  font-size: .9375rem;
   text-transform: none;
 }
 

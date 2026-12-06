@@ -8,6 +8,17 @@
 tailwind.config = {
   theme: {
     extend: {
+      // 字級：全部乘上 --fs（右上角「字級」按鈕會改），所以一個地方調整就能全站放大
+      fontSize: {
+        xs:   ['calc(0.875rem * var(--fs, 1))', { lineHeight: '1.45' }],
+        sm:   ['calc(1rem * var(--fs, 1))', { lineHeight: '1.5' }],
+        base: ['calc(1.0625rem * var(--fs, 1))', { lineHeight: '1.6' }],
+        lg:   ['calc(1.1875rem * var(--fs, 1))', { lineHeight: '1.5' }],
+        xl:   ['calc(1.375rem * var(--fs, 1))', { lineHeight: '1.4' }],
+        '2xl': ['calc(1.625rem * var(--fs, 1))', { lineHeight: '1.3' }],
+        '3xl': ['calc(2rem * var(--fs, 1))', { lineHeight: '1.2' }],
+        '4xl': ['calc(2.5rem * var(--fs, 1))', { lineHeight: '1.1' }],
+      },
       fontFamily: {
         sans: ['"Noto Sans TC"', 'sans-serif'],
         serif: ['"Noto Serif TC"', 'serif'],

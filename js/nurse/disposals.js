@@ -45,7 +45,7 @@ function renderDisposals() {
     const badgeClass = severity === 'urgent' ? 'bg-red-100 text-red-700 border border-red-200' : (severity === 'warn' ? 'bg-honey-100 text-honey-800 border border-honey-200' : 'bg-honey-50 text-honey-700');
     const hist = (d.history || []).slice().reverse(); // 最新的排最上面
     const histHtml = hist.length === 0
-      ? `<p class="text-[10px] text-walnut-400 italic px-1">尚無歷史紀錄</p>`
+      ? `<p class="text-xs text-walnut-400 italic px-1">尚無歷史紀錄</p>`
       : hist.map(h => `
           <div class="flex items-center justify-between px-1 py-1 border-b border-walnut-100 last:border-0">
             <span class="text-walnut-600">${h.changedAt}</span>
@@ -56,14 +56,14 @@ function renderDisposals() {
     <div class="p-3.5 rounded-2xl border bg-walnut-50 space-y-2 text-xs">
       <div class="flex justify-between items-center">
         <span class="font-bold text-walnut-900">${d.name} (${d.cycle})</span>
-        <span class="font-bold px-2 py-0.5 rounded text-[10px] ${badgeClass}">${disposalDaysText(d)}</span>
+        <span class="font-bold px-2 py-0.5 rounded text-xs ${badgeClass}">${disposalDaysText(d)}</span>
       </div>
-      <div class="text-[11px] text-walnut-400 space-y-0.5 font-mono">
+      <div class="text-xs text-walnut-400 space-y-0.5 font-mono">
         <div>上次更換: ${d.lastDate}</div>
         <div>預計更換: ${d.nextDate}</div>
       </div>
-      <button onclick="adjustDisposalDate('${d.name}')" class="w-full py-1.5 rounded-lg bg-white border border-walnut-200 text-walnut-600 hover:text-honey-600 font-semibold text-[11px]">調整更換日期 (重設倒數)</button>
-      <button onclick="toggleDisposalHistory('${d.id}')" class="w-full flex items-center justify-center gap-1 text-[10px] text-walnut-400 hover:text-honey-600 font-semibold pt-0.5">
+      <button onclick="adjustDisposalDate('${d.name}')" class="w-full py-1.5 rounded-lg bg-white border border-walnut-200 text-walnut-600 hover:text-honey-600 font-semibold text-xs">調整更換日期 (重設倒數)</button>
+      <button onclick="toggleDisposalHistory('${d.id}')" class="w-full flex items-center justify-center gap-1 text-xs text-walnut-400 hover:text-honey-600 font-semibold pt-0.5">
         <i data-lucide="history" class="w-3 h-3"></i> 查看歷次更換紀錄（${(d.history || []).length}）
         <i data-lucide="chevron-down" id="icon-disphist-${d.id}" class="w-3 h-3 transition-transform"></i>
       </button>

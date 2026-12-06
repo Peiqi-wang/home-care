@@ -65,14 +65,14 @@ function renderItemSaveStatus(itemKey) {
   const box = getSaveStateBox(itemKey);
   if (!box) return;
   if (dirtyItems.has(itemKey)) {
-    box.className = "item-save-state inline-flex items-center gap-1 mt-1 text-[10px] font-semibold text-amber-600 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5";
+    box.className = "item-save-state inline-flex items-center gap-1 mt-1 text-xs font-semibold text-amber-600 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5";
     box.textContent = "● 尚未儲存";
     return;
   }
   const rec = CareMasterDB.hourlyRecords[activeHour];
   const meta = rec ? SAVE_STATE_META[itemKey](rec) : null;
   if (meta && meta.execTime && meta.operator) {
-    box.className = "item-save-state inline-flex items-center gap-1 mt-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5";
+    box.className = "item-save-state inline-flex items-center gap-1 mt-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5";
     box.textContent = `✓ 已儲存 ${meta.execTime}｜${meta.operator}`;
   } else {
     box.className = "item-save-state hidden";

@@ -44,17 +44,17 @@ function renderAssignedHours() {
       const items = [];
       if (rec.water.peiyaAssigned != null) {
         const done = rec.water.actual != null;
-        items.push(`<div class="flex items-center justify-between"><span>💧 水：指定 <b class="text-peiyaGray">${rec.water.peiyaAssigned}c.c.</b>${done ? ` ／ 實際 <b class="text-walnut-900">${rec.water.actual}c.c.</b>` : ''}</span>${done ? '<span class="text-[9px] font-bold text-honey-700 bg-honey-50 px-1.5 py-0.5 rounded-full">已執行</span>' : '<span class="text-[9px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full">待執行</span>'}</div>`);
+        items.push(`<div class="flex items-center justify-between"><span>💧 水：指定 <b class="text-peiyaGray">${rec.water.peiyaAssigned}c.c.</b>${done ? ` ／ 實際 <b class="text-walnut-900">${rec.water.actual}c.c.</b>` : ''}</span>${done ? '<span class="text-xs font-bold text-honey-700 bg-honey-50 px-1.5 py-0.5 rounded-full">已執行</span>' : '<span class="text-xs font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full">待執行</span>'}</div>`);
       }
       if (rec.milk.peiyaAssigned != null) {
         const done = rec.milk.actualDM != null;
-        items.push(`<div class="flex items-center justify-between"><span>🥛 牛奶：指定 <b class="text-peiyaGray">${rec.milk.peiyaAssigned}</b>${done ? ` ／ 實際 <b class="text-walnut-900">DM ${rec.milk.actualDM} + D+ ${rec.milk.actualLowRes}</b>` : ''}</span>${done ? '<span class="text-[9px] font-bold text-honey-700 bg-honey-50 px-1.5 py-0.5 rounded-full">已執行</span>' : '<span class="text-[9px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full">待執行</span>'}</div>`);
+        items.push(`<div class="flex items-center justify-between"><span>🥛 牛奶：指定 <b class="text-peiyaGray">${rec.milk.peiyaAssigned}</b>${done ? ` ／ 實際 <b class="text-walnut-900">DM ${rec.milk.actualDM} + D+ ${rec.milk.actualLowRes}</b>` : ''}</span>${done ? '<span class="text-xs font-bold text-honey-700 bg-honey-50 px-1.5 py-0.5 rounded-full">已執行</span>' : '<span class="text-xs font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full">待執行</span>'}</div>`);
       }
       if (rec.peiyaNotice) {
         items.push(`<div class="text-walnut-600">🔔 ${rec.peiyaNotice.replace(/\n/g, '<br>')}</div>`);
       }
       return `
-      <div class="p-2.5 rounded-xl bg-walnut-50 border border-walnut-200 text-[11px] space-y-1">
+      <div class="p-2.5 rounded-xl bg-walnut-50 border border-walnut-200 text-xs space-y-1">
         <span class="font-mono font-bold text-plum-700 text-xs">${rec.hour}:00</span>
         <div class="space-y-1 pl-0.5">${items.join('')}</div>
       </div>`;
@@ -63,12 +63,12 @@ function renderAssignedHours() {
   // 指定給「非今天」的項目：還在排隊，等那天畫面開啟才會真的套用進照護紀錄
   const pending = CareMasterDB.pendingHourAssignments.slice().sort((a, b) => a.date === b.date ? a.hour.localeCompare(b.hour) : a.date.localeCompare(b.date));
   const pendingHtml = pending.length === 0 ? '' : `
-    <p class="text-[10px] font-bold text-walnut-500 pt-3 pb-1">排定於未來／其他日期（尚未套用）</p>
+    <p class="text-xs font-bold text-walnut-500 pt-3 pb-1">排定於未來／其他日期（尚未套用）</p>
     <div class="space-y-2">
       ${pending.map(p => `
-      <div class="p-2.5 rounded-xl bg-plum-50/60 border border-plum-100 text-[11px] flex items-center justify-between gap-2">
+      <div class="p-2.5 rounded-xl bg-plum-50/60 border border-plum-100 text-xs flex items-center justify-between gap-2">
         <span><span class="font-mono font-bold text-plum-700">${p.date} ${p.hour}:00</span> · ${p.typeLabel}：<b class="text-walnut-800">${p.value}</b></span>
-        <span class="text-[9px] font-bold text-plum-600 bg-white px-1.5 py-0.5 rounded-full flex-shrink-0">排定中</span>
+        <span class="text-xs font-bold text-plum-600 bg-white px-1.5 py-0.5 rounded-full flex-shrink-0">排定中</span>
       </div>`).join('')}
     </div>`;
 
