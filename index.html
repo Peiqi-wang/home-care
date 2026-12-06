@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="安心居家照護管理平台 — 登入與權限入口">
+  <meta name="theme-color" content="#F6FAFE">
+  <title>安心居家照護｜登入與權限管理</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page">
+
+  <!-- 背景柔光 -->
+  <div class="page__glow" aria-hidden="true">
+    <div class="page__glow-blob"></div>
+  </div>
+
+  <div class="page__inner">
+
+    <!-- 品牌區 -->
+    <header class="brand">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.6 10.5 12 3.9l8.4 6.6V19a1.6 1.6 0 0 1-1.6 1.6H5.2A1.6 1.6 0 0 1 3.6 19z"/>
+          <path d="M12 17.3s-3-1.9-3-3.7a1.65 1.65 0 0 1 3-.95 1.65 1.65 0 0 1 3 .95c0 1.8-3 3.7-3 3.7Z"/>
+        </svg>
+      </span>
+      <span class="brand__text">
+        <strong class="brand__name">安心居家照護</strong>
+        <span class="brand__tagline">居家照護管理平台</span>
+      </span>
+    </header>
+
+    <main class="main" id="main">
+
+      <!-- 歡迎區 -->
+      <section class="welcome">
+        <h1 class="welcome__title">歡迎使用安心居家照護</h1>
+        <p class="welcome__subtitle">請選擇您的使用身分</p>
+      </section>
+
+      <!-- 角色選擇 -->
+      <section class="roles" aria-label="選擇使用身分">
+        <ul class="roles__grid">
+
+          <!-- 護理師端 -->
+          <li>
+            <article class="role-card role-card--nurse">
+              <span class="role-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 3.4h6a1 1 0 0 1 1 1V6H8V4.4a1 1 0 0 1 1-1Z"/>
+                  <path d="M16 5h1.8A2.2 2.2 0 0 1 20 7.2v11.6a2.2 2.2 0 0 1-2.2 2.2H6.2A2.2 2.2 0 0 1 4 18.8V7.2A2.2 2.2 0 0 1 6.2 5H8"/>
+                  <path d="M12 11.4v5"/>
+                  <path d="M9.5 13.9h5"/>
+                </svg>
+              </span>
+              <div class="role-card__heading">
+                <h2 class="role-card__title">護理師端</h2>
+              </div>
+              <p class="role-card__desc">日常照護紀錄與交班管理</p>
+              <ul class="tag-list">
+                <li class="tag">照護紀錄</li>
+                <li class="tag">今日任務</li>
+                <li class="tag">交班資訊</li>
+              </ul>
+              <a class="btn btn--nurse" href="nurse.html">
+                進入護理師端
+                <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/>
+                </svg>
+              </a>
+            </article>
+          </li>
+
+          <!-- 培雅管理端 -->
+          <li>
+            <article class="role-card role-card--admin">
+              <span class="role-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3.2 19.3 6v5.5c0 4.2-3 7.6-7.3 9.3-4.3-1.7-7.3-5.1-7.3-9.3V6L12 3.2Z"/>
+                  <circle cx="12" cy="11" r="1.75"/>
+                  <path d="M12 12.9v2.5"/>
+                </svg>
+              </span>
+              <div class="role-card__heading">
+                <h2 class="role-card__title">培雅管理端</h2>
+                <span class="badge">最高權限</span>
+              </div>
+              <p class="role-card__desc">照護資料、任務與系統管理</p>
+              <ul class="tag-list">
+                <li class="tag">完整資料管理</li>
+                <li class="tag">任務指定</li>
+                <li class="tag">系統設定</li>
+              </ul>
+              <button class="btn btn--admin" type="button" id="adminLoginBtn">
+                管理者登入
+                <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/>
+                </svg>
+              </button>
+            </article>
+          </li>
+
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="site-footer__title">安心居家照護管理平台</p>
+      <p class="site-footer__en">Care Management System</p>
+    </footer>
+  </div>
+
+  <!-- 培雅管理端登入 Modal -->
+  <div class="modal" id="adminModal" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+
+    <div class="modal__dialog" role="dialog" aria-modal="true"
+         aria-labelledby="adminModalTitle" aria-describedby="adminModalDesc">
+
+      <button class="modal__close" type="button" data-close-modal aria-label="關閉登入視窗">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="m7 7 10 10"/><path d="M17 7 7 17"/>
+        </svg>
+      </button>
+
+      <span class="modal__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3.2 19.3 6v5.5c0 4.2-3 7.6-7.3 9.3-4.3-1.7-7.3-5.1-7.3-9.3V6L12 3.2Z"/>
+          <circle cx="12" cy="11" r="1.75"/>
+          <path d="M12 12.9v2.5"/>
+        </svg>
+      </span>
+
+      <h2 class="modal__title" id="adminModalTitle">培雅管理端登入</h2>
+      <p class="modal__desc" id="adminModalDesc">請輸入管理密碼以繼續</p>
+
+      <form class="login-form" id="adminForm" novalidate>
+        <label class="field__label" for="adminPassword">管理密碼</label>
+
+        <div class="field" id="passwordField">
+          <input class="field__input"
+                 type="password"
+                 id="adminPassword"
+                 name="password"
+                 placeholder="請輸入密碼"
+                 autocomplete="current-password"
+                 inputmode="text"
+                 aria-describedby="passwordError">
+          <button class="field__toggle" type="button" id="togglePassword"
+                  aria-label="顯示密碼" aria-pressed="false" aria-controls="adminPassword">
+            <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.6 12S6.3 5.9 12 5.9 21.4 12 21.4 12 17.7 18.1 12 18.1 2.6 12 2.6 12Z"/>
+              <circle cx="12" cy="12" r="2.9"/>
+            </svg>
+            <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9.6 5.6A9.6 9.6 0 0 1 12 5.3c5.7 0 9.4 6.1 9.4 6.1a17 17 0 0 1-2.8 3.5"/>
+              <path d="M6.3 7.3A17 17 0 0 0 2.6 11.4s3.7 6.1 9.4 6.1a9.4 9.4 0 0 0 3.8-.8"/>
+              <path d="M10 9.7a2.9 2.9 0 0 0 4.1 4.1"/>
+              <path d="M4 4l16 16"/>
+            </svg>
+          </button>
+        </div>
+
+        <p class="field__error" id="passwordError" role="alert" hidden>密碼錯誤，請重新輸入</p>
+        <p class="field__success" id="passwordSuccess" role="status" hidden>登入成功，正在進入管理端…</p>
+
+        <div class="modal__actions">
+          <button class="btn btn--ghost" type="button" data-close-modal>取消</button>
+          <button class="btn btn--admin" type="submit" id="adminSubmitBtn">登入</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

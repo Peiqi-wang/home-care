@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>安心居家照護 · 家屬關心頁</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="data.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            honey:  { 50:'#F4FAFE', 100:'#E6F3FB', 200:'#CCE3F3', 300:'#A9CDE8', 400:'#7FB2DA', 500:'#5C97CB', 600:'#3B7CA8', 700:'#2E6389' },
+            walnut: { 50:'#F7F5F2', 100:'#EDE8E1', 200:'#DAD1C4', 300:'#C1B4A0', 400:'#A08E76', 500:'#83705A', 600:'#6B5A47', 700:'#544636', 800:'#3D3226', 900:'#2A2219' },
+            plum:   { 50:'#FBF6FA', 100:'#F3E4EF', 200:'#E5C4DC', 300:'#CE96BF', 400:'#B269A2', 500:'#96477F', 600:'#7A3468', 700:'#5F2751', 900:'#3B1832', 950:'#2A1123' }
+          },
+          fontFamily: { sans: ['Noto Sans TC', 'sans-serif'], display: ['Noto Serif TC', 'serif'] }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans TC', -apple-system, sans-serif;
+      background: linear-gradient(120deg, #EAF4FC, #F9F0F6, #FDF6EC, #EFF6F0, #EAF4FC);
+      background-size: 400% 400%;
+      animation: gradientFlow 22s ease infinite;
+      overflow-x: hidden;
+      position: relative;
+    }
+    @keyframes gradientFlow {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* 背景飄浮的柔和光暈色塊，營造溫暖、有生氣的氛圍，不會干擾內容閱讀 */
+    .bg-blob {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(60px);
+      opacity: .35;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .blob-1 { width: 300px; height: 300px; background: #A9CDE8; top: -80px; left: -60px; animation: floatA 16s ease-in-out infinite; }
+    .blob-2 { width: 260px; height: 260px; background: #E5C4DC; bottom: 10%; right: -70px; animation: floatB 19s ease-in-out infinite; }
+    .blob-3 { width: 220px; height: 220px; background: #F3D9AE; top: 40%; left: -90px; animation: floatC 21s ease-in-out infinite; }
+    @keyframes floatA { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,60px) scale(1.1); } }
+    @keyframes floatB { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-30px,-50px) scale(1.15); } }
+    @keyframes floatC { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(50px,-30px) scale(0.95); } }
+
+    .content-layer { position: relative; z-index: 1; }
+
+    .warm-card { box-shadow: 0 3px 14px rgba(60,80,100,0.07); transition: transform .25s ease, box-shadow .25s ease; }
+    .warm-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(60,80,100,0.11); }
+
+    .fade-in { animation: fadeIn .5s ease both; }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+    .delay-1 { animation-delay: .08s; } .delay-2 { animation-delay: .16s; }
+
+    .house-float { display: inline-block; animation: houseBob 3.5s ease-in-out infinite; }
+    @keyframes houseBob { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(-3deg); } }
+  </style>
+</head>
+<body class="min-h-screen text-walnut-800">
+
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+  <div class="bg-blob blob-3"></div>
+
+  <div class="max-w-md mx-auto px-5 py-10 space-y-5 content-layer">
+
+    <!-- 頂部問候 + 今日一句話摘要（完全由資料生成的白話句子，不是護理師原始文字） -->
+    <div class="rounded-3xl p-6 text-center warm-card fade-in text-white"
+         style="background: linear-gradient(135deg, #5C97CB 0%, #96477F 100%);">
+      <span class="text-3xl house-float">🏡</span>
+      <h1 class="text-lg font-bold mt-1"><span id="patientNameLabel">奶奶</span>今天過得怎麼樣？</h1>
+      <p class="text-xs text-white/80" id="dateLabel">—</p>
+      <p class="mt-3 text-sm leading-relaxed bg-white/15 rounded-2xl px-4 py-3" id="todaySummaryText">正在整理今天的照護紀錄…</p>
+    </div>
+
+    <!-- 睡眠：家屬最常問的事，先一句話講今天，再用清楚標示的圖表看這幾天的狀況 -->
+    <div class="bg-white rounded-3xl p-6 warm-card border border-plum-100 fade-in delay-1">
+      <p class="text-[11px] font-bold text-plum-600 mb-2">😴 昨晚到今天，睡得好嗎？</p>
+      <p class="text-sm leading-relaxed text-walnut-700" id="sleepText">—</p>
+      <div class="mt-4 pt-4 border-t border-walnut-100">
+        <p class="text-[11px] font-bold text-walnut-500 mb-1">最近幾天的休息次數</p>
+        <p class="text-[10px] text-walnut-400 mb-2">長條愈高，代表那天休息、睡得比較安穩的次數愈多</p>
+        <div class="h-40"><canvas id="sleepChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- 精神與食慾：一段話帶過 -->
+    <div class="bg-white rounded-3xl p-6 warm-card border border-honey-100 fade-in delay-2">
+      <p class="text-[11px] font-bold text-honey-700 mb-2">🙂 精神與食慾</p>
+      <p class="text-sm leading-relaxed text-walnut-700" id="moodText">—</p>
+    </div>
+
+    <p class="text-center text-[10px] text-walnut-400 pt-2">資料由居家護理團隊每日更新・如有任何疑問歡迎隨時聯繫居家護理師</p>
+  </div>
+
+  <script>
+    // ==========================================================================
+    // 家屬關心頁：只回答家屬真正會問的兩件事——「睡得好不好」「今天狀況怎麼樣」
+    //
+    // 重要原則：頁面上每一句話都是「用資料組出來的白話句子」，絕對不會直接顯示
+    // 護理師寫給接班同仁看的原始交班文字——因為那些文字本來就不是寫給家屬看的，
+    // 裡面常有「請接班同仁留意...」之類的交接指示，或「薦椎傷口換藥」這種專業字眼，
+    // 就算用關鍵字過濾也很難濾乾淨，容易讓家屬看不懂所以乾脆完全不借用那段文字，
+    // 這頁的每一句話都是自己組的固定樣板，只用資料判斷該講哪一句，不會外洩任何原始內容
+    // ==========================================================================
+    function getTodayDateStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function pastDates(n) {
+      const today = new Date();
+      const list = [];
+      for (let i = n - 1; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(d.getDate() - i);
+        list.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+      }
+      return list;
+    }
+
+    // 今天的資料在 hourlyRecords（即時，只算真的有存檔、execTime 有值的），
+    // 過去的資料在 historyByDate（示範歷史種子）；統一整理成 { sleep, activity } 天數統計
+    function getMentalCounts(dateStr) {
+      const today = getTodayDateStr();
+      if (dateStr === today) {
+        const recs = Object.values(CareMasterDB.hourlyRecords || {}).filter(r => r.mental && r.mental.execTime);
+        const sleep = recs.filter(r => r.mental.place === "臥床" &&
+          Array.isArray(r.mental.activities) && r.mental.activities.some(a => a === "熟睡" || a === "淺眠")).length;
+        const activity = recs.filter(r => r.mental.place === "客廳" &&
+          Array.isArray(r.mental.activities) && r.mental.activities.length > 0).length;
+        return { sleep, activity };
+      }
+      const events = (CareMasterDB.historyByDate && CareMasterDB.historyByDate[dateStr]) || [];
+      const mental = events.filter(e => e.itemKey === "mental");
+      return {
+        sleep: mental.filter(e => e.content.includes("臥床")).length,
+        activity: mental.filter(e => e.content.includes("客廳")).length
+      };
+    }
+
+    function renderFamilyView() {
+      const p = CareMasterDB.patient;
+      document.getElementById("patientNameLabel").innerText = p.name;
+      const now = new Date();
+      document.getElementById("dateLabel").innerText =
+        `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日`;
+
+      const todayCounts = getMentalCounts(getTodayDateStr());
+      const recs = Object.values(CareMasterDB.hourlyRecords || {});
+      const hasFood = recs.some(r => (r.water && Number(r.water.actual) > 0) || (r.milk && (Number(r.milk.actualDM) > 0 || Number(r.milk.actualLowRes) > 0)));
+
+      // ── 今日一句話摘要：純粹用資料組句子，不引用任何原始交班文字 ──
+      let summary;
+      if (todayCounts.activity >= 2) summary = `今天整體狀況很不錯，精神好、也有跟大家互動，居家護理團隊持續照顧中`;
+      else if (todayCounts.sleep >= 1 && todayCounts.activity === 0) summary = `今天大部分時間在休息，狀況平穩，居家護理團隊持續照顧中`;
+      else summary = `今天整體照護狀況平穩，居家護理團隊持續照顧中`;
+      document.getElementById("todaySummaryText").innerText = summary;
+
+      // ── 睡眠：一句話講今天，再一句話講這幾天的大致趨勢（純文字，不用看不懂的圖示）──
+      let sleepText;
+      if (todayCounts.sleep === 0) sleepText = "今天的休息紀錄還在更新中，晚點再回來看看喔";
+      else if (todayCounts.sleep >= 2) sleepText = "昨晚到今天休息得算安穩，中途沒有明顯不安的情形";
+      else sleepText = "有休息，但時間不算長，居家護理師會持續留意";
+      document.getElementById("sleepText").innerText = sleepText;
+
+      const recentDays = pastDates(6); // 含今天，最近 6 天
+      const chartLabels = recentDays.map(d => {
+        const parts = d.split("-");
+        return d === getTodayDateStr() ? "今天" : `${Number(parts[1])}/${parts[2]}`;
+      });
+      const chartData = recentDays.map(d => getMentalCounts(d).sleep);
+      new Chart(document.getElementById("sleepChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: chartLabels,
+          datasets: [{ label: "休息次數", data: chartData, backgroundColor: "#B269A2", borderRadius: 6, maxBarThickness: 28 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 10 } }, grid: { color: "#F5F2EE" }, title: { display: true, text: "次數", font: { size: 10 } } }
+          }
+        }
+      });
+
+      // ── 精神與食慾：一段話帶過 ──
+      let moodText;
+      if (todayCounts.activity >= 2) moodText = "今天精神特別好，有在客廳跟大家互動，食慾也維持穩定";
+      else if (hasFood) moodText = "今天精神平穩，飲食狀況正常，食慾維持穩定";
+      else moodText = "今天的狀況還在更新中，晚點再回來看看喔";
+      document.getElementById("moodText").innerText = moodText;
+    }
+
+    document.addEventListener("DOMContentLoaded", renderFamilyView);
+  </script>
+</body>
+</html>

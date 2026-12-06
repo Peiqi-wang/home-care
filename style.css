@@ -1,0 +1,847 @@
+/* ==========================================================================
+   安心居家照護管理平台 — Design System
+   Care Management System / style.css
+   共用於 index.html、nurse.html、peiya.html
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* 主色 — 柔和醫療藍（護理師端 / 主要操作） */
+  --primary: #2C6DAF;
+  --primary-dark: #205489;
+  --primary-light: #4E8CC9;
+  --primary-soft: #EAF2FA;
+  --primary-soft-strong: #D7E7F6;
+
+  /* 輔助色 — 柔和紫藍（培雅管理端 / 最高權限） */
+  --secondary: #6B6FC4;
+  --secondary-dark: #55589F;
+  --secondary-light: #8A8DD6;
+  --secondary-soft: #EDEDFA;
+  --secondary-soft-strong: #DFDFF6;
+
+  /* 中性色 */
+  --background: #F6FAFE;
+  --surface: #FFFFFF;
+  --surface-muted: #F3F7FB;
+  --text-primary: #16273D;
+  --text-secondary: #61758D;
+  --text-tertiary: #8C9CB0;
+  --border: #E3EBF4;
+  --border-strong: #CFDCEA;
+
+  /* 狀態色 */
+  --danger: #C9736B;
+  --danger-dark: #B25E56;
+  --danger-soft: #FCF2F1;
+  --success: #4E9A82;
+  --success-soft: #EDF6F3;
+
+  /* 陰影 */
+  --shadow: 0 2px 8px rgba(22, 39, 61, .04), 0 10px 28px rgba(22, 39, 61, .05);
+  --shadow-hover: 0 4px 12px rgba(22, 39, 61, .06), 0 16px 40px rgba(22, 39, 61, .09);
+  --shadow-modal: 0 24px 64px rgba(22, 39, 61, .18);
+  --shadow-btn: 0 6px 16px rgba(44, 109, 175, .22);
+  --shadow-btn-admin: 0 6px 16px rgba(107, 111, 196, .24);
+
+  /* 圓角 */
+  --radius: 24px;
+  --radius-lg: 30px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+
+  /* 間距 */
+  --space-xs: 6px;
+  --space-sm: 10px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 36px;
+
+  /* 版面 */
+  --content-max: 940px;
+  --page-gutter: clamp(18px, 5vw, 48px);
+
+  /* 動態 */
+  --ease: cubic-bezier(.34, .8, .38, 1);
+  --duration: 200ms;
+
+  /* 字級 */
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC",
+               -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --fs-title: clamp(1.55rem, 1.15rem + 1.75vw, 2.25rem);
+  --fs-card-title: clamp(1.15rem, 1.02rem + .55vw, 1.375rem);
+  --fs-body: clamp(.95rem, .9rem + .2vw, 1.0625rem);
+  --fs-small: clamp(.8125rem, .78rem + .15vw, .875rem);
+}
+
+/* --------------------------------------------------------------------------
+   2. Reset / Base
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body,
+h1, h2, h3, p, ul, li, figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul { list-style: none; }
+
+img, svg { display: block; max-width: 100%; }
+
+.page {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  color: var(--text-primary);
+  background-color: var(--background);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 背景柔光 — 透明度極低，僅作為層次；三個色塊各自緩慢飄浮，讓背景微微動起來 */
+.page__glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(58% 46% at 18% 8%, rgba(44, 109, 175, .07), transparent 68%),
+    radial-gradient(52% 44% at 88% 14%, rgba(107, 111, 196, .06), transparent 70%),
+    radial-gradient(70% 46% at 50% 104%, rgba(44, 109, 175, .05), transparent 72%);
+}
+
+.page__glow::before,
+.page__glow::after,
+.page__glow-blob {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+}
+
+.page__glow::before {
+  width: 340px; height: 340px;
+  top: -100px; left: -80px;
+  background: rgba(44, 109, 175, .16);
+  animation: glowFloatA 18s ease-in-out infinite;
+}
+
+.page__glow::after {
+  width: 300px; height: 300px;
+  bottom: -60px; right: -60px;
+  background: rgba(107, 111, 196, .14);
+  animation: glowFloatB 21s ease-in-out infinite;
+}
+
+.page__glow-blob {
+  width: 260px; height: 260px;
+  top: 45%; left: 60%;
+  background: rgba(44, 109, 175, .10);
+  animation: glowFloatC 24s ease-in-out infinite;
+}
+
+@keyframes glowFloatA { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(50px,60px) scale(1.12); } }
+@keyframes glowFloatB { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-40px,-50px) scale(1.15); } }
+@keyframes glowFloatC { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-60px,40px) scale(0.9); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .page__glow::before, .page__glow::after, .page__glow-blob { animation: none; }
+}
+
+.page__inner {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(22px, 4vh, 40px);
+  width: 100%;
+  padding: clamp(28px, 6vh, 64px) var(--page-gutter) clamp(20px, 4vh, 40px);
+  padding-left: max(var(--page-gutter), env(safe-area-inset-left));
+  padding-right: max(var(--page-gutter), env(safe-area-inset-right));
+}
+
+/* --------------------------------------------------------------------------
+   3. 品牌區
+   -------------------------------------------------------------------------- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: var(--content-max);
+  justify-content: center;
+}
+
+.brand__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  color: #FFFFFF;
+  background: linear-gradient(145deg, var(--primary-light), var(--primary));
+  box-shadow: 0 6px 16px rgba(44, 109, 175, .24);
+}
+
+.brand__mark svg { width: 24px; height: 24px; }
+
+.brand__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.brand__name {
+  font-size: clamp(1.0625rem, 1rem + .35vw, 1.1875rem);
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: var(--text-primary);
+}
+
+.brand__tagline {
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+  letter-spacing: .04em;
+}
+
+/* --------------------------------------------------------------------------
+   4. 主要內容區
+   -------------------------------------------------------------------------- */
+.main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(24px, 4.5vh, 44px);
+  width: 100%;
+  max-width: var(--content-max);
+}
+
+/* 歡迎區 */
+.welcome { text-align: center; }
+
+.welcome__title {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.35;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.welcome__subtitle {
+  margin-top: var(--space-sm);
+  font-size: var(--fs-body);
+  color: var(--text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   5. 角色卡片
+   -------------------------------------------------------------------------- */
+.roles__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 296px), 1fr));
+  gap: clamp(16px, 2.4vw, 24px);
+  align-items: stretch;
+}
+
+.roles__grid > li { display: flex; }
+
+.role-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: clamp(22px, 3.2vw, 32px);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition:
+    transform var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease),
+    border-color var(--duration) var(--ease);
+}
+
+.role-card__icon {
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 12vw, 60px);
+  height: clamp(52px, 12vw, 60px);
+  margin-bottom: var(--space-xs);
+  border-radius: 18px;
+}
+
+.role-card__icon svg { width: 50%; height: 50%; }
+
+.role-card__heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.role-card__title {
+  font-size: var(--fs-card-title);
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: var(--text-primary);
+}
+
+.role-card__desc {
+  color: var(--text-secondary);
+  font-size: var(--fs-body);
+}
+
+/* 卡片配色 */
+.role-card--nurse .role-card__icon {
+  color: var(--primary);
+  background-color: var(--primary-soft);
+}
+
+.role-card--admin .role-card__icon {
+  color: var(--secondary);
+  background-color: var(--secondary-soft);
+}
+
+.role-card--admin {
+  border-color: var(--secondary-soft-strong);
+  background-image: linear-gradient(180deg, rgba(107, 111, 196, .05), rgba(107, 111, 196, 0) 42%);
+}
+
+/* 標籤 */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: var(--space-xs) 0 auto;
+  padding-bottom: var(--space-md);
+}
+
+.tag {
+  padding: 5px 12px;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.role-card--nurse .tag {
+  color: var(--primary-dark);
+  background-color: var(--primary-soft);
+  border-color: var(--primary-soft-strong);
+}
+
+.role-card--admin .tag {
+  color: var(--secondary-dark);
+  background-color: var(--secondary-soft);
+  border-color: var(--secondary-soft-strong);
+}
+
+/* 最高權限 Badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 1.6;
+  color: #FFFFFF;
+  background: linear-gradient(140deg, var(--secondary-light), var(--secondary));
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   6. 按鈕
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 22px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: .02em;
+  text-decoration: none;
+  color: #FFFFFF;
+  background-color: var(--primary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease),
+    transform 150ms var(--ease),
+    color var(--duration) var(--ease);
+}
+
+.btn__arrow {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  transition: transform var(--duration) var(--ease);
+}
+
+.btn--nurse {
+  background-color: var(--primary);
+  box-shadow: var(--shadow-btn);
+}
+
+.btn--admin {
+  background-color: var(--secondary);
+  box-shadow: var(--shadow-btn-admin);
+}
+
+.btn--ghost {
+  color: var(--text-secondary);
+  background-color: var(--surface);
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+
+.btn--link {
+  width: auto;
+  min-height: 48px;
+  color: var(--primary-dark);
+  background-color: var(--surface);
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+
+.btn:focus-visible,
+.field__toggle:focus-visible,
+.modal__close:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgba(44, 109, 175, .38);
+  outline-offset: 3px;
+}
+
+.btn--admin:focus-visible,
+.modal__close:focus-visible,
+.field__toggle:focus-visible {
+  outline-color: rgba(107, 111, 196, .42);
+}
+
+.btn:active { transform: scale(.985); }
+
+.btn[disabled] {
+  cursor: default;
+  opacity: .7;
+  transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. Hover — 僅在支援 hover 的裝置生效
+   -------------------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .role-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .role-card--nurse:hover { border-color: var(--primary-soft-strong); }
+  .role-card--admin:hover { border-color: var(--secondary-light); }
+
+  .btn--nurse:hover { background-color: var(--primary-dark); }
+  .btn--admin:hover { background-color: var(--secondary-dark); }
+
+  .btn--ghost:hover,
+  .btn--link:hover {
+    background-color: var(--surface-muted);
+    border-color: var(--primary-light);
+    color: var(--primary-dark);
+  }
+
+  .btn:hover .btn__arrow { transform: translateX(3px); }
+  .btn--link:hover .btn__arrow { transform: translateX(-3px); }
+
+  .modal__close:hover {
+    color: var(--text-primary);
+    background-color: var(--surface-muted);
+  }
+
+  .field__toggle:hover { color: var(--primary-dark); }
+}
+
+/* --------------------------------------------------------------------------
+   8. Footer
+   -------------------------------------------------------------------------- */
+.site-footer {
+  width: 100%;
+  max-width: var(--content-max);
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: var(--fs-small);
+  line-height: 1.7;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.site-footer__en {
+  letter-spacing: .08em;
+  font-size: .75rem;
+  text-transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   9. Modal
+   -------------------------------------------------------------------------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 32px);
+  padding-bottom: max(clamp(16px, 4vw, 32px), env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.modal[hidden] { display: none; }
+
+.modal__backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(20, 36, 58, .42);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity var(--duration) var(--ease);
+}
+
+.modal__dialog {
+  position: relative;
+  width: 100%;
+  max-width: 428px;
+  margin: auto;
+  padding: clamp(26px, 5vw, 36px);
+  background-color: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-modal);
+  opacity: 0;
+  transform: translateY(10px) scale(.985);
+  transition:
+    opacity var(--duration) var(--ease),
+    transform var(--duration) var(--ease);
+}
+
+.modal.is-open .modal__backdrop { opacity: 1; }
+
+.modal.is-open .modal__dialog {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.modal__close {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--text-tertiary);
+  background-color: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.modal__close svg { width: 17px; height: 17px; }
+
+.modal__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: var(--space-md);
+  color: var(--secondary);
+  background-color: var(--secondary-soft);
+  border-radius: 16px;
+}
+
+.modal__icon svg { width: 26px; height: 26px; }
+
+.modal__title {
+  font-size: clamp(1.125rem, 1.05rem + .4vw, 1.3125rem);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.modal__desc {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+}
+
+.modal__actions {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+.modal__actions .btn { flex: 1 1 0; }
+.modal__actions .btn--ghost { flex: 0 1 34%; }
+
+/* --------------------------------------------------------------------------
+   10. 表單
+   -------------------------------------------------------------------------- */
+.login-form { margin-top: var(--space-lg); }
+
+.field__label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background-color: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+
+.field__input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 12px 8px 12px 15px;
+  font-family: inherit;
+  font-size: 1rem; /* 不低於 16px：避免 iOS 聚焦時自動放大 */
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  appearance: none;
+}
+
+.field__input::placeholder { color: var(--text-tertiary); }
+.field__input:focus { outline: none; }
+
+.field:focus-within {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 4px rgba(107, 111, 196, .16);
+}
+
+.field__toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-inline-end: 3px;
+  color: var(--text-tertiary);
+  background-color: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--duration) var(--ease);
+}
+
+.field__toggle svg { width: 20px; height: 20px; }
+.field__toggle .icon-eye-off { display: none; }
+.field__toggle.is-visible .icon-eye { display: none; }
+.field__toggle.is-visible .icon-eye-off { display: block; }
+
+/* 錯誤狀態 — 柔和紅色 */
+.field.is-error {
+  border-color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+.field.is-error:focus-within {
+  box-shadow: 0 0 0 4px rgba(201, 115, 107, .16);
+}
+
+.field__error {
+  margin-top: 8px;
+  font-size: var(--fs-small);
+  color: var(--danger-dark);
+}
+
+.field__success {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--success);
+}
+
+.field__success::before {
+  content: "";
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background-color: var(--success);
+  /* 白色勾號 */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4 4 9-9'/%3E%3C/svg%3E");
+  background-size: 11px 11px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.field__error[hidden],
+.field__success[hidden] { display: none; }
+
+/* --------------------------------------------------------------------------
+   11. 暫時頁面（nurse.html / peiya.html）
+   -------------------------------------------------------------------------- */
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 468px;
+  margin-inline: auto;
+  padding: clamp(30px, 6vw, 48px) clamp(22px, 5vw, 40px);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.placeholder__icon {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 20px;
+}
+
+.placeholder__icon svg { width: 30px; height: 30px; }
+
+.placeholder--nurse .placeholder__icon {
+  color: var(--primary);
+  background-color: var(--primary-soft);
+}
+
+.placeholder--admin .placeholder__icon {
+  color: var(--secondary);
+  background-color: var(--secondary-soft);
+}
+
+.placeholder__heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.placeholder__title {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--text-primary);
+}
+
+.placeholder__note {
+  margin-top: -6px;
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+  letter-spacing: .04em;
+}
+
+.placeholder__actions { margin-top: var(--space-sm); }
+
+/* --------------------------------------------------------------------------
+   12. Media Queries — 細部調整
+   -------------------------------------------------------------------------- */
+
+/* 平板直向以下：卡片內距與間距略收，維持呼吸感 */
+@media (max-width: 640px) {
+  .brand { justify-content: center; }
+
+  .role-card { border-radius: var(--radius-md); }
+
+  .modal__actions { flex-direction: column-reverse; }
+  .modal__actions .btn,
+  .modal__actions .btn--ghost { flex: 1 1 auto; }
+}
+
+/* 極窄裝置（約 360px 以下） */
+@media (max-width: 360px) {
+  .tag { padding: 4px 10px; }
+  .role-card { padding: 20px 18px; }
+}
+
+/* 橫向矮螢幕（手機橫放）：垂直間距收斂，避免內容被壓縮 */
+@media (max-height: 560px) and (orientation: landscape) {
+  .page__inner { padding-block: 24px; }
+  .main { justify-content: flex-start; }
+  .modal { align-items: flex-start; }
+}
+
+/* 大螢幕：主要內容置中並保留充足留白 */
+@media (min-width: 1280px) {
+  :root { --content-max: 960px; }
+}
+
+/* 降低動態偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .role-card:hover { transform: none; }
+}
+
+/* 列印 */
+@media print {
+  .page__glow, .modal { display: none !important; }
+  .page { background: #FFFFFF; }
+}
