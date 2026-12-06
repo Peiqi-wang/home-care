@@ -1,0 +1,55 @@
+/* 培雅端｜自訂樣式（Tailwind 以外的部分：卡片、總覽儀表板、寬螢幕的深藍側欄） */
+
+* { -webkit-tap-highlight-color: transparent; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+body { background-color: #F5F6FC; background-image: radial-gradient(circle at 100% 0%, rgba(95,103,184,0.10) 0%, transparent 45%), radial-gradient(circle at 0% 100%, rgba(114,178,218,0.08) 0%, transparent 40%); overflow-x: hidden; }
+
+/* 背景飄浮的柔光色塊：固定在畫面後方、極低透明度、緩慢移動，不會蓋到任何卡片內容 */
+.bg-blob { position: fixed; border-radius: 9999px; filter: blur(70px); opacity: .3; z-index: 0; pointer-events: none; }
+.blob-1 { width: 320px; height: 320px; background: #CE96BF; top: -100px; right: -80px; animation: blobFloatA 20s ease-in-out infinite; }
+.blob-2 { width: 260px; height: 260px; background: #A9CDE8; bottom: -60px; left: -70px; animation: blobFloatB 24s ease-in-out infinite; }
+@keyframes blobFloatA { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-40px,50px) scale(1.1); } }
+@keyframes blobFloatB { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,-40px) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .blob-1, .blob-2 { animation: none; } }
+
+.font-display { font-family: 'Noto Serif TC', serif; letter-spacing: 0.01em; }
+
+.fade-anim { animation: fadeIn 0.2s ease-in-out forwards; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.warm-card { box-shadow: 0 1px 2px rgba(29,31,61,0.04), 0 1px 1px rgba(29,31,61,0.03), 0 10px 24px -14px rgba(29,31,61,0.16); }
+.warm-card-lg { box-shadow: 0 2px 4px rgba(29,31,61,0.05), 0 20px 40px -18px rgba(29,31,61,0.24); }
+.card-item:hover { box-shadow: 0 2px 4px rgba(29,31,61,0.05), 0 14px 28px -14px rgba(29,31,61,0.20); }
+
+
+/* ===== 總覽儀表板（依培雅提供的設計稿）===== */
+.dash-card { background: #fff; border: 1px solid #DCE7F2; border-radius: 1rem; box-shadow: 0 1px 2px rgba(20,45,80,0.04), 0 10px 24px -16px rgba(20,45,80,0.18); }
+.dash-card--violet { background: linear-gradient(135deg, #FFFFFF 55%, #F6F3FF); border-color: #E3DCFA; }
+.dash-card--blue   { background: linear-gradient(135deg, #FFFFFF 55%, #F1F6FF); border-color: #D6E4FB; }
+.dash-card--rose   { background: linear-gradient(160deg, #FFF1F2, #FFE4E6); border-color: #FBCFD4; }
+.dash-card--green  { background: linear-gradient(160deg, #F3FBF6, #ECF8F1); border-color: #CDEBD9; }
+.dash-title { font-size: 0.875rem; font-weight: 800; color: #1A232E; }
+.dash-demo { font-size: 10px; font-weight: 700; color: #7793B0; background: #F5F9FC; border: 1px dashed #CCDFEF; border-radius: 9999px; padding: 1px 8px; white-space: nowrap; }
+.dash-link { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: #2563EB; }
+.dash-link:hover { color: #1D4ED8; text-decoration: underline; text-underline-offset: 2px; }
+.dash-avatar { width: 1.5rem; height: 1.5rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; }
+.dash-action { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0.6rem 0.5rem; border-radius: 0.75rem; border: 1px solid #DCE7F2; background: #F8FBFE; font-size: 11px; font-weight: 700; color: #293848; transition: all .15s; }
+.dash-action:hover { background: #EEF5FC; border-color: #A3D0EA; }
+
+
+/* ===== 培雅端左側深藍側欄（寬螢幕；手機／平板維持上方橫向頁籤）=====
+   按鈕 class 仍由 switchAdminTab() 設定，這裡只在寬螢幕覆寫外觀 */
+#adminNav > .nav-tabs > button { flex-shrink: 0; white-space: nowrap; }
+@media (min-width: 1024px) {
+  #adminNav { position: fixed; left: 0; top: var(--hdr, 73px); bottom: 0; width: 14rem; padding: 0.75rem 0.625rem; z-index: 30;
+    background: linear-gradient(180deg, #173A73 0%, #102B58 100%); border: 0; border-top-right-radius: 1rem; overflow-y: auto; }
+  #adminNav > .nav-tabs { flex-direction: column; max-width: none; margin: 0; padding: 0; overflow: visible; gap: 0.35rem; }
+  #adminNav > .nav-tabs > * { margin-left: 0 !important; }
+  #adminNav > .nav-tabs > button { width: 100%; justify-content: flex-start; padding-top: 0.65rem; padding-bottom: 0.65rem; font-size: 13px;
+    color: rgba(255,255,255,0.82) !important; background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+  #adminNav > .nav-tabs > button:hover { background: rgba(255,255,255,0.08) !important; color: #fff !important; }
+  #adminNav > .nav-tabs > button.bg-plum-600 { background: linear-gradient(90deg, #2F6FD6, #3B82F6) !important; color: #fff !important; box-shadow: 0 6px 16px -8px rgba(59,130,246,0.9) !important; }
+  body > main { margin-left: 15rem !important; margin-right: 1rem !important; max-width: none !important; width: auto !important; }
+}

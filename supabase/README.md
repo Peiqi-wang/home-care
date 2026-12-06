@@ -4,19 +4,20 @@
 | 檔案 | 用途 |
 |---|---|
 | `schema.sql` | 建立全部資料表、權限規則、稽核紀錄。可重複執行 |
-| `seed.sql` | 示範資料：把你的帳號設成管理者，建立病人「奶奶」與 7 天紀錄 |
-| `add_user.sql` | 新增護理師／家屬並指派給病人 |
-| `reset_demo.sql` | 清空所有病人資料（測試用，帳號保留） |
+| `demo-seed.sql` | 示範資料：把你的帳號設成管理者，建立病人「奶奶」與 7 天紀錄 |
+| `patches/001-website-access.sql` | 給已經建好的資料庫補上網站要用的權限和欄位（新建的不用跑，schema.sql 已經包含） |
+| `tools/add-user.sql` | 新增護理師／家屬並指派給病人 |
+| `tools/reset-demo.sql` | 清空所有病人資料（測試用，帳號保留） |
 
 ## 第一次設定
 1. Supabase 後台左側 **SQL Editor** → New query → 貼上 `schema.sql` 全部內容 → **Run**
 2. 左側 **Authentication → Users → Add user → Create new user**，輸入你的 email、密碼，勾選 **Auto Confirm User**
-3. SQL Editor 開新的 query，貼上 `seed.sql`，把第一行的 `CHANGE_ME@example.com` 改成剛剛的 email → **Run**
+3. SQL Editor 開新的 query，貼上 `demo-seed.sql`，把第一行的 `CHANGE_ME@example.com` 改成剛剛的 email → **Run**
 4. 看到 `完成：病人 id = ...` 就成功了。可以到 **Table Editor** 看資料
 
 ## 新增護理師或家屬
 1. Authentication → Users → Add user 建立帳號
-2. SQL Editor 貼上 `add_user.sql`，改最上面的 email、名稱、角色、關係 → Run
+2. SQL Editor 貼上 `tools/add-user.sql`，改最上面的 email、名稱、角色、關係 → Run
 
 ## 角色與權限
 | 角色 | 可以做什麼 |
@@ -32,6 +33,10 @@
 - 每一筆新增／修改都自動寫進 `audit_log`（誰、何時、改前、改後）
 - 新增紀錄時 `recorded_by` 一定是登入者本人，不能代簽
 - 生命徵象有合理範圍檢查（例如體溫 30–45°C），打錯會直接擋下
+
+## 以後資料庫要改
+- 改 `schema.sql`，另外在 `patches/` 放一個新的檔案（編號往下接，例如 `002-xxx.sql`），給已經在用的資料庫跑
+- patch 要能重複執行，跑兩次也不會出事
 
 ## 金鑰
 - 前端要用的是 **Project URL** 和 **anon public key**（Project Settings → API），可以公開

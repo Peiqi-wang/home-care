@@ -1,8 +1,96 @@
-# 安心居家照護｜前端模擬 (9.2a7)
+# 安心居家照護
 
-純靜態網站（HTML/CSS/JS），可直接用 GitHub Pages 部署。
+居家照護用的網站，純 HTML／CSS／JS，放在 GitHub Pages 上就能跑。
+登入後資料存在 Supabase；沒登入就是示範模式，用假資料，重新整理就還原。
 
-- `index.html`：登入與權限入口
-- `nurse.html`：護理師端
-- `family.html`：家屬端
-- `peiya.html`
+## 頁面
+| 檔案 | 給誰用 |
+|---|---|
+| `index.html` | 首頁，選身分進入（示範模式）或去登入 |
+| `login.html` | 帳號登入，登入後依角色自動帶到對的頁面 |
+| `nurse.html` | 護理師：每小時照護紀錄、交班、待辦、圖表、報表 |
+| `peiya.html` | 培雅（管理者）：總覽、排班、指定任務、各種設定 |
+| `family.html` | 家屬：看長輩今天的狀況 |
+
+## 資料夾
+```
+css/
+  home.css        首頁、登入頁共用的樣式
+  login.css       登入頁
+  nurse.css       護理師頁
+  peiya.css       培雅頁
+  family.css      家屬頁
+js/
+  home.js         首頁的互動（選身分、輸入代碼的視窗）
+  login.js        登入
+  shared/         三個頁面都會用到的
+    demo-data.js      示範用的假資料
+    cloud-sync.js     接資料庫：登入檢查、載入資料、自動存檔、即時同步
+    tailwind-theme.js 顏色、字型這些共用設定
+  nurse/          護理師頁，依功能拆成一個一個檔案
+  peiya/          培雅頁，同上
+  family/         家屬頁
+supabase/         資料庫（說明在 supabase/README.md）
+sw.js             手機通知用的 Service Worker
+manifest.json     加到手機桌面用的設定
+```
+
+## 護理師頁的檔案（照載入順序）
+| 檔案 | 在做什麼 |
+|---|---|
+| `core.js` | 共用小工具、目前選的時段、展開收合 |
+| `modal.js` | 共用彈窗 |
+| `care-items.js` | 照護項目卡片、分類頁籤、這小時要做什麼 |
+| `duty-staff.js` | 值班人員 |
+| `timeline.js` | 上方 24 小時時間軸 |
+| `load-hour.js` | 切到某個時段時，把資料填回表單 |
+| `form-intake.js` | 水、牛奶、點滴、用藥 |
+| `form-body.js` | 症狀、睡眠、排便、引流、水腫、翻身、精神活動 |
+| `save-status.js` | 卡片的「未儲存／已儲存」狀態和摘要 |
+| `exec-time.js` | 執行時間選單 |
+| `save-record.js` | 按下儲存 |
+| `admin-panel.js` | 培雅從護理師頁直接指派任務 |
+| `wounds.js` | 傷口 |
+| `handover.js` | 交班 |
+| `tasks.js` | 今日待辦、家務 |
+| `shopping.js` | 採購清單 |
+| `disposals.js` | 管路／耗材更換倒數 |
+| `monthly-table.js` | 每月 I/O 總表 |
+| `preview.js` | 今日紀錄預覽 |
+| `history.js` | 歷史紀錄日曆 |
+| `charts.js` | 圖表 |
+| `doctor-report.js` | 給醫師的報表 |
+| `chat.js` | 聊天室 |
+| `reminders.js` | 時間到的提醒、鈴鐺 |
+| `init.js` | 頁面打開時的初始化 |
+| `side-nav.js` | 側邊選單 |
+| `dashboard.js` | 總覽儀表板 |
+
+## 培雅頁的檔案（照載入順序）
+| 檔案 | 在做什麼 |
+|---|---|
+| `core.js` | 共用小工具、分頁切換、誰在值班 |
+| `modal.js` | 共用彈窗 |
+| `overview.js` | 總覽頁 |
+| `overview-vitals.js` | 總覽頁的生命徵象圖 |
+| `dashboard.js` | 首頁儀表板、補充資訊 |
+| `notifications.js` | 通知、鈴鐺 |
+| `tasks.js` | 今日待辦 |
+| `quick-adjust.js` | 快速調整水量、牛奶量 |
+| `init.js` | 頁面打開時的初始化 |
+| `schedule.js` | 排班、護理人員名單 |
+| `settings.js` | 照護指引、IV 選項、症狀、藥物、項目歸類 |
+| `risks.js` | 風險警示、血糖分析 |
+| `ai.js` | AI 助理（目前是照規則回答的示範版） |
+| `chat.js` | 聊天室 |
+| `reminders.js` | 時間到的提醒 |
+
+## 自己在電腦上看
+在專案資料夾開終端機：
+```bash
+python3 -m http.server 8000
+```
+然後瀏覽器打開 http://localhost:8000
+
+## 目前還是假資料的部分
+排班表、採購清單、聊天室、AI 規則、傷口塗藥歷程，這些還沒接資料庫，重新整理會還原。

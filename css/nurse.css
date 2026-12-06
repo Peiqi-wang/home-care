@@ -1,0 +1,87 @@
+/* 護理師端｜自訂樣式（Tailwind 以外的部分：捲軸、卡片、左側選單、儀表板） */
+
+* { -webkit-tap-highlight-color: transparent; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+body { background-color: #F1F8FD; background-image: radial-gradient(circle at 100% 0%, rgba(114,178,218,0.14) 0%, transparent 45%), radial-gradient(circle at 0% 100%, rgba(111,148,184,0.07) 0%, transparent 40%); }
+.font-display { font-family: 'Noto Serif TC', serif; letter-spacing: 0.01em; }
+
+.timeline-drag-container {
+  cursor: grab;
+  user-select: none;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+.timeline-drag-container:active { cursor: grabbing; }
+
+.acc-panel {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+  opacity: 0;
+}
+.acc-panel.expanded {
+  max-height: 2400px;
+  opacity: 1;
+}
+.fade-anim { animation: fadeIn 0.2s ease-in-out forwards; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* 溫馨居家卡片：柔和陰影取代死板 box-shadow */
+.warm-card { box-shadow: 0 1px 2px rgba(20,45,80,0.04), 0 1px 1px rgba(20,45,80,0.03), 0 10px 24px -14px rgba(20,45,80,0.16); }
+.warm-card-lg { box-shadow: 0 2px 4px rgba(20,45,80,0.05), 0 20px 40px -18px rgba(20,45,80,0.22); }
+.card-item:hover { box-shadow: 0 2px 4px rgba(20,45,80,0.05), 0 14px 28px -14px rgba(20,45,80,0.20); }
+
+/* ===== 0914 會議第 1 項：左側可收合功能導覽 =====
+   整排橫向頁籤改為左側收合式面板。頁籤按鈕本身的 class 由 switchMainTab() 控制，
+   這裡只用 CSS 讓同一組按鈕在垂直選單中滿版對齊，不需要改動 switchMainTab()。 */
+#mainNavDock {
+  transform: translateX(-14rem);
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+#mainNavDock.nav-open { transform: translateX(0); }
+#mainNavPanel {
+  visibility: hidden;
+  transition: visibility 0s linear 0.28s;
+}
+#mainNavDock.nav-open #mainNavPanel {
+  visibility: visible;
+  transition-delay: 0s;
+}
+/* 讓沿用的頁籤按鈕在垂直選單中滿版、靠左對齊 */
+#mainNavPanel > button { width: 100%; justify-content: flex-start; }
+#mainNavBackdrop.is-show { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) {
+  #mainNavDock { transition: none; }
+}
+
+/* ===== 總覽儀表板（依培雅提供的設計稿）===== */
+.dash-card { background: #fff; border: 1px solid #DCE7F2; border-radius: 1rem; box-shadow: 0 1px 2px rgba(20,45,80,0.04), 0 10px 24px -16px rgba(20,45,80,0.18); }
+.dash-card--violet { background: linear-gradient(135deg, #FFFFFF 55%, #F6F3FF); border-color: #E3DCFA; }
+.dash-card--blue   { background: linear-gradient(135deg, #FFFFFF 55%, #F1F6FF); border-color: #D6E4FB; }
+.dash-card--rose   { background: linear-gradient(160deg, #FFF1F2, #FFE4E6); border-color: #FBCFD4; }
+.dash-card--green  { background: linear-gradient(160deg, #F3FBF6, #ECF8F1); border-color: #CDEBD9; }
+.dash-title { font-size: 0.875rem; font-weight: 800; color: #1A232E; }
+.dash-demo { font-size: 10px; font-weight: 700; color: #7793B0; background: #F5F9FC; border: 1px dashed #CCDFEF; border-radius: 9999px; padding: 1px 8px; white-space: nowrap; }
+.dash-link { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: #2563EB; }
+.dash-link:hover { color: #1D4ED8; text-decoration: underline; text-underline-offset: 2px; }
+.dash-avatar { width: 1.5rem; height: 1.5rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; }
+.dash-action { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0.6rem 0.5rem; border-radius: 0.75rem; border: 1px solid #DCE7F2; background: #F8FBFE; font-size: 11px; font-weight: 700; color: #293848; transition: all .15s; }
+.dash-action:hover { background: #EEF5FC; border-color: #A3D0EA; }
+
+/* ===== 左側選單：深藍側欄（設計稿樣式）=====
+   按鈕 class 仍由 switchMainTab() 設定，這裡只在 #mainNavPanel 範圍內覆寫顏色 */
+#mainNavPanel { background: linear-gradient(180deg, #173A73 0%, #102B58 100%) !important; border-color: #0E2550 !important; color: #fff; }
+#mainNavPanel > button { color: rgba(255,255,255,0.82) !important; border-color: transparent !important; background: transparent !important; box-shadow: none !important; font-size: 13px; padding-top: 0.6rem; padding-bottom: 0.6rem; }
+#mainNavPanel > button:hover { background: rgba(255,255,255,0.08) !important; color: #fff !important; }
+#mainNavPanel > button.bg-honey-600 { background: linear-gradient(90deg, #2F6FD6, #3B82F6) !important; color: #fff !important; box-shadow: 0 6px 16px -8px rgba(59,130,246,0.9) !important; }
+#mainNavPanel .nav-brand { color: #fff; }
+#mainNavToggle { background: #173A73 !important; color: #fff !important; border-color: #0E2550 !important; }
+
+/* 寬螢幕：側欄常駐時把主內容往右推，避免被側欄蓋住 */
+@media (min-width: 1024px) {
+  body.nav-shift > main { margin-left: 15rem; margin-right: 1rem; max-width: none; width: auto; }
+  #mainNavPanel { height: calc(100vh - var(--nav-top, 61px)); max-height: none; border-radius: 0 1rem 0 0; display: flex; flex-direction: column; }
+  #mainNavPanel .nav-foot { margin-top: auto; }
+}

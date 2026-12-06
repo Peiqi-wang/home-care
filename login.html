@@ -5,25 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F6FAFE">
   <title>安心居家照護｜登入</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/home.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    .login-card { width: 100%; max-width: 400px; margin: 0 auto; background: #fff; border: 1px solid #DCE7F2; border-radius: 1.25rem;
-      padding: 28px 24px; box-shadow: 0 10px 30px -18px rgba(20,45,80,.35); }
-    .login-card h1 { font-size: 20px; font-weight: 800; color: #1A232E; margin: 0 0 4px; }
-    .login-card p.sub { font-size: 13px; color: #64748B; margin: 0 0 20px; }
-    .login-card label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin: 14px 0 6px; }
-    .login-card input { width: 100%; box-sizing: border-box; padding: 12px 14px; font-size: 16px; border: 1px solid #CBD5E1; border-radius: .75rem; outline: none; }
-    .login-card input:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
-    .login-card button { width: 100%; margin-top: 20px; padding: 13px; font-size: 15px; font-weight: 800; color: #fff; border: 0; border-radius: .75rem;
-      background: linear-gradient(90deg, #2F6FD6, #3B82F6); cursor: pointer; }
-    .login-card button:disabled { opacity: .6; cursor: wait; }
-    .msg { margin-top: 14px; font-size: 13px; font-weight: 700; border-radius: .6rem; padding: 10px 12px; display: none; }
-    .msg.err { display: block; background: #FEF2F2; color: #B91C1C; }
-    .msg.ok { display: block; background: #ECFDF5; color: #047857; }
-    .demo-link { display: block; text-align: center; margin-top: 18px; font-size: 13px; color: #64748B; }
-    .demo-link a { color: #1D4ED8; font-weight: 700; }
-  </style>
+  <link rel="stylesheet" href="css/login.css">
 </head>
 <body class="page">
   <div class="page__glow" aria-hidden="true"><div class="page__glow-blob"></div></div>
@@ -56,52 +40,6 @@
     </main>
   </div>
 
-  <script>
-    const SB_URL = "https://gdtraptwrjsmkceulvpi.supabase.co";
-    const SB_KEY = "sb_publishable_dZoDjxFyfBdX_bQego9wWA_jaCbwVTo";
-    const STORAGE_KEY = "sb-gdtraptwrjsmkceulvpi-auth-token";
-    const msg = document.getElementById("msg");
-    const show = (text, kind) => { msg.textContent = text; msg.className = `msg ${kind}`; };
-
-    const params = new URLSearchParams(location.search);
-    const next = params.get("next");
-    try { const m = sessionStorage.getItem("login_msg"); if (m) { show(m, "err"); sessionStorage.removeItem("login_msg"); } } catch (e) {}
-
-    if (!window.supabase) {
-      show("無法連線登入服務，請確認網路後重新整理", "err");
-    }
-    const sb = window.supabase && window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, storageKey: STORAGE_KEY } });
-
-    async function routeByRole(userId) {
-      const { data: prof, error } = await sb.from("profiles").select("role, display_name").eq("id", userId).maybeSingle();
-      if (error) throw error;
-      if (!prof || prof.role === "pending") {
-        await sb.auth.signOut();
-        throw new Error("帳號尚未開通，請管理者指定角色（add_user.sql）");
-      }
-      show(`歡迎，${prof.display_name}！正在進入…`, "ok");
-      const home = { admin: "peiya.html", nurse: "nurse.html", family: "family.html" }[prof.role] || "nurse.html";
-      const allowedNext = prof.role === "admin" ? ["peiya.html", "nurse.html"] : prof.role === "nurse" ? ["nurse.html"] : [];
-      location.replace(next && allowedNext.includes(next) ? next : home);
-    }
-
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!sb) return;
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      if (!email || !password) { show("請輸入 Email 與密碼", "err"); return; }
-      const btn = document.getElementById("submitBtn");
-      btn.disabled = true; btn.textContent = "登入中…";
-      try {
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) throw new Error(/Invalid login/i.test(error.message) ? "Email 或密碼錯誤" : /not confirmed/i.test(error.message) ? "這個帳號還沒完成 Email 驗證" : error.message);
-        await routeByRole(data.user.id);
-      } catch (err) {
-        show(err.message || String(err), "err");
-        btn.disabled = false; btn.textContent = "登入";
-      }
-    });
-  </script>
+  <script src="js/login.js"></script>
 </body>
 </html>
