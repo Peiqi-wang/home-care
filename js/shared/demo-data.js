@@ -657,10 +657,11 @@ CareMasterDB.ivPresetOptions = ["白蛋白", "抗生素"];
 CareMasterDB.peiyaMedications = [];
 CareMasterDB.extraSymptomOptions = [];
 CareMasterDB.itemCategoryOverrides = {};
+CareMasterDB.supervisorPhone = "0912-000-000";   // 培雅（照護主管）的電話，照護團隊撥號用
 
 const CareShared = {
   KEY: "homecare_shared_config_v1",
-  FIELDS: ["houseworks", "ivPresetOptions", "peiyaMedications", "extraSymptomOptions", "itemCategoryOverrides"],
+  FIELDS: ["houseworks", "ivPresetOptions", "peiyaMedications", "extraSymptomOptions", "itemCategoryOverrides", "supervisorPhone"],
   load() {
     try {
       const saved = JSON.parse(localStorage.getItem(this.KEY) || "{}");
@@ -700,5 +701,5 @@ CareMasterDB.phoneButtonHtml = function (name, phone) {
     const safe = String(phone).replace(/[^\d+\-\s]/g, "");
     return `<a href="tel:${tel}" class="${cls} bg-blue-50 text-blue-600 hover:bg-blue-100" title="撥打 ${safe}" aria-label="撥打電話 ${safe}"><i data-lucide="phone" class="w-4 h-4"></i></a>`;
   }
-  return `<button type="button" class="${cls} bg-walnut-50 text-walnut-300" title="尚未設定電話" aria-label="尚未設定電話" onclick="showToast('尚未設定電話（護理師的電話由培雅在「排班」頁的人員名單填寫）')"><i data-lucide="phone-off" class="w-4 h-4"></i></button>`;
+  return `<button type="button" class="${cls} bg-walnut-50 text-walnut-300" title="尚未設定電話" aria-label="尚未設定電話" onclick="showToast('尚未設定電話（電話由培雅在「排班」頁填寫）')"><i data-lucide="phone-off" class="w-4 h-4"></i></button>`;
 };

@@ -136,8 +136,7 @@ function renderDashboard() {
   const nurses = [];
   STAFF_SLOT_KEYS.forEach(k => { const n = CareMasterDB.staffSlots[k] && CareMasterDB.staffSlots[k].nurse; if (n && n !== "未排班" && !nurses.includes(n)) nurses.push(n); });
   const team = [
-    { name: "陳醫師", role: "主治醫師", av: "醫", cls: "bg-sky-100 text-sky-700", chat: false },
-    { name: p.supervisor || "培雅", role: "照護主管", av: (p.supervisor || "培")[0], cls: "bg-plum-100 text-plum-700", chat: true },
+    { name: p.supervisor || "培雅", role: "照護主管", av: (p.supervisor || "培")[0], cls: "bg-plum-100 text-plum-700", chat: true, phone: CareMasterDB.supervisorPhone || "" },
     ...nurses.slice(0, 3).map(n => ({ name: n, role: "護理師", av: n[0], cls: "bg-honey-100 text-honey-700", chat: false, phone: CareMasterDB.staffPhone(n) }))
   ];
   const tl = document.getElementById("dashTeamList");
