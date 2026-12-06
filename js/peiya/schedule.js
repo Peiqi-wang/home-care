@@ -1,7 +1,7 @@
 /* 培雅端｜排班
  *
  * 護理人員名單（新增、停用、刪除）和每天三個時段（00-08／08-20／20-24）的排班，
- * 下方有一週排班總覽，可以點某一天直接跳過去改。目前排班還沒接上資料庫。
+ * 下方有一週排班總覽，可以點某一天直接跳過去改。登入後排班和人員名單都存在資料庫。
  */
 
 /* ==================================================================
@@ -94,11 +94,15 @@ function renderScheduleGrid(dateStr) {
   if (!el) return;
   const today = getTodayDateStr();
   const isToday = dateStr === today;
-  const sched = CareMasterDB.scheduleByDate[dateStr] || (CareMasterDB.scheduleByDate[dateStr] = { "00-08": CareMasterDB.staffList[0], "08-20": CareMasterDB.staffList[0], "20-24": CareMasterDB.staffList[0] });
+  // 這天還沒排過班就先顯示空白，按下儲存才真的寫進去
+  const sched = CareMasterDB.scheduleByDate[dateStr] || { "00-08": "", "08-20": "", "20-24": "" };
   const order = ["00-08", "08-20", "20-24"];
   const currentKey = getStaffSlotKeyByHour(new Date().getHours().toString().padStart(2, "0"));
   el.innerHTML = order.map(k => {
-    const options = CareMasterDB.staffList.map(n => `<option value="${n}" ${n === sched[k] ? 'selected' : ''}>${n}</option>`).join('');
+    const names = CareMasterDB.staffList.slice();
+    if (sched[k] && !names.includes(sched[k])) names.unshift(sched[k]);   // 已經不在名單上的人，舊排班還是要看得到
+    const options = `<option value="" ${sched[k] ? '' : 'selected'}>（未排班）</option>` +
+      names.map(n => `<option value="${n}" ${n === sched[k] ? 'selected' : ''}>${n}</option>`).join('');
     const isCurrent = isToday && k === currentKey;
     const meta = SLOT_META[k];
     return `
@@ -130,16 +134,17 @@ function saveScheduleForDate() {
   order.forEach(k => {
     const val = document.getElementById(`schedSelect-${k}`).value;
     newValues[k] = val;
-    const old = CareMasterDB.scheduleByDate[dateStr][k];
-    if (val !== old) changes.push(`${SLOT_LABELS[k]}：${old} → ${val}`);
+    const old = (CareMasterDB.scheduleByDate[dateStr] || {})[k] || "";
+    if (val !== old) changes.push(`${SLOT_LABELS[k]}：${old || "未排班"} → ${val || "未排班"}`);
   });
   if (changes.length === 0) { showToast("排班未變更"); return; }
 
   // 真的把排班改下去
   const applyChanges = () => {
+    if (!CareMasterDB.scheduleByDate[dateStr]) CareMasterDB.scheduleByDate[dateStr] = { "00-08": "", "08-20": "", "20-24": "" };
     order.forEach(k => {
       CareMasterDB.scheduleByDate[dateStr][k] = newValues[k];
-      if (isToday) CareMasterDB.staffSlots[k].nurse = newValues[k];
+      if (isToday) CareMasterDB.staffSlots[k].nurse = newValues[k] || "未排班";
     });
     if (isToday) { renderScheduleGrid(scheduleSelectedDate); renderShiftStatus(); }
     renderWeekScheduleOverview();
@@ -215,7 +220,7 @@ function renderWeekScheduleOverview() {
             <div class="flex items-center gap-1 text-[10px] ${isToday ? 'text-plum-700' : 'text-walnut-500'}">
               <i data-lucide="${SLOT_META[k].icon}" class="w-3 h-3 flex-shrink-0 ${isToday ? 'text-plum-400' : 'text-walnut-300'}"></i>
               <span class="font-bold flex-shrink-0">${SLOT_META[k].short}</span>
-              <span class="truncate">${sched[k]}</span>
+              <span class="truncate">${sched[k] || "—"}</span>
             </div>`).join('')}
         </div>
       </button>`);
