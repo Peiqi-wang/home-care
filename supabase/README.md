@@ -1,0 +1,38 @@
+# 資料庫（Supabase）設定步驟
+
+## 檔案
+| 檔案 | 用途 |
+|---|---|
+| `schema.sql` | 建立全部資料表、權限規則、稽核紀錄。可重複執行 |
+| `seed.sql` | 示範資料：把你的帳號設成管理者，建立病人「奶奶」與 7 天紀錄 |
+| `add_user.sql` | 新增護理師／家屬並指派給病人 |
+| `reset_demo.sql` | 清空所有病人資料（測試用，帳號保留） |
+
+## 第一次設定
+1. Supabase 後台左側 **SQL Editor** → New query → 貼上 `schema.sql` 全部內容 → **Run**
+2. 左側 **Authentication → Users → Add user → Create new user**，輸入你的 email、密碼，勾選 **Auto Confirm User**
+3. SQL Editor 開新的 query，貼上 `seed.sql`，把第一行的 `CHANGE_ME@example.com` 改成剛剛的 email → **Run**
+4. 看到 `完成：病人 id = ...` 就成功了。可以到 **Table Editor** 看資料
+
+## 新增護理師或家屬
+1. Authentication → Users → Add user 建立帳號
+2. SQL Editor 貼上 `add_user.sql`，改最上面的 email、名稱、角色、關係 → Run
+
+## 角色與權限
+| 角色 | 可以做什麼 |
+|---|---|
+| `admin` 管理者（培雅） | 所有病人可讀寫；排班、照護指引、後台設定；可看稽核紀錄 |
+| `nurse` 護理師 | 只看得到被指派的病人；可新增紀錄、作廢紀錄；不能刪除 |
+| `family` 家屬 | 只能讀：病人資料、生命徵象、照護指引、交班總結 |
+| `pending` 新註冊 | 什麼都看不到，等管理者指定角色 |
+
+## 重要規則
+- **紀錄不能刪除**，只能作廢：`update vitals set voided_at = now(), void_reason = '原因' where id = ...`
+- 作廢後的紀錄不能再修改
+- 每一筆新增／修改都自動寫進 `audit_log`（誰、何時、改前、改後）
+- 新增紀錄時 `recorded_by` 一定是登入者本人，不能代簽
+- 生命徵象有合理範圍檢查（例如體溫 30–45°C），打錯會直接擋下
+
+## 金鑰
+- 前端要用的是 **Project URL** 和 **anon public key**（Project Settings → API），可以公開
+- **service_role key 絕對不要放進網站或給任何人**，它可以繞過所有權限
