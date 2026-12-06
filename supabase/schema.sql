@@ -273,6 +273,8 @@ create table if not exists public.tubes (
   change_interval_days  smallint check (change_interval_days > 0),
   next_change_on        date generated always as (inserted_on + change_interval_days) stored,
   removed_on            date,
+  cycle_label           text,                 -- 例：每 1 週
+  verb                  text not null default '更換',  -- 洗頭＝執行
   note                  text,
   created_by            uuid default auth.uid() references public.profiles(id),
   created_at            timestamptz not null default now(),
@@ -323,7 +325,8 @@ create table if not exists public.handover_notes (
   id            uuid primary key default gen_random_uuid(),
   patient_id    uuid not null references public.patients(id) on delete cascade,
   shift_id      uuid references public.shifts(id),
-  shift_label   text,                       -- 例：00-08 大夜
+  shift_label   text,                       -- 例：00-08
+  note_date     date,                       -- 交班屬於哪一天
   special_note  text,                       -- 護理師手寫的特殊事項
   ai_summary    text,                       -- AI 總結（家屬可看）
   written_by    uuid not null default auth.uid() references public.profiles(id),
@@ -340,6 +343,7 @@ create table if not exists public.tasks (
   item_key     text,                        -- 對應照護項目（可空）
   due_at       timestamptz,
   assigned_to  uuid references public.profiles(id),
+  is_urgent    boolean not null default false,
   status       text not null default 'open' check (status in ('open', 'done', 'cancelled')),
   done_at      timestamptz,
   done_by      uuid references public.profiles(id),
@@ -597,6 +601,15 @@ begin
     end loop;
   end if;
 end $$;
+
+-- =====================================================================
+-- 11-1. 已登入使用者的資料表權限（實際範圍由上面的 RLS 決定；訪客 anon 沒有任何權限）
+-- =====================================================================
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;
+revoke insert, update, delete on public.audit_log from authenticated;
 
 -- =====================================================================
 -- 12. 傷口照片儲存空間（私人 bucket；路徑第一層必須是 patient_id）
