@@ -101,6 +101,36 @@
     @media (prefers-reduced-motion: reduce) {
       #mainNavDock { transition: none; }
     }
+
+    /* ===== 總覽儀表板（依培雅提供的設計稿）===== */
+    .dash-card { background: #fff; border: 1px solid #DCE7F2; border-radius: 1rem; box-shadow: 0 1px 2px rgba(20,45,80,0.04), 0 10px 24px -16px rgba(20,45,80,0.18); }
+    .dash-card--violet { background: linear-gradient(135deg, #FFFFFF 55%, #F6F3FF); border-color: #E3DCFA; }
+    .dash-card--blue   { background: linear-gradient(135deg, #FFFFFF 55%, #F1F6FF); border-color: #D6E4FB; }
+    .dash-card--rose   { background: linear-gradient(160deg, #FFF1F2, #FFE4E6); border-color: #FBCFD4; }
+    .dash-card--green  { background: linear-gradient(160deg, #F3FBF6, #ECF8F1); border-color: #CDEBD9; }
+    .dash-title { font-size: 0.875rem; font-weight: 800; color: #1A232E; }
+    .dash-demo { font-size: 10px; font-weight: 700; color: #7793B0; background: #F5F9FC; border: 1px dashed #CCDFEF; border-radius: 9999px; padding: 1px 8px; white-space: nowrap; }
+    .dash-link { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: #2563EB; }
+    .dash-link:hover { color: #1D4ED8; text-decoration: underline; text-underline-offset: 2px; }
+    .dash-avatar { width: 1.5rem; height: 1.5rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; }
+    .dash-action { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0.6rem 0.5rem; border-radius: 0.75rem; border: 1px solid #DCE7F2; background: #F8FBFE; font-size: 11px; font-weight: 700; color: #293848; transition: all .15s; }
+    .dash-action:hover { background: #EEF5FC; border-color: #A3D0EA; }
+
+    /* ===== 左側選單：深藍側欄（設計稿樣式）=====
+       按鈕 class 仍由 switchMainTab() 設定，這裡只在 #mainNavPanel 範圍內覆寫顏色 */
+    #mainNavPanel { background: linear-gradient(180deg, #173A73 0%, #102B58 100%) !important; border-color: #0E2550 !important; color: #fff; }
+    #mainNavPanel > button { color: rgba(255,255,255,0.82) !important; border-color: transparent !important; background: transparent !important; box-shadow: none !important; font-size: 13px; padding-top: 0.6rem; padding-bottom: 0.6rem; }
+    #mainNavPanel > button:hover { background: rgba(255,255,255,0.08) !important; color: #fff !important; }
+    #mainNavPanel > button.bg-honey-600 { background: linear-gradient(90deg, #2F6FD6, #3B82F6) !important; color: #fff !important; box-shadow: 0 6px 16px -8px rgba(59,130,246,0.9) !important; }
+    #mainNavPanel .nav-brand { color: #fff; }
+    #mainNavToggle { background: #173A73 !important; color: #fff !important; border-color: #0E2550 !important; }
+
+    /* 寬螢幕：側欄常駐時把主內容往右推，避免被側欄蓋住 */
+    @media (min-width: 1024px) {
+      body.nav-shift > main { margin-left: 15rem; margin-right: 1rem; max-width: none; width: auto; }
+      #mainNavPanel { height: calc(100vh - var(--nav-top, 61px)); max-height: none; border-radius: 0 1rem 0 0; display: flex; flex-direction: column; }
+      #mainNavPanel .nav-foot { margin-top: auto; }
+    }
   </style>
 </head>
 
@@ -241,7 +271,14 @@
   <div id="mainNavDock" class="fixed left-0 top-[61px] z-[72] flex items-start pointer-events-none">
     <nav id="mainNavPanel" aria-label="主功能選單"
          class="pointer-events-auto w-56 max-h-[calc(100vh-70px)] overflow-y-auto no-scrollbar bg-white/95 backdrop-blur border border-l-0 border-honey-100 rounded-r-2xl warm-card-lg p-2.5 space-y-1.5 text-xs font-bold">
-        <button onclick="switchMainTab('tab-record')" id="btn-tab-record" class="flex-shrink-0 whitespace-nowrap px-4 py-2 rounded-xl bg-honey-600 text-white warm-card flex items-center gap-1.5 transition-all">
+        <div class="nav-brand px-2 pt-1 pb-3 mb-1 border-b border-white/10">
+          <p class="text-[13px] font-extrabold leading-tight">AI 預測式<br>共享決策照護平台</p>
+          <p class="text-[9px] font-semibold text-white/60 mt-1 tracking-wide">Predictive Shared Decision Care Platform</p>
+        </div>
+        <button onclick="switchMainTab('tab-dashboard')" id="btn-tab-dashboard" class="flex-shrink-0 whitespace-nowrap px-4 py-2 rounded-xl bg-honey-600 text-white warm-card flex items-center gap-1.5 transition-all">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> 總覽儀表板
+        </button>
+        <button onclick="switchMainTab('tab-record')" id="btn-tab-record" class="flex-shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-walnut-600 font-bold border border-transparent hover:border-honey-200 hover:bg-honey-50 hover:text-honey-700 flex items-center gap-1.5 transition-all">
           <i data-lucide="edit-3" class="w-4 h-4"></i> 照護登錄
         </button>
         <button onclick="switchMainTab('tab-handover')" id="btn-tab-handover" class="flex-shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-walnut-600 font-bold border border-transparent hover:border-honey-200 hover:bg-honey-50 hover:text-honey-700 flex items-center gap-1.5 transition-all">
@@ -265,6 +302,11 @@
         <button onclick="switchMainTab('tab-care-guide')" id="btn-tab-care-guide" class="flex-shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-walnut-600 font-bold border border-transparent hover:border-honey-200 hover:bg-honey-50 hover:text-honey-700 flex items-center gap-1.5 transition-all">
           <i data-lucide="clipboard-check" class="w-4 h-4"></i> 照護指引
         </button>
+        <div class="nav-foot mt-3 rounded-xl border border-white/15 bg-white/5 p-3 text-white">
+          <p class="text-[10px] text-white/60 font-semibold">資料更新時間</p>
+          <p class="text-xs font-mono font-bold mt-0.5" id="navLastSync">—</p>
+          <span role="button" tabindex="0" onclick="syncDashboardNow()" onkeydown="if(event.key==='Enter')syncDashboardNow()" class="mt-2 flex items-center justify-center gap-1.5 w-full py-1.5 rounded-full border border-white/30 text-[11px] font-bold hover:bg-white/10 cursor-pointer">同步更新 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></span>
+        </div>
     </nav>
 
     <button type="button" id="mainNavToggle" onclick="toggleMainNav()"
@@ -279,8 +321,249 @@
 
     <!-- 今日照護總覽 4 張統計卡：依 09/14 會議紀錄移除（CareMasterDB 資料與其他頁面功能不受影響） -->
 
+    <!-- ──────────────── TAB 0: 總覽儀表板（AI 預測式共享決策照護）────────────────
+         依培雅提供的設計稿新增：首頁一眼看完 AI 風險、生理數據、病人偏好、家庭決策與照護團隊。
+         生理數據與趨勢一律讀 CareMasterDB（history30d／monthlyTable／disposals／wounds／todayTasks），
+         AI 風險分數、家屬回憶、預立醫療意願等目前沒有後端來源的區塊為「示意內容」，畫面上有標示。 -->
+    <div id="tab-dashboard" class="space-y-4 fade-anim">
+
+      <!-- 問候列 -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-500"><i data-lucide="sun" class="w-6 h-6"></i></span>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-walnut-900"><span id="dashGreeting">早安</span>，<span id="dashNurseName">護理師</span></h1>
+            <p class="text-xs text-walnut-500">一起守護<span id="dashPatientName1">奶奶</span>的健康與生活品質！</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="flex items-center gap-2 bg-white border border-walnut-200 rounded-xl px-3.5 py-2 text-sm font-bold text-walnut-800 warm-card">
+            <span id="dashToday">—</span><i data-lucide="calendar-days" class="w-4 h-4 text-walnut-500"></i>
+          </span>
+        </div>
+      </div>
+
+      <!-- 第一列：AI 風險總覽／風險預警／關鍵提醒／返診 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 min-[1360px]:grid-cols-4 gap-4">
+
+        <div class="dash-card dash-card--violet p-4">
+          <div class="flex items-center justify-between">
+            <h3 class="dash-title">今日健康風險總覽 <span class="text-walnut-400 font-semibold">（AI 評估）</span></h3>
+            <span class="dash-demo">示意</span>
+          </div>
+          <div class="flex items-center gap-4 mt-3">
+            <div class="relative w-28 h-28 flex-shrink-0">
+              <svg viewBox="0 0 120 120" class="w-28 h-28 -rotate-90">
+                <defs>
+                  <linearGradient id="dashRiskGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#EF4444"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#F1F5F9" stroke-width="12"/>
+                <circle id="dashRiskArc" cx="60" cy="60" r="50" fill="none" stroke="url(#dashRiskGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition: stroke-dashoffset .8s ease"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="dashRiskScore" class="text-3xl font-extrabold text-red-500 leading-none">—</span>
+                <span class="text-[11px] text-walnut-500 font-bold">/100</span>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xl font-extrabold flex items-center gap-1.5" id="dashRiskLevelWrap"><span id="dashRiskLevel" class="text-red-500">—</span><i data-lucide="triangle-alert" class="w-5 h-5 text-red-500"></i></p>
+              <p class="text-xs text-walnut-600 mt-1">較昨日 <b id="dashRiskDelta" class="text-red-500">—</b></p>
+              <p class="text-xs text-walnut-600 mt-1">需要加強觀察與介入</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-card p-4 flex flex-col">
+          <div class="flex items-center justify-between">
+            <h3 class="dash-title flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4 text-plum-500"></i>AI 風險預警</h3>
+            <span class="dash-demo">示意</span>
+          </div>
+          <ul id="dashRiskList" class="mt-3 space-y-2.5 text-xs flex-1"></ul>
+          <button type="button" onclick="switchMainTab('tab-charts')" class="dash-link mt-2 self-end">查看全部風險分析 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+        </div>
+
+        <div class="dash-card p-4 flex flex-col">
+          <h3 class="dash-title">近期關鍵提醒</h3>
+          <ul id="dashAlertList" class="mt-3 space-y-2.5 text-xs flex-1"></ul>
+          <button type="button" onclick="switchMainTab('tab-handover')" class="dash-link mt-2 self-end">查看所有提醒 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+        </div>
+
+        <div class="dash-card dash-card--blue p-4 flex flex-col">
+          <div class="flex items-center justify-between">
+            <h3 class="dash-title flex items-center gap-1.5 text-blue-700"><i data-lucide="calendar-check" class="w-4 h-4"></i>下一次返診提醒</h3>
+            <span class="dash-demo">示意</span>
+          </div>
+          <div class="flex items-start gap-3 mt-4 flex-1">
+            <span class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0"><i data-lucide="calendar-days" class="w-5 h-5"></i></span>
+            <div>
+              <p class="text-base font-extrabold text-walnut-900" id="dashNextVisit">—</p>
+              <p class="text-xs font-bold text-walnut-600 mt-0.5">內科門診 – 陳醫師</p>
+            </div>
+          </div>
+          <button type="button" onclick="openExportRangeModal()" class="mt-3 w-full py-2 rounded-full border border-blue-300 text-blue-700 text-xs font-bold hover:bg-blue-50 flex items-center justify-center gap-1 transition-colors">
+            產出返診摘要報告 <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 第二列：病人基本資料／生理數據概覽／AI 決策節點 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <div class="dash-card p-4 lg:col-span-3 min-[1360px]:col-span-2 flex flex-col">
+          <h3 class="dash-title">病人基本資料</h3>
+          <div class="flex flex-col items-center mt-3">
+            <span class="w-24 h-24 rounded-full bg-gradient-to-br from-honey-100 to-plum-100 border-4 border-white shadow-md flex items-center justify-center">
+              <svg viewBox="0 0 64 64" class="w-16 h-16" aria-hidden="true">
+                <circle cx="32" cy="26" r="13" fill="#F5D6C6"/>
+                <path d="M18 24c0-9 6-14 14-14s14 5 14 14c-2-5-6-7-14-7s-12 2-14 7z" fill="#C9CED8"/>
+                <circle cx="27" cy="27" r="1.4" fill="#5B4B44"/><circle cx="37" cy="27" r="1.4" fill="#5B4B44"/>
+                <path d="M28 32c2 2 6 2 8 0" stroke="#B9786B" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                <path d="M12 60c2-11 10-16 20-16s18 5 20 16z" fill="#7FA6C9"/>
+              </svg>
+            </span>
+            <p class="text-xl font-extrabold text-walnut-900 mt-2" id="dashPatientName2">奶奶</p>
+            <p class="text-xs text-walnut-500 font-bold">床號 <span id="dashPatientBed">—</span></p>
+          </div>
+          <dl class="mt-3 space-y-1.5 text-[11px] text-walnut-600 flex-1">
+            <div class="flex gap-1"><dt class="text-walnut-400 flex-shrink-0">照護等級：</dt><dd class="font-bold">居家全日照護</dd></div>
+            <div class="flex gap-1"><dt class="text-walnut-400 flex-shrink-0">管路：</dt><dd class="font-bold" id="dashTubes">—</dd></div>
+            <div class="flex gap-1"><dt class="text-walnut-400 flex-shrink-0">傷口：</dt><dd class="font-bold" id="dashWounds">—</dd></div>
+            <div class="flex gap-1"><dt class="text-walnut-400 flex-shrink-0">照護主管：</dt><dd class="font-bold" id="dashSupervisor">—</dd></div>
+            <div class="flex gap-1"><dt class="text-walnut-400 flex-shrink-0">值班護理師：</dt><dd class="font-bold" id="dashOnDuty">—</dd></div>
+          </dl>
+          <button type="button" onclick="switchMainTab('tab-history')" class="mt-3 w-full py-1.5 rounded-full border border-honey-300 text-honey-700 text-xs font-bold hover:bg-honey-50 transition-colors">查看完整病歷</button>
+        </div>
+
+        <div class="dash-card p-4 lg:col-span-9 min-[1360px]:col-span-7">
+          <div class="flex items-center justify-between">
+            <h3 class="dash-title">生理數據概覽 <span class="text-walnut-400 font-semibold">（近 7 天）</span></h3>
+            <button type="button" onclick="switchMainTab('tab-charts')" class="dash-link">完整圖表 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <div id="dashVitalGrid" class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3"></div>
+        </div>
+
+        <div class="dash-card dash-card--rose p-4 lg:col-span-12 min-[1360px]:col-span-3 flex flex-col">
+          <h3 class="dash-title flex items-center gap-1.5 text-rose-700"><i data-lucide="brain" class="w-4 h-4"></i>AI 決策節點提醒<span class="dash-demo ml-auto">示意</span></h3>
+          <div class="bg-white/80 rounded-2xl p-4 mt-3 flex-1 flex flex-col">
+            <p class="text-lg font-extrabold text-rose-600">目前進入重要決策節點</p>
+            <p class="text-xs text-walnut-700 mt-2 leading-relaxed">尿管留置中且兩處傷口未癒合，感染風險上升；近期血糖偏高、血壓下降，需與家屬討論後續照護方向。</p>
+            <p class="text-xs font-bold text-rose-600 mt-3">系統建議：</p>
+            <ul class="mt-1.5 space-y-1.5 text-xs text-walnut-700 font-semibold">
+              <li class="flex items-center gap-1.5"><i data-lucide="circle-check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>確認奶奶原始意願</li>
+              <li class="flex items-center gap-1.5"><i data-lucide="circle-check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>啟動家庭共享討論</li>
+              <li class="flex items-center gap-1.5"><i data-lucide="circle-check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>評估舒適照護方案</li>
+              <li class="flex items-center gap-1.5"><i data-lucide="circle-check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>通知照護主管培雅</li>
+            </ul>
+            <button type="button" onclick="toggleChatDrawer()" class="mt-auto pt-0 w-full mt-4 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-red-500 hover:from-rose-600 hover:to-red-600 text-white text-xs font-bold shadow-md flex items-center justify-center gap-1 transition-colors">
+              進入決策討論區 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第三列：病人價值與照護偏好／家庭共享決策 -->
+      <div class="grid grid-cols-1 min-[1360px]:grid-cols-12 gap-4">
+
+        <div class="dash-card dash-card--green p-4 min-[1360px]:col-span-7">
+          <div class="flex items-center justify-between">
+            <h3 class="dash-title flex items-center gap-1.5 text-emerald-700"><i data-lucide="heart" class="w-4 h-4 fill-emerald-500 text-emerald-500"></i>病人價值與照護偏好</h3>
+            <span class="dash-demo">示意</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+            <div class="bg-white rounded-xl border border-emerald-100 p-3">
+              <p class="text-xs font-bold text-emerald-700 mb-2">照護偏好</p>
+              <ul class="space-y-1.5 text-[11px] text-walnut-700">
+                <li class="flex gap-1.5"><i data-lucide="circle-check" class="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-px"></i>希望以舒適照護為優先</li>
+                <li class="flex gap-1.5"><i data-lucide="circle-check" class="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-px"></i>不希望長期插管或侵入性治療</li>
+                <li class="flex gap-1.5"><i data-lucide="circle-check" class="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-px"></i>希望家人共同參與決策</li>
+                <li class="flex gap-1.5"><i data-lucide="circle-check" class="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-px"></i>偏好居家照顧與熟悉環境</li>
+                <li class="flex gap-1.5"><i data-lucide="circle-check" class="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-px"></i>重視清醒與生活品質</li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-xl border border-emerald-100 p-3">
+              <p class="text-xs font-bold text-emerald-700 mb-2">家屬回憶紀錄</p>
+              <div class="space-y-2 text-[11px]">
+                <div class="flex items-start gap-2"><span class="dash-avatar bg-sky-100 text-sky-700">兒</span><p class="flex-1 bg-rose-50 text-walnut-700 rounded-xl rounded-tl-sm px-2.5 py-1.5">媽媽以前很怕侵入性治療。<span class="block text-right text-[10px] text-walnut-400">— 兒子</span></p></div>
+                <div class="flex items-start gap-2"><span class="dash-avatar bg-pink-100 text-pink-700">女</span><p class="flex-1 bg-sky-50 text-walnut-700 rounded-xl rounded-tl-sm px-2.5 py-1.5">她常說希望最後能在家，不要在醫院插管。<span class="block text-right text-[10px] text-walnut-400">— 女兒</span></p></div>
+                <div class="flex items-start gap-2"><span class="dash-avatar bg-amber-100 text-amber-700">配</span><p class="flex-1 bg-indigo-50 text-walnut-700 rounded-xl rounded-tl-sm px-2.5 py-1.5">她重視尊嚴，不希望成為別人的負擔。<span class="block text-right text-[10px] text-walnut-400">— 配偶</span></p></div>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl border border-emerald-100 p-3 flex flex-col">
+              <p class="text-xs font-bold text-emerald-700 mb-2">預立醫療意願</p>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-sm font-extrabold text-emerald-600 leading-snug">已簽署<br>預立醫療決定書</p>
+                  <p class="text-[11px] text-walnut-600 mt-2">意願人：<span id="dashPatientName3">奶奶</span></p>
+                  <p class="text-[11px] text-walnut-600">簽署日期：2023/08/15</p>
+                </div>
+                <i data-lucide="file-signature" class="w-10 h-10 text-emerald-300 flex-shrink-0"></i>
+              </div>
+              <button type="button" onclick="switchMainTab('tab-care-guide')" class="mt-auto pt-0 mt-3 w-full py-1.5 rounded-full border border-emerald-300 text-emerald-700 text-xs font-bold hover:bg-emerald-50 transition-colors">檢視完整文件</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-card p-4 min-[1360px]:col-span-5">
+          <div class="flex items-center justify-between">
+            <h3 class="dash-title flex items-center gap-1.5 text-blue-700"><i data-lucide="users" class="w-4 h-4"></i>家庭共享決策</h3>
+            <span class="dash-demo">示意</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+            <div class="bg-white rounded-xl border border-walnut-100 p-3">
+              <p class="text-xs font-bold text-blue-700 mb-2">家庭成員（4）</p>
+              <ul class="space-y-1.5 text-[11px] text-walnut-700">
+                <li class="flex items-center gap-2"><span class="dash-avatar bg-sky-100 text-sky-700">兒</span><span>兒子 <span class="text-[10px] text-walnut-400">主要聯絡人</span></span><span class="ml-auto whitespace-nowrap text-emerald-600 font-bold">已讀</span></li>
+                <li class="flex items-center gap-2"><span class="dash-avatar bg-pink-100 text-pink-700">女</span>女兒<span class="ml-auto whitespace-nowrap text-emerald-600 font-bold">已讀</span></li>
+                <li class="flex items-center gap-2"><span class="dash-avatar bg-amber-100 text-amber-700">配</span>配偶<span class="ml-auto whitespace-nowrap text-emerald-600 font-bold">已讀</span></li>
+                <li class="flex items-center gap-2"><span class="dash-avatar bg-violet-100 text-violet-700">媳</span>媳婦<span class="ml-auto whitespace-nowrap text-red-500 font-bold">未讀</span></li>
+              </ul>
+              <a href="family.html" target="_blank" class="dash-link mt-2 justify-center w-full">開啟家屬看板 <i data-lucide="external-link" class="w-3 h-3"></i></a>
+            </div>
+            <div class="bg-white rounded-xl border border-walnut-100 p-3 text-[11px] text-walnut-700 space-y-1">
+              <p class="text-xs font-bold text-blue-700 mb-2">最新決策紀錄</p>
+              <p>日期：<span id="dashDecisionDate">—</span> 10:30</p>
+              <p>議題：<b>是否啟動住院治療</b></p>
+              <p>決策結果：<b>以舒適照護為優先，目前先以居家觀察與抗生素治療。</b></p>
+              <p>依據：病人意願、醫師建議、家屬共識</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第四列：趨勢分析／照護團隊／快速行動 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <div class="dash-card p-4 lg:col-span-5">
+          <div class="flex items-center justify-between">
+            <h3 class="dash-title">趨勢分析 <span class="text-walnut-400 font-semibold">（近 30 天）</span></h3>
+            <button type="button" onclick="switchMainTab('tab-charts'); if (typeof switchChartRange === 'function') switchChartRange('month');" class="dash-link">查看完整趨勢分析 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <div id="dashTrendGrid" class="grid grid-cols-3 gap-3 mt-3"></div>
+        </div>
+
+        <div class="dash-card p-4 lg:col-span-3">
+          <h3 class="dash-title">照護團隊</h3>
+          <ul id="dashTeamList" class="mt-3 space-y-2.5 text-xs"></ul>
+        </div>
+
+        <div class="dash-card p-4 lg:col-span-4">
+          <h3 class="dash-title">快速行動</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 min-[1360px]:grid-cols-3 gap-2.5 mt-3">
+            <button type="button" class="dash-action" onclick="switchMainTab('tab-record'); filterCategory('vitals');"><i data-lucide="activity" class="w-4 h-4 text-red-500"></i>量生命徵象</button>
+            <button type="button" class="dash-action" onclick="switchMainTab('tab-record'); filterCategory('meds');"><i data-lucide="pill" class="w-4 h-4 text-violet-500"></i>給藥紀錄</button>
+            <button type="button" class="dash-action" onclick="switchMainTab('tab-record'); filterCategory('all');"><i data-lucide="square-pen" class="w-4 h-4 text-blue-500"></i>新增紀錄</button>
+            <button type="button" class="dash-action" onclick="switchMainTab('tab-disposal')"><i data-lucide="calendar-clock" class="w-4 h-4 text-amber-500"></i>管路更換</button>
+            <button type="button" class="dash-action" onclick="toggleChatDrawer()"><i data-lucide="triangle-alert" class="w-4 h-4 text-red-500"></i>異常通報</button>
+            <button type="button" class="dash-action" onclick="switchMainTab('tab-care-guide')"><i data-lucide="book-open-check" class="w-4 h-4 text-emerald-500"></i>照護指引</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ──────────────── TAB 1: 當日照護項目登錄 ──────────────── -->
-    <div id="tab-record" class="space-y-4 fade-anim">
+    <div id="tab-record" class="hidden space-y-4 fade-anim">
 
       <!-- 護理紀錄頁上方的日期導覽列已移除（歷史資料主功能與歷史日曆不受影響，jumpToAdjacentDay() 保留供其他地方使用） -->
 
@@ -3908,7 +4191,7 @@
 
     // 9. 頁籤切換
     function switchMainTab(tabId) {
-      ['tab-record', 'tab-handover', 'tab-disposal', 'tab-charts', 'tab-monthly', 'tab-preview', 'tab-history', 'tab-care-guide'].forEach(id => {
+      ['tab-dashboard', 'tab-record', 'tab-handover', 'tab-disposal', 'tab-charts', 'tab-monthly', 'tab-preview', 'tab-history', 'tab-care-guide'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
         document.getElementById(`btn-${id}`).className = "flex-shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-walnut-600 font-bold border border-transparent hover:border-honey-200 hover:bg-honey-50 hover:text-honey-700 flex items-center gap-1.5 transition-all";
       });
@@ -3917,6 +4200,8 @@
       // 進入歷史資料頁時，依目前資料重新產生日曆／摘要／時間軸（重複進入不會產生重複歷史）
       if (tabId === 'tab-history') renderHistoryView();
       if (tabId === 'tab-care-guide') renderCareGuide();
+      if (tabId === 'tab-dashboard') renderDashboard();
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
 
     // ===== 4.(B) AI 交班總結（Prototype 自動彙整）=====
@@ -6498,6 +6783,7 @@
         if (window.lucide) lucide.createIcons();
       }
       if (backdrop) backdrop.classList.toggle("is-show", open);
+      document.body.classList.toggle("nav-shift", open && window.matchMedia("(min-width: 1024px)").matches);
     }
     function toggleMainNav() {
       const dock = document.getElementById("mainNavDock");
@@ -6517,6 +6803,264 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") closeMainNav();
       });
+    });
+
+    // ===================== 總覽儀表板（tab-dashboard）=====================
+    // 生理數據與趨勢：讀 CareMasterDB.chartData.history30d（最後一筆＝今天）與 monthlyTable（最後一筆＝今天）
+    // 近期關鍵提醒：讀 disposals／todayTasks／wounds／chatMessages 的實際狀態
+    // AI 風險分數：以上述資料做簡單規則加權的「示意」評估，不是醫療診斷
+    const dashCharts = [];
+
+    function dashLastN(arr, n) { return (arr || []).slice(-n); }
+    function dashAvg(arr) { const v = (arr || []).filter(x => typeof x === "number"); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; }
+    function dashDayLabels(n) {
+      const out = [];
+      for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); out.push(`${d.getMonth() + 1}/${d.getDate()}`); }
+      return out;
+    }
+    function dashEsc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+    // 規則式風險評估（示意）：offset=1 代表「昨天」的資料視窗，用來算「較昨日」
+    function dashComputeRisks(offset) {
+      const h = (CareMasterDB.chartData && CareMasterDB.chartData.history30d) || {};
+      const win = (arr) => { const a = arr || []; return a.slice(Math.max(0, a.length - 7 - offset), a.length - offset); };
+      const mt = CareMasterDB.monthlyTable || [];
+      const mtWin = mt.slice(Math.max(0, mt.length - 7 - offset), mt.length - offset);
+      const hasCatheter = (CareMasterDB.disposals || []).some(d => d.name === "尿管");
+      const openWounds = (CareMasterDB.wounds || []).filter(w => w.status !== "已癒合").length;
+      const sugarAvg = dashAvg(win(h.sugar));
+      const sysAvg = dashAvg(win(h.bpSystolic));
+      const pulseAvg = dashAvg(win(h.pulse));
+      const intakeRecent = dashAvg(mtWin.slice(-3).map(r => (r.water || 0) + (r.milk || 0) + (r.ivf || 0)));
+      const outputRecent = dashAvg(mtWin.slice(-3).map(r => (r.u || 0) + (r.s || 0)));
+      const milkAvg = dashAvg(mtWin.map(r => r.milk || 0));
+
+      const lv = (p) => p >= 75 ? "高" : p >= 55 ? "中高" : p >= 35 ? "中" : "低";
+      const risks = [];
+      const uti = (hasCatheter ? 55 : 15) + (openWounds ? 10 : 0) + (pulseAvg > 85 ? 10 : 0);
+      risks.push({ name: "泌尿道感染風險", p: uti, why: hasCatheter ? "尿管留置中" : "" });
+      const wound = 20 + openWounds * 20;
+      risks.push({ name: "壓傷／傷口惡化風險", p: wound, why: `${openWounds} 處傷口未癒合` });
+      const dehyd = 25 + (intakeRecent < outputRecent ? 25 : 0) + (sysAvg < 105 ? 10 : 0);
+      risks.push({ name: "脫水風險", p: dehyd, why: `近 3 日入 ${Math.round(intakeRecent)}／出 ${Math.round(outputRecent)} c.c.` });
+      const sugar = 20 + (sugarAvg > 140 ? 30 : sugarAvg > 130 ? 18 : 0);
+      risks.push({ name: "血糖控制不佳風險", p: sugar, why: `近 7 日平均 ${Math.round(sugarAvg)} mg/dL` });
+      const nutri = 20 + (milkAvg < 300 ? 25 : 0);
+      risks.push({ name: "營養攝取不足風險", p: nutri, why: `近 7 日牛奶平均 ${Math.round(milkAvg)} c.c.` });
+      risks.forEach(r => { r.p = Math.min(95, r.p); r.level = lv(r.p); });
+      risks.sort((a, b) => b.p - a.p);
+      const score = Math.min(98, Math.round(risks.slice(0, 3).reduce((t, r) => t + r.p, 0) / 3 + openWounds * 4 + (hasCatheter ? 4 : 0)));
+      return { risks, score };
+    }
+
+    function dashLevelBadge(level) {
+      const map = { "高": "bg-red-50 text-red-600 border-red-200", "中高": "bg-orange-50 text-orange-600 border-orange-200", "中": "bg-amber-50 text-amber-600 border-amber-200", "低": "bg-emerald-50 text-emerald-600 border-emerald-200" };
+      return `<span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${map[level] || map["中"]}">${level}</span>`;
+    }
+
+    function renderDashboard() {
+      const host = document.getElementById("tab-dashboard");
+      if (!host) return;
+      const p = CareMasterDB.patient || {};
+      const now = new Date();
+      const hr = now.getHours();
+      const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      const week = ["日", "一", "二", "三", "四", "五", "六"];
+      const fmtDate = (d) => `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}（${week[d.getDay()]}）`;
+
+      setText("dashGreeting", hr < 11 ? "早安" : hr < 14 ? "午安" : hr < 18 ? "午安" : "晚安");
+      const nurseLabel = document.getElementById("currentNurseLabel");
+      setText("dashNurseName", `${nurseLabel ? nurseLabel.textContent : "護理師"} 護理師`.replace("護理師 護理師", "護理師"));
+      setText("dashToday", fmtDate(now));
+      ["dashPatientName1", "dashPatientName2", "dashPatientName3"].forEach(id => setText(id, p.name || "—"));
+      setText("dashPatientBed", p.bed || "—");
+      setText("dashSupervisor", p.supervisor || "—");
+      setText("dashOnDuty", nurseLabel ? nurseLabel.textContent : "—");
+      setText("dashTubes", (CareMasterDB.disposals || []).filter(d => ["尿管", "鼻胃管", "造口", "PICC"].includes(d.name)).map(d => d.name).join("、") || "無");
+      const openW = (CareMasterDB.wounds || []).filter(w => w.status !== "已癒合");
+      setText("dashWounds", openW.length ? openW.map(w => w.location).join("、") + "（未癒合）" : "無");
+      const nv = new Date(now); nv.setDate(nv.getDate() + 8);
+      setText("dashNextVisit", `${fmtDate(nv)} 14:00`);
+      const dd = new Date(now); dd.setDate(dd.getDate() - 1);
+      setText("dashDecisionDate", fmtDate(dd));
+
+      // ---- AI 風險（示意）----
+      const today = dashComputeRisks(0), yest = dashComputeRisks(1);
+      const level = today.score >= 75 ? "高風險" : today.score >= 55 ? "中高風險" : today.score >= 35 ? "中風險" : "低風險";
+      const levelColor = today.score >= 55 ? "text-red-500" : today.score >= 35 ? "text-amber-500" : "text-emerald-600";
+      setText("dashRiskScore", today.score);
+      const lvEl = document.getElementById("dashRiskLevel");
+      if (lvEl) { lvEl.textContent = level; lvEl.className = levelColor; }
+      const delta = today.score - yest.score;
+      const dEl = document.getElementById("dashRiskDelta");
+      if (dEl) { dEl.textContent = delta === 0 ? "持平" : `${delta > 0 ? "↑" : "↓"} ${Math.abs(delta)} 分`; dEl.className = delta > 0 ? "text-red-500" : "text-emerald-600"; }
+      const arc = document.getElementById("dashRiskArc");
+      if (arc) requestAnimationFrame(() => arc.setAttribute("stroke-dashoffset", String(314.16 * (1 - today.score / 100))));
+      const riskIcon = { "高": "triangle-alert", "中高": "triangle-alert", "中": "circle-alert", "低": "circle-check" };
+      const riskColor = { "高": "text-red-500", "中高": "text-orange-500", "中": "text-amber-500", "低": "text-emerald-500" };
+      const rl = document.getElementById("dashRiskList");
+      if (rl) rl.innerHTML = today.risks.slice(0, 4).map(r => `
+        <li class="flex items-center gap-2" title="${dashEsc(r.why)}">
+          <i data-lucide="${riskIcon[r.level]}" class="w-4 h-4 flex-shrink-0 ${riskColor[r.level]}"></i>
+          <span class="flex-1 min-w-0"><span class="font-bold text-walnut-800">${dashEsc(r.name)}</span><span class="block text-[10px] text-walnut-400 truncate">${dashEsc(r.why)}</span></span>
+          ${dashLevelBadge(r.level)}
+        </li>`).join("");
+
+      // ---- 近期關鍵提醒（實際資料）----
+      const todayStr = getTodayDateStr();
+      const alerts = [];
+      (CareMasterDB.disposals || []).filter(d => typeof d.daysLeft === "number" && d.daysLeft <= 2)
+        .sort((a, b) => a.daysLeft - b.daysLeft)
+        .forEach(d => alerts.push({ icon: "calendar-clock", color: d.daysLeft < 0 ? "text-red-500" : "text-amber-500", text: `${d.name}${d.verb || "更換"}`, right: disposalDaysText(d), rightCls: d.daysLeft < 0 ? "text-red-500" : "text-amber-600", go: "tab-disposal" }));
+      (CareMasterDB.todayTasks || []).filter(t => !t.done && (t.date || todayStr) === todayStr)
+        .forEach(t => alerts.push({ icon: "clipboard-list", color: "text-plum-500", text: `培雅交辦：${t.title}`, right: t.time || "", rightCls: "text-walnut-400", go: "tab-handover" }));
+      openW.forEach(w => alerts.push({ icon: "bandage", color: "text-rose-500", text: `${w.location}傷口未癒合，持續追蹤`, right: (w.history && w.history.length ? w.history[w.history.length - 1].time : ""), rightCls: "text-walnut-400", go: "tab-record" }));
+      const al = document.getElementById("dashAlertList");
+      if (al) al.innerHTML = alerts.length ? alerts.slice(0, 4).map(a => `
+        <li class="flex items-center gap-2 cursor-pointer hover:bg-walnut-50 rounded-lg -mx-1 px-1 py-0.5" onclick="switchMainTab('${a.go}')">
+          <i data-lucide="${a.icon}" class="w-4 h-4 flex-shrink-0 ${a.color}"></i>
+          <span class="flex-1 min-w-0 truncate font-semibold text-walnut-800">${dashEsc(a.text)}</span>
+          <span class="text-[11px] font-mono font-bold flex-shrink-0 ${a.rightCls}">${dashEsc(a.right)}</span>
+        </li>`).join("") : `<li class="text-walnut-400">目前沒有需要注意的提醒</li>`;
+
+      // ---- 照護團隊 ----
+      const nurses = [];
+      STAFF_SLOT_KEYS.forEach(k => { const n = CareMasterDB.staffSlots[k] && CareMasterDB.staffSlots[k].nurse; if (n && !nurses.includes(n)) nurses.push(n); });
+      const team = [
+        { name: "陳醫師", role: "主治醫師", av: "醫", cls: "bg-sky-100 text-sky-700", chat: false },
+        { name: p.supervisor || "培雅", role: "照護主管", av: (p.supervisor || "培")[0], cls: "bg-plum-100 text-plum-700", chat: true },
+        ...nurses.slice(0, 3).map(n => ({ name: n, role: "護理師", av: n[0], cls: "bg-honey-100 text-honey-700", chat: false }))
+      ];
+      const tl = document.getElementById("dashTeamList");
+      if (tl) tl.innerHTML = team.map(m => `
+        <li class="flex items-center gap-2">
+          <span class="dash-avatar ${m.cls}">${dashEsc(m.av)}</span>
+          <span class="flex-1 min-w-0 truncate"><b class="text-walnut-800">${dashEsc(m.name)}</b> <span class="text-walnut-400">（${dashEsc(m.role)}）</span></span>
+          <button type="button" class="w-7 h-7 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center" title="傳訊息" onclick="${m.chat ? "toggleChatDrawer()" : "showToast('示意功能：即時通訊目前僅開放聯絡培雅')"}"><i data-lucide="message-circle-more" class="w-3.5 h-3.5"></i></button>
+          <button type="button" class="w-7 h-7 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center" title="撥打電話" onclick="showToast('示意功能：撥打電話')"><i data-lucide="phone" class="w-3.5 h-3.5"></i></button>
+        </li>`).join("");
+
+      // ---- 生理數據概覽（近 7 天）----
+      dashCharts.splice(0).forEach(c => { try { c.destroy(); } catch (e) {} });
+      const h = (CareMasterDB.chartData && CareMasterDB.chartData.history30d) || {};
+      const mt7 = dashLastN(CareMasterDB.monthlyTable, 7);
+      const labels = dashDayLabels(7);
+      const last = (a) => { const v = dashLastN(a, 1)[0]; return v == null ? "—" : v; };
+      const tiles = [
+        { key: "bt", title: "體溫", icon: "thermometer", color: "#EF4444", unit: "°C", type: "line", data: [dashLastN(h.bt, 7)], value: last(h.bt), min: 35.5, max: 38 },
+        { key: "pulse", title: "心率", icon: "heart-pulse", color: "#22A35A", unit: "bpm", type: "line", data: [dashLastN(h.pulse, 7)], value: last(h.pulse) },
+        { key: "spo2", title: "血氧", icon: "droplet", color: "#2563EB", unit: "%", type: "line", data: [dashLastN(h.spo2, 7)], value: last(h.spo2), min: 90, max: 100 },
+        { key: "bp", title: "血壓", icon: "gauge", color: "#7C3AED", unit: "mmHg", type: "line", data: [dashLastN(h.bpSystolic, 7), dashLastN(h.bpDiastolic, 7)], value: `${last(h.bpSystolic)}/${last(h.bpDiastolic)}` },
+        { key: "water", title: "飲水量", icon: "glass-water", color: "#60A5FA", unit: "ml/天", type: "bar", data: [mt7.map(r => r.water)], value: last(mt7.map(r => r.water)) },
+        { key: "urine", title: "尿量", icon: "flask-round", color: "#F59E0B", unit: "ml/天", type: "bar", data: [mt7.map(r => r.u)], value: last(mt7.map(r => r.u)) },
+        { key: "milk", title: "牛奶量", icon: "milk", color: "#16A34A", unit: "ml/天", type: "bar", data: [mt7.map(r => r.milk)], value: last(mt7.map(r => r.milk)) },
+        { key: "sugar", title: "血糖", icon: "syringe", color: "#A855F7", unit: "mg/dL", type: "line", data: [dashLastN(h.sugar, 7)], value: last(h.sugar) }
+      ];
+      const grid = document.getElementById("dashVitalGrid");
+      if (grid) {
+        grid.innerHTML = tiles.map(t => `
+          <div class="rounded-xl border border-walnut-100 bg-white p-2.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="flex items-center gap-1 text-xs font-bold text-walnut-700 whitespace-nowrap"><i data-lucide="${t.icon}" class="w-3.5 h-3.5" style="color:${t.color}"></i>${t.title}</span>
+              <span class="text-sm font-extrabold font-mono whitespace-nowrap" style="color:${t.color}">${t.value}<span class="text-[10px] font-semibold text-walnut-500 ml-0.5">${t.unit}</span></span>
+            </div>
+            <div class="h-24 mt-1"><canvas id="dashChart-${t.key}"></canvas></div>
+          </div>`).join("");
+        if (window.Chart) tiles.forEach(t => {
+          const ctx = document.getElementById(`dashChart-${t.key}`);
+          if (!ctx) return;
+          const datasets = t.data.map((d, i) => ({
+            data: d,
+            borderColor: i === 0 ? t.color : t.color + "99",
+            backgroundColor: t.type === "bar" ? t.color + "CC" : t.color,
+            borderWidth: t.type === "bar" ? 0 : 2,
+            borderRadius: 4,
+            pointRadius: t.type === "bar" ? 0 : 2.5,
+            pointBackgroundColor: "#fff",
+            tension: 0.35,
+            barPercentage: 0.7
+          }));
+          dashCharts.push(new Chart(ctx, {
+            type: t.type,
+            data: { labels, datasets },
+            options: {
+              responsive: true, maintainAspectRatio: false, animation: false,
+              plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { label: (c) => `${c.formattedValue} ${t.unit}` } } },
+              scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 9 }, color: "#7793B0", maxRotation: 0, autoSkip: true, maxTicksLimit: 4 } },
+                y: { grid: { color: "#EEF3F8" }, border: { display: false }, ticks: { font: { size: 9 }, color: "#9FBDD9", maxTicksLimit: 3 }, suggestedMin: t.min, suggestedMax: t.max, beginAtZero: t.type === "bar" }
+              }
+            }
+          }));
+        });
+      }
+
+      // ---- 趨勢分析（近 30 天，真實 history30d）----
+      const trendOf = (arr) => {
+        const a = arr || [];
+        const first = dashAvg(a.slice(0, 7)), lastA = dashAvg(a.slice(-7));
+        const pct = first ? (lastA - first) / first : 0;
+        return pct > 0.03 ? "上升" : pct < -0.03 ? "下降" : "平穩";
+      };
+      const trends = [
+        { key: "sugar", title: "血糖趨勢", data: h.sugar, color: "#EF4444" },
+        { key: "pulse", title: "心率趨勢", data: h.pulse, color: "#F59E0B" },
+        { key: "sys", title: "收縮壓趨勢", data: h.bpSystolic, color: "#16A34A" }
+      ];
+      const trendCls = { "上升": "text-red-500", "下降": "text-emerald-600", "平穩": "text-blue-600" };
+      const tg = document.getElementById("dashTrendGrid");
+      if (tg) {
+        tg.innerHTML = trends.map(t => {
+          const dir = trendOf(t.data);
+          return `<div class="min-w-0 border-l first:border-l-0 border-walnut-100 pl-3 first:pl-0">
+            <p class="text-[11px] font-bold text-walnut-600">${t.title}</p>
+            <p class="text-sm font-extrabold ${trendCls[dir]}">${dir}</p>
+            <div class="h-24 mt-1"><canvas id="dashTrend-${t.key}"></canvas></div>
+          </div>`;
+        }).join("");
+        if (window.Chart) trends.forEach(t => {
+          const ctx = document.getElementById(`dashTrend-${t.key}`);
+          if (!ctx) return;
+          dashCharts.push(new Chart(ctx, {
+            type: "line",
+            data: { labels: dashDayLabels((t.data || []).length), datasets: [{ data: t.data || [], borderColor: t.color, backgroundColor: t.color + "22", fill: true, borderWidth: 2, pointRadius: 0, tension: 0.35 }] },
+            options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: { displayColors: false } }, scales: { x: { display: false }, y: { display: false } } }
+          }));
+        });
+      }
+
+      const upd = document.getElementById("navLastSync");
+      if (upd) upd.textContent = `${fmtDate(now).slice(0, 10)} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function syncDashboardNow() {
+      renderDashboard();
+      showToast("儀表板資料已同步更新");
+    }
+
+    // 寬螢幕（≥1024px）左側選單常駐展開並推開主內容，符合設計稿的固定側欄；手機／平板維持原本可收合行為
+    function applyPinnedNav(onlyReposition) {
+      // 側欄緊貼在頂部狀態列下方：狀態列高度會因換行而變，依實際高度定位
+      const header = document.querySelector("body > header");
+      const dock = document.getElementById("mainNavDock");
+      if (header && dock) {
+        const top = Math.round(header.getBoundingClientRect().height);
+        dock.style.top = top + "px";
+        document.documentElement.style.setProperty("--nav-top", top + "px");
+      }
+      if (onlyReposition) return;
+      const wide = window.matchMedia("(min-width: 1024px)").matches;
+      document.body.classList.toggle("nav-wide", wide);
+      if (wide) setMainNav(true);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      applyPinnedNav();
+      // 等其他初始化（refreshDisposalDates、syncStaffSlotUI…）跑完再畫儀表板
+      setTimeout(renderDashboard, 0);
+      window.matchMedia("(min-width: 1024px)").addEventListener("change", () => applyPinnedNav());
+      window.addEventListener("resize", () => { clearTimeout(window.__navTopT); window.__navTopT = setTimeout(() => applyPinnedNav(true), 150); });
     });
   </script>
 </body>
