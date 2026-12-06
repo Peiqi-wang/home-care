@@ -641,7 +641,7 @@
         <!-- 類別切換篩選列 -->
         <div class="flex space-x-1.5 overflow-x-auto no-scrollbar pb-1 text-xs">
           <button onclick="filterCategory('all')" id="cat-all" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-honey-600 text-white font-bold warm-card">目前需執行</button>
-          <button onclick="filterCategory('full')" id="cat-full" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">📋 全部照護項目 <span id="catFullCount">19</span> 項</button>
+          <button onclick="filterCategory('full')" id="cat-full" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">📋 全部照護項目 <span id="catFullCount">20</span> 項</button>
           <!-- 「💧 飲食攝取 (水/奶/IV)」分類按鈕依 09/14 會議紀錄移除；水／牛奶／IV 卡片與紀錄功能全部保留 -->
           <button onclick="filterCategory('meds')" id="cat-meds" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">💊 給藥</button>
           <button onclick="filterCategory('vitals')" id="cat-vitals" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">❤️ 生命徵象</button>
@@ -808,12 +808,24 @@
                 <span class="text-[10px] text-peiyaGray block font-bold">培雅指定內容 (唯讀保留)</span>
                 <p class="text-xs text-plum-800 font-bold mt-0.5" id="ivPeiyaVal">無指定</p>
               </div>
-              <!-- 護理師端公版只保留「其他」：PICC 固定 40 ML 選項已移除（舊 PICC 紀錄仍保留於資料與歷史） -->
+              <!-- 護理師端公版只保留「其他」：PICC 固定 40 ML 選項已移除（舊 PICC 紀錄仍保留於資料與歷史）
+                   0914 會議：培雅端可新增選項（例如白蛋白、抗生素），護理師選擇後加備註名稱、c.c. 與起迄日 -->
+              <div class="bg-white p-2.5 rounded-xl border text-xs mb-2 flex flex-wrap items-center gap-2">
+                <span class="font-bold text-walnut-700">點滴項目</span>
+                <select id="selectIvPreset" class="p-1 border rounded text-xs font-bold bg-white"></select>
+                <span class="text-[10px] text-walnut-400">選項由培雅於後台設定</span>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border text-xs mb-2 flex flex-wrap items-center gap-2">
+                <span class="font-bold text-walnut-700">起迄日</span>
+                <input type="date" id="inputIvStart" class="p-1 border rounded text-xs font-mono">
+                <span class="text-walnut-400">～</span>
+                <input type="date" id="inputIvEnd" class="p-1 border rounded text-xs font-mono">
+              </div>
               <div class="bg-white p-3 rounded-xl border border-walnut-200 text-xs space-y-1.5">
                 <span class="font-bold text-walnut-700">其他</span>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-[10px] text-walnut-500 font-bold">內容</span>
-                  <input type="text" id="inputIvCustom" placeholder="點滴內容" class="p-1 border rounded text-xs flex-1 min-w-[120px]">
+                  <input type="text" id="inputIvCustom" placeholder="點滴內容／備註名稱（例如抗生素藥名）" class="p-1 border rounded text-xs flex-1 min-w-[120px]">
                   <span class="text-[10px] text-walnut-500 font-bold">輸液量</span>
                   <input type="number" id="inputIvML" class="w-16 p-1 border rounded text-xs font-mono"><span class="text-[10px] text-walnut-400">ML</span>
                 </div>
@@ -1029,6 +1041,11 @@
               <!-- 腹部按摩：只屬於這一筆排便／排氣紀錄，與獨立的「按摩」卡（rec.belly）互不影響 -->
               <div class="bg-white p-2.5 rounded-xl border text-xs mt-2.5">
                 <label class="font-bold flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chkStoolMassage" class="w-3.5 h-3.5 accent-honey-600"> 腹部按摩</label>
+              </div>
+              <!-- 0914 會議：排便新增勾選 Anal 排便量（勾選後才啟用量欄位） -->
+              <div class="bg-white p-2.5 rounded-xl border text-xs mt-2.5 flex flex-wrap items-center gap-3">
+                <label class="font-bold flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chkStoolAnal" onchange="onStoolAnalToggle()" class="w-3.5 h-3.5 accent-honey-600"> Anal 排便</label>
+                <span class="flex items-center gap-1">量 <input type="text" id="inputStoolAnalAmt" placeholder="例如: 5 c.c." class="w-28 border-b font-mono font-bold disabled:opacity-40" disabled></span>
               </div>
               <div class="flex justify-end pt-3 border-t border-walnut-200/60 mt-3">
                 <button onclick="saveSingleItem('stool')" class="bg-honey-600 hover:bg-honey-700 text-white font-bold text-xs px-4 py-2 rounded-xl warm-card flex items-center gap-1.5 transition-all">
@@ -1289,7 +1306,7 @@
                 <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm">👐</span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">按摩</span>
-                  <p class="text-[11px] text-walnut-400 mt-0.5" id="bellySummaryStatus">按摩排氣量（無／一點／少／中／多）</p>
+                  <p class="text-[11px] text-walnut-400 mt-0.5" id="bellySummaryStatus">按摩部位（手／腳／背部／肩頸，可複選）</p>
                 </div>
               </div>
               <div class="flex items-center space-x-1.5 text-xs font-bold text-white bg-honey-600 px-3 py-1.5 rounded-xl shadow-sm hover:bg-honey-700 transition-colors">
@@ -1300,14 +1317,59 @@
 
             <div id="acc-belly" class="acc-panel border-t border-walnut-100 bg-walnut-50/50 p-4 space-y-3">
               <!-- 按摩：按下儲存即代表這個時段執行過按摩，沒有「是／否」選項 -->
+              <!-- 0914 會議：按摩改為「部位勾選」，一般按摩沒有排氣量（腹部按摩＋排氣量改在「處置按摩」） -->
               <div class="text-xs bg-white p-3 rounded-xl border">
-                <p class="font-bold text-walnut-700">按摩</p>
-                <p class="text-[10px] text-walnut-400 mt-0.5">按下下方「儲存按摩紀錄」即代表本時段已執行按摩</p>
+                <p class="font-bold text-walnut-700">按摩部位（可複選）</p>
+                <div id="bellyPartsBox" class="flex flex-wrap gap-2 mt-2">
+                  <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-walnut-200 cursor-pointer"><input type="checkbox" value="手" class="accent-honey-600"> 手</label>
+                  <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-walnut-200 cursor-pointer"><input type="checkbox" value="腳" class="accent-honey-600"> 腳</label>
+                  <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-walnut-200 cursor-pointer"><input type="checkbox" value="背部" class="accent-honey-600"> 背部</label>
+                  <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-walnut-200 cursor-pointer"><input type="checkbox" value="肩頸" class="accent-honey-600"> 肩頸</label>
+                </div>
+                <p class="text-[10px] text-walnut-400 mt-2">按下下方「儲存按摩紀錄」即代表本時段已執行按摩</p>
               </div>
-              <div class="bg-white p-2.5 rounded-xl border text-xs">排氣量: <select id="selectBellyGas" class="bg-transparent ml-1 font-bold"><option value="無">無</option><option value="一點">一點</option><option value="少">少</option><option value="中">中</option><option value="多">多</option></select></div>
               <div class="flex justify-end pt-3 border-t border-walnut-200/60">
                 <button onclick="saveSingleItem('belly')" class="bg-honey-600 hover:bg-honey-700 text-white font-bold text-xs px-4 py-2 rounded-xl warm-card flex items-center gap-1.5 transition-all">
                   <i data-lucide="check" class="w-4 h-4"></i> 儲存按摩紀錄
+                </button>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- 14b. 處置按摩（0914 會議：培雅指定，手腳／腹部；腹部記錄排氣量） -->
+          <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="procMassage" data-category="care">
+            <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-procMassage')">
+              <div class="flex items-center space-x-3">
+                <span class="w-8 h-8 rounded-xl bg-plum-100 text-plum-700 flex items-center justify-center font-bold text-sm">🤲</span>
+                <div>
+                  <div class="flex items-center space-x-2">
+                    <span class="text-xs font-bold text-walnut-800">處置按摩</span>
+                    <span class="text-[10px] bg-plum-50 text-plum-700 px-2 py-0.5 rounded font-bold border border-plum-100">培雅指定</span>
+                  </div>
+                  <p class="text-[11px] text-walnut-400 mt-0.5" id="procMassageSummaryStatus">培雅指定：手／腳／腹部（腹部需記錄排氣量）</p>
+                </div>
+              </div>
+              <div class="flex items-center space-x-1.5 text-xs font-bold text-white bg-honey-600 px-3 py-1.5 rounded-xl shadow-sm hover:bg-honey-700 transition-colors">
+                <span id="label-acc-procMassage">展開填寫</span>
+                <i data-lucide="chevron-down" id="icon-acc-procMassage" class="w-4 h-4 transition-transform duration-200"></i>
+              </div>
+            </div>
+
+            <div id="acc-procMassage" class="acc-panel border-t border-walnut-100 bg-walnut-50/50 p-4 space-y-3">
+              <div class="text-xs bg-white p-3 rounded-xl border">
+                <p class="font-bold text-walnut-700">處置部位（可複選）</p>
+                <div id="procMassagePartsBox" class="flex flex-wrap gap-2 mt-2">
+                  <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-walnut-200 cursor-pointer"><input type="checkbox" value="手" class="accent-honey-600"> 手</label>
+                  <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-walnut-200 cursor-pointer"><input type="checkbox" value="腳" class="accent-honey-600"> 腳</label>
+                  <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-walnut-200 cursor-pointer"><input type="checkbox" value="腹部" onchange="onProcMassagePartToggle()" class="accent-honey-600"> 腹部</label>
+                </div>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border text-xs">腹部排氣量: <select id="selectProcMassageGas" class="bg-transparent ml-1 font-bold disabled:opacity-40" disabled><option value="" selected>請選擇</option><option value="無">無</option><option value="一點">一點</option><option value="少">少</option><option value="中">中</option><option value="多">多</option></select>
+                <span class="text-[10px] text-walnut-400 ml-2">勾選「腹部」才需填寫</span></div>
+              <div class="flex justify-end pt-3 border-t border-walnut-200/60">
+                <button onclick="saveSingleItem('procMassage')" class="bg-honey-600 hover:bg-honey-700 text-white font-bold text-xs px-4 py-2 rounded-xl warm-card flex items-center gap-1.5 transition-all">
+                  <i data-lucide="check" class="w-4 h-4"></i> 儲存處置按摩
                 </button>
               </div>
             </div>
@@ -1509,6 +1571,40 @@
       <p class="text-[10px] text-walnut-400 flex items-center gap-1">
         <i data-lucide="info" class="w-3 h-3"></i> 今日待辦完成後保留 48 小時；採購項目完成後保留 7 天，超過後自動從清單消失
       </p>
+      <!-- 0914 會議：培雅端「任務指定」分頁已刪除，改從管理端的護理師頁面直接新增（只有 ?admin=1 才顯示） -->
+      <div id="adminAssignPanel" class="hidden bg-plum-50/60 rounded-2xl p-4 border border-plum-200 warm-card space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] bg-plum-600 text-white font-bold px-2 py-0.5 rounded-md">培雅指定</span>
+          <h4 class="text-xs font-bold text-plum-950">新增任務（只有培雅管理端看得到這個區塊）</h4>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
+          <div class="bg-white rounded-xl border border-plum-100 p-3 space-y-2">
+            <p class="font-bold text-walnut-800">臨時待辦（抽血等非固定時間處置）</p>
+            <input type="text" id="adminTaskTitle" placeholder="任務內容，例如：協助抽血檢查 CBC/DC" class="w-full p-2 border border-walnut-200 rounded-lg">
+            <div class="flex flex-wrap gap-2">
+              <input type="date" id="adminTaskDate" class="p-2 border border-walnut-200 rounded-lg font-mono">
+              <input type="time" id="adminTaskTime" class="p-2 border border-walnut-200 rounded-lg font-mono">
+              <label class="flex items-center gap-1.5 font-bold text-red-600"><input type="checkbox" id="adminTaskUrgent" class="accent-red-600"> 緊急</label>
+            </div>
+            <input type="text" id="adminTaskNote" placeholder="備註，例如：檢體請放置冰箱 2 號保鮮盒" class="w-full p-2 border border-walnut-200 rounded-lg">
+            <button type="button" onclick="addTaskFromAdmin()" class="w-full py-2 rounded-lg bg-plum-600 hover:bg-plum-700 text-white font-bold">新增至今日待辦</button>
+          </div>
+          <div class="bg-white rounded-xl border border-plum-100 p-3 space-y-2">
+            <p class="font-bold text-walnut-800">指定時段數值（附加在照護登錄該小時）</p>
+            <select id="adminAssignType" onchange="onAdminAssignTypeChange()" class="w-full p-2 border border-walnut-200 rounded-lg bg-white">
+              <option value="water">水（額外指定 c.c.）</option>
+              <option value="milk">牛奶（額外指定 c.c.）</option>
+              <option value="notice">測量／處置提醒</option>
+            </select>
+            <div class="flex flex-wrap gap-2">
+              <input type="date" id="adminAssignDate" class="p-2 border border-walnut-200 rounded-lg font-mono">
+              <select id="adminAssignHour" class="p-2 border border-walnut-200 rounded-lg font-mono bg-white"></select>
+            </div>
+            <input type="text" id="adminAssignValue" class="w-full p-2 border border-walnut-200 rounded-lg">
+            <button type="button" onclick="submitHourAssignmentFromAdmin()" class="w-full py-2 rounded-lg bg-plum-600 hover:bg-plum-700 text-white font-bold">指定並提醒護理師</button>
+          </div>
+        </div>
+      </div>
       <!-- 家務清單已自護理師端移除（CareMasterDB.houseworks 資料與其他角色頁面不動） -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white rounded-2xl p-4 border border-walnut-300 warm-card space-y-2">
@@ -1912,6 +2008,8 @@
         const backBtn = document.getElementById("backToPeiyaBtn");
         if (backBtn) backBtn.classList.remove("hidden");
       }
+      applyItemCategoryOverrides(); // 0914 會議：培雅後台自行歸類的照護項目分類
+      initAdminAssignPanel();       // 從培雅端進來（?admin=1）才顯示「培雅指定任務」面板
       reseedMonthlyTableDates(); // 每月總表：先依「今天」即時回填日期欄，再渲染任何畫面
       refreshDisposalDates(); // 固定處置：先依 lastDate + cycleDays + 今天重新計算，再渲染任何畫面
       applyPendingHourAssignmentsForToday(); // 培雅指定給「今天」的測量／攝取數值排隊項目，先套用進今天的紀錄
@@ -1954,6 +2052,95 @@
       // （先前只更新了文字、沒有一併更新選取鈕，導致跨過交班點後兩邊顯示的護理師對不上）
       setInterval(syncStaffSlotUI, 60000);
     });
+
+    // 培雅後台的「照護項目歸類」：只改卡片的 data-category，分類按鈕的篩選邏輯完全沿用
+    function applyItemCategoryOverrides() {
+      const map = CareMasterDB.itemCategoryOverrides || {};
+      Object.keys(map).forEach(key => {
+        const card = document.querySelector(`.card-item[data-item-key="${key}"]`);
+        if (card && map[key]) card.setAttribute("data-category", map[key]);
+      });
+    }
+
+    // ===== 培雅指定任務（0914 會議：刪除培雅端「任務指定」分頁，改從管理端的護理師頁面直接新增）=====
+    const IS_ADMIN_MODE = new URLSearchParams(location.search).get("admin") === "1";
+    function initAdminAssignPanel() {
+      const panel = document.getElementById("adminAssignPanel");
+      if (!panel || !IS_ADMIN_MODE) return;
+      panel.classList.remove("hidden");
+      const today = getTodayDateStr();
+      ["adminTaskDate", "adminAssignDate"].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; });
+      const sel = document.getElementById("adminAssignHour");
+      if (sel) {
+        sel.innerHTML = Array.from({ length: 24 }, (_, i) => { const h = String(i).padStart(2, "0"); return `<option value="${h}">${h}:00</option>`; }).join("");
+        sel.value = String(new Date().getHours()).padStart(2, "0");
+      }
+      onAdminAssignTypeChange();
+    }
+    function adminNowStr() {
+      const n = new Date();
+      return `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`;
+    }
+    function addTaskFromAdmin() {
+      const title = document.getElementById("adminTaskTitle").value.trim();
+      const time = document.getElementById("adminTaskTime").value;
+      const date = document.getElementById("adminTaskDate").value || getTodayDateStr();
+      const urgent = document.getElementById("adminTaskUrgent").checked;
+      const note = document.getElementById("adminTaskNote").value.trim();
+      if (!title || !time) { showToast("請輸入任務內容與指定時間"); return; }
+      CareMasterDB.todayTasks.push({ id: "t" + Date.now(), title, time, date, note, done: false, isUrgent: urgent, assignedAt: adminNowStr(), notified: false });
+      ["adminTaskTitle", "adminTaskTime", "adminTaskNote"].forEach(id => { document.getElementById(id).value = ""; });
+      document.getElementById("adminTaskUrgent").checked = false;
+      renderTodayTasks();
+      refreshReminderBadge();
+      refreshOverviewStats();
+      if (typeof renderDashboard === "function") renderDashboard();
+      showToast(date === getTodayDateStr() ? `已指定任務【${title}】${time}` : `已排定 ${date} ${time}【${title}】`);
+    }
+    function deleteTaskFromAdmin(id) {
+      const t = CareMasterDB.todayTasks.find(x => x.id === id);
+      if (!t) return;
+      showAppModal({
+        icon: '🗑️', tone: 'red', title: '確定刪除任務？',
+        body: `【${t.title}】（指定時間 ${t.time}）刪除後護理師將不會再看到`,
+        confirmLabel: '確定刪除', cancelLabel: '取消',
+        onConfirm: () => {
+          CareMasterDB.todayTasks = CareMasterDB.todayTasks.filter(x => x.id !== id);
+          renderTodayTasks(); refreshReminderBadge(); refreshOverviewStats();
+          showToast(`已刪除任務【${t.title}】`);
+        }
+      });
+    }
+    function onAdminAssignTypeChange() {
+      const type = document.getElementById("adminAssignType");
+      const input = document.getElementById("adminAssignValue");
+      if (!type || !input) return;
+      input.placeholder = type.value === "notice" ? "例如：量體溫、驗飯前血糖" : "c.c.，例如：100";
+    }
+    function submitHourAssignmentFromAdmin() {
+      const type = document.getElementById("adminAssignType").value;
+      const hour = document.getElementById("adminAssignHour").value;
+      const date = document.getElementById("adminAssignDate").value || getTodayDateStr();
+      const value = document.getElementById("adminAssignValue").value.trim();
+      if (!value) { showToast("請輸入指定內容"); return; }
+      const labels = { water: "水分額外指定", milk: "牛奶額外指定", notice: "測量／處置提醒" };
+      const at = adminNowStr();
+      if (date === getTodayDateStr()) {
+        const rec = CareMasterDB.hourlyRecords[hour];
+        if (!rec) return;
+        if (type === "water") { rec.water.peiyaAssigned = Number(value) || value; rec.water.peiyaAssignedAt = at; }
+        else if (type === "milk") { rec.milk.peiyaAssigned = value; rec.milk.peiyaAssignedAt = at; }
+        else rec.peiyaNotice = rec.peiyaNotice ? `${rec.peiyaNotice}\n${hour}:00 ${value}` : `${hour}:00 ${value}`;
+        renderTimeline();
+        if (hour === activeHour) loadHourData(activeHour);
+        showToast(`已指定 ${hour}:00 ${labels[type]}：${value}`);
+      } else {
+        CareMasterDB.pendingHourAssignments.push({ id: "pa" + Date.now(), date, hour, type, typeLabel: labels[type], value, assignedAt: at, applied: false });
+        showToast(`已排定 ${date} ${hour}:00 ${labels[type]}，當天開啟時自動套用`);
+      }
+      document.getElementById("adminAssignValue").value = "";
+      refreshReminderBadge();
+    }
 
     // 登出／離開系統：先跟使用者確認，避免手滑點到直接離開正在填寫的畫面；
     // 這裡沒有任何 session/token 需要清除（護理師端本來就不需要密碼登入），
@@ -2173,7 +2360,10 @@
       // IV（點滴）：PICC 固定 40 ML；其他為自訂名稱＋ML依資料還原選擇，不沿用上一時段
       // IV 公版只剩「其他」：內容取 custom；舊資料只有 type（例如 "PICC 40ML"）時，直接把它顯示在內容欄，
       // 讓舊紀錄看得到也不會被清掉（不預選任何固定選項）
-      document.getElementById("inputIvCustom").value = hasVal(rec.iv.custom) ? rec.iv.custom : (rec.iv.type || "");
+      renderIvPresetOptions(rec.iv.preset || "其他");
+      document.getElementById("inputIvCustom").value = hasVal(rec.iv.custom) ? rec.iv.custom : (hasVal(rec.iv.preset) ? "" : (rec.iv.type || ""));
+      document.getElementById("inputIvStart").value = rec.iv.startDate || "";
+      document.getElementById("inputIvEnd").value = rec.iv.endDate || "";
       document.getElementById("inputIvML").value = rec.iv.ml || "";
       // 培雅指定的 IV 內容（唯讀顯示，與護理師實際紀錄分開）
       const ivPeiyaBox = document.getElementById("ivPeiyaBox");
@@ -2206,6 +2396,9 @@
       document.getElementById("selectStoolGas").value = rec.stool.gas || "";
       document.getElementById("inputStoolCustom").value = rec.stool.custom || "";
       document.getElementById("chkStoolMassage").checked = !!rec.stool.abdominalMassage;
+      document.getElementById("chkStoolAnal").checked = !!(rec.stool.anal && rec.stool.anal.checked);
+      document.getElementById("inputStoolAnalAmt").value = (rec.stool.anal && rec.stool.anal.amount) || "";
+      onStoolAnalToggle(true);
 
       // 引流（通用引流內容／量，與胃液引流、PTCD 同屬一筆引流紀錄）
       document.getElementById("inputDrainVal").value = rec.drainage.amount || "";
@@ -2280,8 +2473,13 @@
       document.querySelectorAll('input[name="mPlace"]').forEach(r => { r.checked = (r.value === mentalPlace); });
       renderMentalActivities(mentalPlace, rec.mental.activities || []);
 
-      // 按摩：只有排氣量需要還原（沒有是／否欄位）
-      document.getElementById("selectBellyGas").value = rec.belly.gas || "無";
+      // 按摩：還原勾選部位（沒有是／否欄位，也沒有排氣量）
+      document.querySelectorAll('#bellyPartsBox input[type="checkbox"]').forEach(c => { c.checked = Array.isArray(rec.belly.parts) && rec.belly.parts.includes(c.value); });
+      // 處置按摩：部位＋腹部才有的排氣量
+      const pm = rec.procMassage || {};
+      document.querySelectorAll('#procMassagePartsBox input[type="checkbox"]').forEach(c => { c.checked = Array.isArray(pm.parts) && pm.parts.includes(c.value); });
+      document.getElementById("selectProcMassageGas").value = pm.gas || "";
+      onProcMassagePartToggle(true);
       // 水腫：先清除上一時段的勾選與程度，再依資料還原被勾選的部位
       restoreEdemaInputs(rec.edema);
 
@@ -2533,6 +2731,30 @@
       { key: "vomit",            id: "SymVomit",  label: "嘔吐",   type: "count" }
     ];
 
+    // 0914 會議：培雅後台新增的症狀項目（次數或起迄時間），插入症狀卡片並併入 SYMPTOM_FIELDS，
+    // 後續的還原／收集／文字摘要全部沿用同一套邏輯
+    (function injectExtraSymptoms() {
+      const grid = document.getElementById("chkSymVomit") && document.getElementById("chkSymVomit").closest(".grid");
+      (CareMasterDB.extraSymptomOptions || []).forEach((opt, i) => {
+        if (!opt || !opt.label) return;
+        const key = opt.key || `extra_${i}`;
+        const id = `SymX${i}`;
+        const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+        const type = opt.type === "time" ? "time" : "count";
+        SYMPTOM_FIELDS.push({ key, id, label: opt.label, type });
+        if (!grid) return;
+        const inputs = type === "count"
+          ? `<span class="text-[10px] text-walnut-500 font-bold">次數</span><input type="number" id="input${id}Count" placeholder="次" class="w-16 border-b font-mono font-bold" disabled>`
+          : `<span class="text-[10px] text-walnut-500 font-bold">開始</span><input type="time" id="input${id}Start" class="border-b font-mono font-bold" disabled><span class="text-[10px] text-walnut-500 font-bold">結束</span><input type="time" id="input${id}End" class="border-b font-mono font-bold" disabled>`;
+        grid.insertAdjacentHTML("beforeend", `
+                <div class="bg-white p-2.5 rounded-xl border flex flex-wrap items-center gap-2">
+                  <label class="font-bold flex items-center gap-1.5 cursor-pointer min-w-[92px]"><input type="checkbox" id="chk${id}" onchange="onSymptomToggle()" class="w-3.5 h-3.5 accent-honey-600"> ${esc(opt.label)}</label>
+                  ${inputs}
+                  <span class="text-[9px] font-bold text-plum-700 bg-plum-50 border border-plum-100 px-1 rounded">培雅新增</span>
+                </div>`);
+      });
+    })();
+
     function onSymptomToggle() {
       SYMPTOM_FIELDS.forEach(f => {
         const chk = document.getElementById(`chk${f.id}`);
@@ -2698,12 +2920,44 @@
     }
 
     // 排便：有勾腹部按摩時才在文字尾端加上（與獨立按摩卡 rec.belly 無關）
-    const stoolMassageText = (st) => (st && st.abdominalMassage) ? "／腹部按摩" : "";
+    const stoolMassageText = (st) => {
+      if (!st) return "";
+      let t = "";
+      if (st.anal && st.anal.checked) t += `／Anal 排便${hasVal(st.anal.amount) ? " " + st.anal.amount : ""}`;
+      if (st.abdominalMassage) t += "／腹部按摩";
+      return t;
+    };
+    // 按摩文字：新資料用部位；舊資料只有排氣量時照舊顯示，不遺失
+    const bellyRecordText = (b) => {
+      if (!b) return "";
+      const parts = Array.isArray(b.parts) && b.parts.length ? `部位 ${b.parts.join("、")}` : "已執行";
+      return hasVal(b.gas) ? `${parts}／排氣 ${b.gas}` : parts;
+    };
+    const procMassageRecordText = (m) => {
+      if (!m) return "";
+      const parts = Array.isArray(m.parts) && m.parts.length ? m.parts.join("、") : "未選部位";
+      return `部位 ${parts}${hasVal(m.gas) ? `／排氣 ${m.gas}` : ""}`;
+    };
+    function onProcMassagePartToggle(keepValue) {
+      const belly = document.querySelector('#procMassagePartsBox input[value="腹部"]');
+      const sel = document.getElementById("selectProcMassageGas");
+      if (!belly || !sel) return;
+      sel.disabled = !belly.checked;
+      if (!belly.checked && keepValue !== true) sel.value = "";
+    }
+    const hasStoolRecord = (st) => !!st && (hasVal(st.amount) || !!(st.anal && st.anal.checked));
+    function onStoolAnalToggle(keepValue) {
+      const chk = document.getElementById("chkStoolAnal");
+      const amt = document.getElementById("inputStoolAnalAmt");
+      if (!chk || !amt) return;
+      amt.disabled = !chk.checked;
+      if (!chk.checked && keepValue !== true) amt.value = "";
+    }
 
     // 護理師端目前使用的藥物清單：公版 12 項常規醫囑不再顯示給護理師，
     // 只呈現護理師自行「＋ 新增藥物」加入的項目（培雅臨時指定另由 medsPeiyaBox 唯讀顯示）
     // CareMasterDB.medicationOrders 本身完全保留，供其他角色頁面使用
-    const nurseMedicationOrders = () => CareMasterDB.medicationOrders.filter(m => m && m.addedByNurse);
+    const nurseMedicationOrders = () => CareMasterDB.medicationOrders.filter(m => m && (m.addedByNurse || m.addedByPeiya));
 
     function updateWaterSummary(w) {
       const el = document.getElementById("waterActualStatus");
@@ -2753,6 +3007,7 @@
       urine:  r => r.urine,     stool:  r => r.stool,    drain: r => r.drainage,
       turn:   r => r.turn,      clean:  r => r.clean,    wounds:r => r.wounds,
       mental: r => r.mental,    belly:  r => r.belly,     edema: r => r.edema,
+      procMassage: r => r.procMassage,
       chest:  r => r.chest,     sleep:  r => r.sleep,     symptoms: r => r.symptoms,
       note:   r => r.noteMeta
     };
@@ -2906,9 +3161,14 @@
         "咳嗽／打噴嚏／疼痛／過度換氣／噁心／嘔吐，可另行新增其他症狀");
 
       setSummary("bellySummaryStatus",
-        `${b(`按摩／排氣 ${rec.belly.gas || "未選"}`)} (${metaText(rec.belly)})`,
+        `${b(bellyRecordText(rec.belly))} (${metaText(rec.belly)})`,
         hasVal(rec.belly.execTime),
-        "按摩排氣量（無／一點／少／中／多）");
+        "按摩部位（手／腳／背部／肩頸，可複選）");
+
+      setSummary("procMassageSummaryStatus",
+        `${b(procMassageRecordText(rec.procMassage))} (${metaText(rec.procMassage || {})})`,
+        hasVal(rec.procMassage && rec.procMassage.execTime),
+        "培雅指定：手／腳／腹部（腹部需記錄排氣量）");
 
       setSummary("edemaSummaryStatus",
         `${b(`水腫 ${formatEdemaText(rec.edema)}`)} (${metaText(rec.edema)})`,
@@ -3088,6 +3348,16 @@
         return;
       }
 
+      // 按摩／處置按摩：沒勾部位不建立紀錄（同樣在任何資料變更之前結束）
+      if (itemKey === "belly" && !document.querySelector('#bellyPartsBox input[type="checkbox"]:checked')) {
+        showToast("請至少勾選一個按摩部位");
+        return;
+      }
+      if (itemKey === "procMassage" && !document.querySelector('#procMassagePartsBox input[type="checkbox"]:checked')) {
+        showToast("請至少勾選一個處置按摩部位");
+        return;
+      }
+
       // 執行護理師依「這筆紀錄的時間 activeHour」決定，不再使用全域班別
       const nurse = getNurseForHour(activeHour);
       const rec = CareMasterDB.hourlyRecords[activeHour];
@@ -3135,9 +3405,17 @@
           const custom = String(document.getElementById("inputIvCustom").value || "").trim();
           const ml = String(document.getElementById("inputIvML").value || "").trim();
           const time = getRecordExecTime(activeHour);
+          const preset = document.getElementById("selectIvPreset").value || "其他";
+          const startDate = document.getElementById("inputIvStart").value;
+          const endDate = document.getElementById("inputIvEnd").value;
           rec.iv.custom = custom;
           rec.iv.ml = ml;
-          rec.iv.type = custom ? (ml ? `${custom} ${ml}ML` : custom) : (ml ? `${ml}ML` : "");
+          rec.iv.preset = preset === "其他" ? "" : preset;
+          rec.iv.startDate = startDate;
+          rec.iv.endDate = endDate;
+          const name = rec.iv.preset ? (custom ? `${rec.iv.preset}（${custom}）` : rec.iv.preset) : custom;
+          const range = (startDate || endDate) ? `｜${startDate || "—"}～${endDate || "—"}` : "";
+          rec.iv.type = (name ? (ml ? `${name} ${ml}ML` : name) : (ml ? `${ml}ML` : "")) + range;
           stampRecordMeta(rec.iv, time, nurse);
           document.getElementById("ivSummaryStatus").innerHTML = `<b class="text-walnut-900">已給藥：${rec.iv.type}</b> (${time} ${nurse})`;
           showToast(`已儲存【IV 點滴】${rec.iv.type} (${time} ${nurse})`);
@@ -3216,10 +3494,12 @@
           // 便量與時間同屬一筆紀錄，時間以護理師輸入的排便時間為準
           const time = getRecordExecTime(activeHour, "inputStoolTime");
           rec.stool.abdominalMassage = document.getElementById("chkStoolMassage").checked;
+          const analChecked = document.getElementById("chkStoolAnal").checked;
+          rec.stool.anal = { checked: analChecked, amount: analChecked ? document.getElementById("inputStoolAnalAmt").value : "" };
           rec.stool.amount = amount; rec.stool.nature = nature;
           rec.stool.gas = gas; rec.stool.custom = custom;
           stampRecordMeta(rec.stool, time, nurse);
-          document.getElementById("stoolSummaryStatus").innerHTML = `<b class="text-walnut-900">排便: ${amount} (性質 ${nature || '未選'}／排氣 ${gas || '未選'})${custom ? '／' + custom : ''}</b> (${time} ${nurse})`;
+          document.getElementById("stoolSummaryStatus").innerHTML = `<b class="text-walnut-900">排便: ${amount || '—'} (性質 ${nature || '未選'}／排氣 ${gas || '未選'})${custom ? '／' + custom : ''}${stoolMassageText(rec.stool)}</b> (${time} ${nurse})`;
           showToast(`已儲存【排便紀錄】${amount} (${time} ${nurse})`);
           break;
         }
@@ -3313,13 +3593,27 @@
         case 'belly': {
           // 按摩：獨立卡片、獨立儲存，只寫入 rec.belly，不碰水腫資料
           // 按摩沒有「是／否」：儲存動作本身就代表建立本時段按摩紀錄（以 execTime 為準）
-          const gas = document.getElementById("selectBellyGas").value;
+          const parts = Array.from(document.querySelectorAll('#bellyPartsBox input[type="checkbox"]:checked')).map(c => c.value);
           const time = getRecordExecTime(activeHour);
-          rec.belly.gas = gas;
+          rec.belly.parts = parts;
+          rec.belly.gas = "";   // 一般按摩不記排氣量
           stampRecordMeta(rec.belly, time, nurse);
           document.getElementById("bellySummaryStatus").innerHTML =
-            `<b class="text-walnut-900">按摩／排氣 ${gas}</b> (${time} ${nurse})`;
-          showToast(`已儲存【按摩】排氣 ${gas} (${time} ${nurse})`);
+            `<b class="text-walnut-900">${bellyRecordText(rec.belly)}</b> (${time} ${nurse})`;
+          showToast(`已儲存【按摩】${parts.join("、")} (${time} ${nurse})`);
+          break;
+        }
+        case 'procMassage': {
+          // 處置按摩（培雅指定）：手／腳／腹部，勾腹部才記排氣量；獨立於一般按摩 rec.belly
+          const parts = Array.from(document.querySelectorAll('#procMassagePartsBox input[type="checkbox"]:checked')).map(c => c.value);
+          if (!rec.procMassage) rec.procMassage = { parts: [], gas: "", execTime: "", operator: "" };
+          const time = getRecordExecTime(activeHour);
+          rec.procMassage.parts = parts;
+          rec.procMassage.gas = parts.includes("腹部") ? document.getElementById("selectProcMassageGas").value : "";
+          stampRecordMeta(rec.procMassage, time, nurse);
+          document.getElementById("procMassageSummaryStatus").innerHTML =
+            `<b class="text-walnut-900">${procMassageRecordText(rec.procMassage)}</b> (${time} ${nurse})`;
+          showToast(`已儲存【處置按摩】${procMassageRecordText(rec.procMassage)} (${time} ${nurse})`);
           break;
         }
         case 'edema': {
@@ -3516,12 +3810,22 @@
           }">
             <input type="checkbox" data-med-name="${m.name}" ${isChecked ? 'checked' : ''} class="rounded text-honey-600">
             <div>
-              <span class="text-xs text-walnut-800 block">${m.name}</span>
+              <span class="text-xs text-walnut-800 block">${m.name}${m.addedByPeiya ? ' <span class="text-[9px] font-bold text-plum-700 bg-plum-50 border border-plum-100 px-1 rounded">培雅設定</span>' : ''}</span>
               <span class="text-[10px] text-walnut-400 font-mono">${m.freq}${(Array.isArray(m.hours) && m.hours.length) ? ` (${m.hours.join('-')})` : ' (未設定時段)'}</span>
             </div>
           </label>
         `;
       }).join('');
+    }
+
+    // IV 點滴項目下拉：公版「其他」＋培雅於後台新增的選項
+    function renderIvPresetOptions(selected) {
+      const sel = document.getElementById("selectIvPreset");
+      if (!sel) return;
+      const opts = ["其他"].concat((CareMasterDB.ivPresetOptions || []).filter(o => o && o !== "其他"));
+      if (selected && !opts.includes(selected)) opts.push(selected);   // 舊紀錄的選項被刪除後仍能顯示
+      sel.innerHTML = opts.map(o => `<option value="${String(o).replace(/"/g, "&quot;")}">${o}</option>`).join("");
+      sel.value = selected || "其他";
     }
 
     // 5. 手風琴開合
@@ -3571,7 +3875,7 @@
     //   (1) 時段：這個項目是否屬於 activeHour 需執行 → 決定它被放進「目前時段需執行」或「其他照護項目」
     //   (2) 類別：使用者選的分類 → 只在各自區塊內用 hidden 過濾
     // 卡片固定順序（與 HTML 原始排列相同，搬移後仍維持此順序）
-    const CARE_ITEM_KEYS = ["water","milk","iv","meds","sugar","vitals","urine","stool","drain","turn","clean","wounds","mental","sleep","belly","edema","chest","symptoms","note"];
+    const CARE_ITEM_KEYS = ["water","milk","iv","meds","sugar","vitals","urine","stool","drain","turn","clean","wounds","mental","sleep","belly","procMassage","edema","chest","symptoms","note"];
     let requiredItemKeys = [];   // 目前時段需執行的項目（時段篩選結果）
     let activeCategory = "all";  // 目前選取的類別（類別篩選條件）
 
@@ -3590,7 +3894,8 @@
       { key: "clean",       re: /清潔|洗頭|洗臉|口腔|Mouth care|PP care/i },
       { key: "wounds",      re: /傷口|換藥|藥膏/ },
       { key: "chest",       re: /抽痰|蒸氣|拍背|胸腔/ },
-      { key: "belly", re: /按摩|壓肚子/ },
+      { key: "procMassage", re: /處置按摩|腹部按摩|壓肚子/ },
+      { key: "belly", re: /按摩/ },
       { key: "edema", re: /水腫/ },
       { key: "iv",          re: /點滴|輸液|PICC/i },
       { key: "meds",        re: /用藥|藥物|服藥|INHL/i }
@@ -3614,11 +3919,11 @@
       if (nurseMedicationOrders().some(m => isMedicationDue(m, hour))) keys.add("meds");
       if (rec.meds && Array.isArray(rec.meds.items) && rec.meds.items.length > 0) keys.add("meds");
       // 以下皆為「這個小時已經有實際紀錄」才顯示
-      if (hasVal(rec.iv.type) || hasVal(rec.iv.custom) || hasVal(rec.iv.ml)) keys.add("iv");
+      if (hasVal(rec.iv.type) || hasVal(rec.iv.custom) || hasVal(rec.iv.ml) || hasVal(rec.iv.preset)) keys.add("iv");
       if (hasVal(rec.glucose.sugar) || hasVal(rec.glucose.insulin)) keys.add("sugar");
       if (["bp","hr","bt","rr","spo2"].some(f => hasVal(rec.vitals[f]))) keys.add("vitals");
       if (hasVal(rec.urine.amount)) keys.add("urine");
-      if (hasVal(rec.stool.amount)) keys.add("stool");
+      if (hasStoolRecord(rec.stool)) keys.add("stool");
       if (hasVal(rec.drainage.amount)
         || (rec.drainage.gastric && rec.drainage.gastric.checked)
         || (rec.drainage.ptcd && rec.drainage.ptcd.checked)) keys.add("drain");
@@ -3633,6 +3938,7 @@
       if (rec.symptoms && hasVal(rec.symptoms.execTime)) keys.add("symptoms");
       if ((Array.isArray(rec.chest.steam) && rec.chest.steam.length > 0) || hasVal(rec.chest.suctionAmount) || hasVal(rec.chest.note)) keys.add("chest");
       if (hasVal(rec.belly.execTime)) keys.add("belly");
+      if (rec.procMassage && hasVal(rec.procMassage.execTime)) keys.add("procMassage");
       if (hasVal(rec.edema.execTime)) keys.add("edema");
       if (hasVal(rec.note)) keys.add("note");
 
@@ -4316,7 +4622,11 @@
       }
       const bellyRecs = recs.filter(r => hasVal(r.belly.execTime));
       if (bellyRecs.length) {
-        careLines.push(`按摩：${bellyRecs.map(r => `${r.belly.execTime}${hasVal(r.belly.gas) ? `（排氣 ${r.belly.gas}）` : ""}`).join("、")}`);
+        careLines.push(`按摩：${bellyRecs.map(r => `${r.belly.execTime}（${bellyRecordText(r.belly)}）`).join("、")}`);
+      }
+      const procRecs = recs.filter(r => r.procMassage && hasVal(r.procMassage.execTime));
+      if (procRecs.length) {
+        careLines.push(`處置按摩：${procRecs.map(r => `${r.procMassage.execTime}（${procMassageRecordText(r.procMassage)}）`).join("、")}`);
       }
       const edemaRecs = recs.filter(r => hasVal(r.edema.execTime)
         && EDEMA_PARTS.some(({ key }) => hasVal(r.edema[key])));
@@ -4614,7 +4924,7 @@
             </span>
           </div>
           <p class="text-[10px] text-walnut-500">${t.note}</p>
-          <p class="text-[9px] text-peiyaGray">${t.source === 'disposal' ? '固定處置到期，自動加入' : `培雅於 ${t.assignedAt || '--'} 指定`}</p>
+          <p class="text-[9px] text-peiyaGray flex items-center justify-between gap-2"><span>${t.source === 'disposal' ? '固定處置到期，自動加入' : `培雅於 ${t.assignedAt || '--'} 指定`}</span>${(IS_ADMIN_MODE && t.source !== 'disposal') ? `<button type="button" onclick="deleteTaskFromAdmin('${t.id}')" class="text-[10px] font-bold text-walnut-400 hover:text-red-600">刪除</button>` : ''}</p>
           <label class="flex items-center space-x-1.5 pt-1 cursor-pointer">
             <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodayTask('${t.id}')" class="rounded text-honey-600">
             <span class="text-[11px] font-semibold text-walnut-600">標記完成</span>
@@ -5197,7 +5507,7 @@
       urine: "排泄", stool: "排泄", drain: "排泄",
       vitals: "生命體徵", sugar: "血糖",
       meds: "照護處置", turn: "照護處置", clean: "照護處置", wounds: "照護處置",
-      mental: "照護處置", belly: "照護處置", edema: "照護處置", chest: "照護處置",
+      mental: "照護處置", belly: "照護處置", procMassage: "照護處置", edema: "照護處置", chest: "照護處置",
       sleep: "照護處置", symptoms: "照護處置", note: "照護處置"
     };
 
@@ -5232,8 +5542,8 @@
       if (vitalTxt) push(r.vitals, 'vitals', '❤️', '生命徵象', vitalTxt);
       if (hasVal(r.urine.amount))
         push(r.urine, 'urine', '🚽', '排尿', `${r.urine.amount} c.c.（${r.urine.color || '未選'}／沉澱 ${r.urine.sediment || '未選'}）${hasVal(r.urine.custom) ? '／' + r.urine.custom : ''}`);
-      if (hasVal(r.stool.amount))
-        push(r.stool, 'stool', '💩', '排便', `${r.stool.amount}（性質 ${r.stool.nature || '未選'}／排氣 ${r.stool.gas || '未選'}）${hasVal(r.stool.custom) ? '／' + r.stool.custom : ''}${stoolMassageText(r.stool)}`);
+      if (hasStoolRecord(r.stool))
+        push(r.stool, 'stool', '💩', '排便', `${r.stool.amount || '—'}（性質 ${r.stool.nature || '未選'}／排氣 ${r.stool.gas || '未選'}）${hasVal(r.stool.custom) ? '／' + r.stool.custom : ''}${stoolMassageText(r.stool)}`);
       if (hasDrainRecord(r.drainage))
         push(r.drainage, 'drain', '🧪', '引流', drainRecordText(r.drainage));
       if (hasVal(r.turn.position)) push(r.turn, 'turn', '🔄', '翻身', r.turn.position);
@@ -5244,7 +5554,8 @@
       push(r.mental, 'mental', '🧠', '精神活動', mentalRecordText(r.mental));
       if (r.sleep) push(r.sleep, 'sleep', '🛏️', '睡眠', sleepRecordText(r.sleep));
       if (hasSymptomRecord(r.symptoms)) push(r.symptoms, 'symptoms', '🤒', '症狀', symptomsRecordText(r.symptoms));
-      push(r.belly, 'belly', '👐', '按摩', `排氣量 ${r.belly.gas || '未選'}`);
+      push(r.belly, 'belly', '👐', '按摩', bellyRecordText(r.belly));
+      if (r.procMassage) push(r.procMassage, 'procMassage', '🤲', '處置按摩', procMassageRecordText(r.procMassage));
       if (EDEMA_PARTS.some(({ key }) => hasVal(r.edema[key])))
         push(r.edema, 'edema', '🦶', '水腫', formatEdemaText(r.edema));
       if ((Array.isArray(r.chest.steam) && r.chest.steam.length) || hasVal(r.chest.note)) {
@@ -6154,7 +6465,7 @@
     const CARE_ITEM_LABELS = {
       water: "水", milk: "牛奶", iv: "IV／點滴", meds: "藥物／INHL", sugar: "血糖／胰島素",
       vitals: "生命徵象", urine: "排尿", stool: "排便", drain: "引流", turn: "翻身",
-      clean: "身體清潔", wounds: "傷口／塗藥", mental: "精神活動", belly: "按摩", edema: "四肢水腫評估",
+      clean: "身體清潔", wounds: "傷口／塗藥", mental: "精神活動", belly: "按摩", procMassage: "處置按摩", edema: "四肢水腫評估",
       chest: "胸腔治療", sleep: "睡眠", symptoms: "症狀", note: "備註（其他）"
     };
 
@@ -6174,6 +6485,7 @@
       wounds: { icon: "🩹", title: "傷口換藥管理" },
       mental: { icon: "🧠", title: "精神活動" },
       belly:  { icon: "👐", title: "按摩" },
+      procMassage: { icon: "🤲", title: "處置按摩（手腳／腹部）" },
       edema:  { icon: "🦶", title: "四肢水腫評估" },
       chest:  { icon: "🫁", title: "胸腔治療" },
       sleep:  { icon: "🛏️", title: "睡眠" },
@@ -6200,6 +6512,7 @@
         case "wounds":      return hasVal(rec.wounds.execTime);
         case "mental":      return hasVal(rec.mental.execTime);
         case "belly":       return hasVal(rec.belly.execTime);
+        case "procMassage": return hasVal(rec.procMassage && rec.procMassage.execTime);
         case "edema":       return hasVal(rec.edema.execTime);
         case "chest":       return hasVal(rec.chest.execTime);
         case "sleep":       return hasVal(rec.sleep && rec.sleep.execTime);

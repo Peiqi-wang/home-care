@@ -326,6 +326,8 @@ const CareMasterDB = {
         custom: "",
         // 這筆排便／排氣紀錄中是否同時進行腹部按摩；與獨立按摩卡的 rec.belly 完全分開，互不影響
         abdominalMassage: false,
+        // 0914 會議：Anal 排便（勾選＋量）
+        anal: { checked: false, amount: "" },
         execTime: "",
         operator: ""
       },
@@ -380,7 +382,10 @@ const CareMasterDB = {
       // 按摩與四肢水腫同屬一張卡、一次儲存，兩個物件共用同一組 execTime / operator
       // 按摩：有 execTime 就代表這個時段執行過按摩，沒有「是／否」欄位
       //       gas（排氣量）選項：無／一點／少／中／多
-      belly: { gas: (["09", "14", "20"].includes(h) ? "中" : ""), execTime: "", operator: "" },
+      // 0914 會議：一般按摩改為部位勾選（parts），不記排氣量；舊資料的 gas 保留相容
+      belly: { parts: [], gas: "", execTime: "", operator: "" },
+      // 處置按摩（培雅指定）：部位 手／腳／腹部，勾腹部才記錄排氣量 gas（無／一點／少／中／多）
+      procMassage: { parts: [], gas: "", execTime: "", operator: "" },
       // 水腫：四個部位為複選，未勾選的部位一律為 null（不是「無」，也不預設 1+）；
       //       有勾選的部位程度只能是 1+／2+／3+／4+
       edema: { leftHand: null, rightHand: null, leftFoot: null, rightFoot: null, execTime: "", operator: "" },
@@ -636,3 +641,44 @@ CareMasterDB.aiTrainingRules = [
     };
   }
 })();
+/* ==========================================================================
+   0914 會議：培雅（管理端）可自行設定的項目，同一台瀏覽器裡兩個頁面共用
+   （Prototype 沒有後端，用 localStorage 暫代；換瀏覽器或清除資料會回到預設值）
+     houseworks          照護指引（培雅新增／編輯，護理師端「照護指引」唯讀顯示）
+     ivPresetOptions     IV 點滴選項（護理師端公版只有「其他」，其餘由培雅新增，例如白蛋白、抗生素）
+     peiyaMedications    培雅設定的藥物與給藥時間 { name, freq, hours[], addedByPeiya:true }
+     extraSymptomOptions 培雅新增的症狀項目 { key, label, type:"count"|"time" }
+     itemCategoryOverrides 照護項目歸類 { itemKey: category }
+   ========================================================================== */
+CareMasterDB.ivPresetOptions = ["白蛋白", "抗生素"];
+CareMasterDB.peiyaMedications = [];
+CareMasterDB.extraSymptomOptions = [];
+CareMasterDB.itemCategoryOverrides = {};
+
+const CareShared = {
+  KEY: "homecare_shared_config_v1",
+  FIELDS: ["houseworks", "ivPresetOptions", "peiyaMedications", "extraSymptomOptions", "itemCategoryOverrides"],
+  load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.KEY) || "{}");
+      this.FIELDS.forEach(f => { if (saved[f] !== undefined) CareMasterDB[f] = saved[f]; });
+    } catch (e) { /* 無法讀取就用預設值 */ }
+    // 培雅設定的藥物併入醫囑清單（護理師端只顯示護理師自行新增與培雅設定的藥物）
+    CareMasterDB.medicationOrders = CareMasterDB.medicationOrders
+      .filter(m => !m.addedByPeiya)
+      .concat((CareMasterDB.peiyaMedications || []).map(m => Object.assign({}, m, { addedByPeiya: true })));
+  },
+  save() {
+    try {
+      const out = {};
+      this.FIELDS.forEach(f => { out[f] = CareMasterDB[f]; });
+      out.savedAt = Date.now();
+      localStorage.setItem(this.KEY, JSON.stringify(out));
+    } catch (e) { /* 無法寫入（例如隱私模式）就只在本頁生效 */ }
+    this.load();
+  },
+  savedAt() {
+    try { return (JSON.parse(localStorage.getItem(this.KEY) || "{}").savedAt) || 0; } catch (e) { return 0; }
+  }
+};
+CareShared.load();

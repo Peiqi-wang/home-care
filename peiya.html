@@ -128,17 +128,17 @@
       <button onclick="switchAdminTab('tab-carelog')" id="btn-tab-carelog" class="px-4 py-2 rounded-xl text-walnut-600 font-bold border border-transparent hover:border-plum-200 hover:bg-plum-50 hover:text-plum-700 flex items-center gap-1.5 transition-all">
         <i data-lucide="clipboard-list" class="w-4 h-4"></i> 護理紀錄
       </button>
-      <button onclick="switchAdminTab('tab-assign')" id="btn-tab-assign" class="px-4 py-2 rounded-xl text-walnut-600 font-bold border border-transparent hover:border-plum-200 hover:bg-plum-50 hover:text-plum-700 flex items-center gap-1.5 transition-all">
-        <i data-lucide="target" class="w-4 h-4"></i> 任務指定
-      </button>
       <button onclick="switchAdminTab('tab-schedule')" id="btn-tab-schedule" class="px-4 py-2 rounded-xl text-walnut-600 font-bold border border-transparent hover:border-plum-200 hover:bg-plum-50 hover:text-plum-700 flex items-center gap-1.5 transition-all">
         <i data-lucide="calendar-range" class="w-4 h-4"></i> 排班
       </button>
-      <button onclick="switchAdminTab('tab-household')" id="btn-tab-household" class="px-4 py-2 rounded-xl text-walnut-600 font-bold border border-transparent hover:border-plum-200 hover:bg-plum-50 hover:text-plum-700 flex items-center gap-1.5 transition-all">
-        <i data-lucide="home" class="w-4 h-4"></i> 家務與採購
+      <button onclick="switchAdminTab('tab-guide')" id="btn-tab-guide" class="px-4 py-2 rounded-xl text-walnut-600 font-bold border border-transparent hover:border-plum-200 hover:bg-plum-50 hover:text-plum-700 flex items-center gap-1.5 transition-all">
+        <i data-lucide="clipboard-check" class="w-4 h-4"></i> 照護指引
       </button>
       <button onclick="switchAdminTab('tab-ai')" id="btn-tab-ai" class="px-4 py-2 rounded-xl text-walnut-600 font-bold border border-transparent hover:border-plum-200 hover:bg-plum-50 hover:text-plum-700 flex items-center gap-1.5 transition-all">
         <i data-lucide="bot" class="w-4 h-4"></i> AI 智慧照護
+      </button>
+      <button onclick="switchAdminTab('tab-settings')" id="btn-tab-settings" class="px-4 py-2 rounded-xl text-walnut-600 font-bold border border-transparent hover:border-plum-200 hover:bg-plum-50 hover:text-plum-700 flex items-center gap-1.5 transition-all">
+        <i data-lucide="settings" class="w-4 h-4"></i> 後台設定
       </button>
     </div>
   </nav>
@@ -146,42 +146,43 @@
   <!-- ================= 主內容容器 ================= -->
   <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 pb-28 flex-1 flex flex-col space-y-4">
 
-    <!-- 今日總覽統計 -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="bg-white rounded-2xl p-3.5 border border-walnut-300 warm-card flex items-center gap-2.5">
-        <span class="w-9 h-9 rounded-xl bg-red-500 text-white flex items-center justify-center flex-shrink-0"><i data-lucide="bell-ring" class="w-[18px] h-[18px]"></i></span>
-        <div class="min-w-0">
-          <p class="text-[10px] text-walnut-400 font-bold">待處理通知</p>
-          <p class="text-lg font-display font-bold text-walnut-900" id="statNotifCount">0</p>
-        </div>
-      </div>
-      <div class="bg-white rounded-2xl p-3.5 border border-walnut-300 warm-card flex items-center gap-2.5">
-        <span class="w-9 h-9 rounded-xl bg-plum-500 text-white flex items-center justify-center flex-shrink-0"><i data-lucide="list-todo" class="w-[18px] h-[18px]"></i></span>
-        <div class="min-w-0">
-          <p class="text-[10px] text-walnut-400 font-bold">指定任務未完成</p>
-          <p class="text-lg font-display font-bold text-walnut-900" id="statPendingTasks">0</p>
-        </div>
-      </div>
-      <div class="bg-white rounded-2xl p-3.5 border border-walnut-300 warm-card flex items-center gap-2.5">
-        <span class="w-9 h-9 rounded-xl bg-honey-500 text-white flex items-center justify-center flex-shrink-0"><i data-lucide="refresh-cw" class="w-[18px] h-[18px]"></i></span>
-        <div class="min-w-0">
-          <p class="text-[10px] text-walnut-400 font-bold">最近需更換</p>
-          <p class="text-sm font-display font-bold text-walnut-900 truncate" id="statNextDisposal">—</p>
-        </div>
-      </div>
-      <div class="bg-white rounded-2xl p-3.5 border border-walnut-300 warm-card flex items-center gap-2.5">
-        <span class="w-9 h-9 rounded-xl bg-walnut-600 text-white flex items-center justify-center flex-shrink-0"><i data-lucide="calendar-check-2" class="w-[18px] h-[18px]"></i></span>
-        <div class="min-w-0">
-          <p class="text-[10px] text-walnut-400 font-bold">今日已記錄時段</p>
-          <p class="text-lg font-display font-bold text-walnut-900" id="statCompletedHours">0/24</p>
-        </div>
-      </div>
-    </div>
+    <!-- 今日總覽 4 張統計卡：依 0914 會議紀錄移除 -->
 
     <!-- ============================================================ -->
     <!-- TAB 0：總覽 -->
     <!-- ============================================================ -->
     <div id="tab-overview" class="space-y-4 fade-anim">
+      <!-- 0914 會議：總覽一打開就要看到生命徵象與 Intake／Output／Total，並可切換時間（今日／一週） -->
+      <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-walnut-100 pb-2.5">
+          <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5"><i data-lucide="activity" class="w-4 h-4 text-red-500"></i> 生命徵象與體液平衡</h3>
+          <div class="flex items-center gap-1.5 text-xs">
+            <button type="button" id="ovRange-day" onclick="setOverviewRange('day')" class="px-3 py-1.5 rounded-lg font-bold">今日</button>
+            <button type="button" id="ovRange-week" onclick="setOverviewRange('week')" class="px-3 py-1.5 rounded-lg font-bold">一週</button>
+            <span class="w-px h-5 bg-walnut-200 mx-1"></span>
+            <button type="button" onclick="shiftOverviewRange(-1)" class="w-7 h-7 rounded-lg border border-walnut-200 text-walnut-500 hover:text-plum-700 hover:border-plum-300 font-bold" title="往前">‹</button>
+            <span id="ovRangeLabel" class="font-mono font-bold text-walnut-700 min-w-[9.5rem] text-center">—</span>
+            <button type="button" onclick="shiftOverviewRange(1)" class="w-7 h-7 rounded-lg border border-walnut-200 text-walnut-500 hover:text-plum-700 hover:border-plum-300 font-bold" title="往後">›</button>
+          </div>
+        </div>
+        <div id="ovVitalTiles" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+          <div class="lg:col-span-3">
+            <p class="text-[11px] font-bold text-walnut-500 mb-1.5" id="ovChartTitle">生命徵象趨勢</p>
+            <div class="h-56"><canvas id="ovVitalsChart"></canvas></div>
+          </div>
+          <div class="lg:col-span-2 overflow-x-auto">
+            <p class="text-[11px] font-bold text-walnut-500 mb-1.5">體液平衡（Intake = 水 + 牛奶 + IVF｜Output = U + S + 引流｜Total = Intake − Output）</p>
+            <table class="w-full text-xs text-right">
+              <thead class="text-[10px] text-walnut-500 border-b border-walnut-200">
+                <tr><th class="text-left py-1.5 font-bold">日期</th><th class="font-bold">Intake</th><th class="font-bold">Output</th><th class="font-bold">Total</th></tr>
+              </thead>
+              <tbody id="ovIoBody" class="font-mono"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <!-- 通知中心（依重要程度分類） -->
@@ -246,111 +247,11 @@
         </a>
       </div>
       <div class="bg-white rounded-2xl border border-walnut-300 warm-card overflow-hidden">
-        <iframe src="nurse.html?admin=1" title="護理紀錄（與護理師端同步畫面）" class="w-full border-0" style="height: 84vh;"></iframe>
+        <iframe id="carelogFrame" src="nurse.html?admin=1" title="護理紀錄（與護理師端同步畫面）" class="w-full border-0" style="height: 84vh;"></iframe>
       </div>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- TAB 1：任務與時段指定 -->
-    <!-- ============================================================ -->
-    <div id="tab-assign" class="hidden space-y-4 fade-anim">
-
-      <div class="bg-plum-50/60 border border-plum-100 rounded-2xl p-3.5 flex items-start gap-2.5">
-        <i data-lucide="info" class="w-4 h-4 text-plum-600 flex-shrink-0 mt-0.5"></i>
-        <p class="text-[11px] text-walnut-600 leading-relaxed">
-          左右兩者不一樣：<b class="text-walnut-800">左邊「新增臨時待辦」</b>是額外交辦的雜項任務，會變成一張護理師要主動打勾完成的待辦卡片；
-          <b class="text-walnut-800">右邊「指定測量／攝取數值」</b>不會產生待辦卡片，而是把你指定的數字或提醒直接附加在護理師「照護登錄」該小時的欄位上（淺灰色顯示），護理師之後照實際狀況填入的數值會以黑色顯示在旁邊，兩者都保留、不會互相覆蓋。
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-        <!-- 6. 臨時任務指定（如抽血等） -->
-        <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
-          <div class="flex items-center gap-1.5 border-b border-walnut-100 pb-2.5">
-            <i data-lucide="alarm-plus" class="w-4 h-4 text-red-500"></i>
-            <h3 class="text-sm font-bold text-walnut-800">新增臨時待辦（如抽血等非固定時間處置）</h3>
-          </div>
-          <p class="text-[11px] text-walnut-400">會產生一張獨立的待辦卡片，同步顯示在護理師頁面的「今日待辦」，需要護理師主動打勾標記完成，逾期未完成會提醒你。</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-walnut-50 p-3.5 rounded-2xl border border-walnut-200">
-            <div class="sm:col-span-2">
-              <label class="text-[10px] font-bold text-walnut-500">任務內容</label>
-              <input type="text" id="newTaskTitle" placeholder="例如：協助抽血檢查 CBC/DC" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1">
-            </div>
-            <div>
-              <label class="text-[10px] font-bold text-walnut-500">指定日期</label>
-              <input type="date" id="newTaskDate" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1 font-mono">
-            </div>
-            <div>
-              <label class="text-[10px] font-bold text-walnut-500">指定執行時間</label>
-              <input type="time" id="newTaskTime" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1 font-mono">
-            </div>
-            <div class="sm:col-span-2">
-              <label class="text-[10px] font-bold text-walnut-500">緊急程度</label>
-              <select id="newTaskUrgent" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1">
-                <option value="0">一般任務</option>
-                <option value="1">緊急任務（醒目標示）</option>
-              </select>
-            </div>
-            <div class="sm:col-span-2">
-              <label class="text-[10px] font-bold text-walnut-500">備註</label>
-              <input type="text" id="newTaskNote" placeholder="例如：檢體請放置冰箱 2 號保鮮盒" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1">
-            </div>
-            <button onclick="addTodayTaskAdmin()" class="sm:col-span-2 bg-plum-600 hover:bg-plum-700 text-white font-bold text-xs py-2.5 rounded-xl warm-card flex items-center justify-center gap-1.5 transition-all">
-              <i data-lucide="send" class="w-4 h-4"></i> 指定並同步至護理師頁面
-            </button>
-          </div>
-
-          <div class="pt-1">
-            <div class="flex items-center justify-between pb-2">
-              <p class="text-xs font-bold text-walnut-700">目前已指定任務</p>
-              <span id="taskStatusCount" class="text-[10px] font-bold text-plum-700 bg-plum-50 px-2 py-0.5 rounded-full"></span>
-            </div>
-            <div class="space-y-2" id="adminTaskContainer"></div>
-          </div>
-        </div>
-
-        <!-- 培雅指定測量／攝取時間 -->
-        <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
-          <div class="flex items-center gap-1.5 border-b border-walnut-100 pb-2.5">
-            <i data-lucide="target" class="w-4 h-4 text-plum-600"></i>
-            <h3 class="text-sm font-bold text-walnut-800">指定測量／攝取數值（非每小時執行項目）</h3>
-          </div>
-          <p class="text-[11px] text-walnut-400">不會產生待辦卡片，而是附加在護理師「照護登錄」表單對應小時的欄位上（水／牛奶／測量提醒），以淺灰色顯示「額外指定」；護理師實際執行後填入的數值以黑色顯示，兩者皆保留、不互相覆蓋。</p>
-
-          <div class="grid grid-cols-2 gap-2.5 bg-walnut-50 p-3.5 rounded-2xl border border-walnut-200">
-            <div class="col-span-2">
-              <label class="text-[10px] font-bold text-walnut-500">指定項目</label>
-              <select id="assignType" onchange="onAssignTypeChange()" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1">
-                <option value="water">水（額外指定 c.c.）</option>
-                <option value="milk">牛奶（額外指定 c.c.）</option>
-                <option value="notice">測量／處置提醒（體溫、血糖、生命徵象、其他）</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-[10px] font-bold text-walnut-500">指定日期</label>
-              <input type="date" id="assignDate" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1 font-mono">
-            </div>
-            <div>
-              <label class="text-[10px] font-bold text-walnut-500">指定時段</label>
-              <select id="assignHour" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1 font-mono"></select>
-            </div>
-            <div id="assignValueWrap" class="col-span-2">
-              <label class="text-[10px] font-bold text-walnut-500" id="assignValueLabel">指定數值 (c.c.)</label>
-              <input type="text" id="assignValue" placeholder="例如：100" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1 font-mono">
-            </div>
-            <button onclick="submitAssignment()" class="col-span-2 bg-plum-600 hover:bg-plum-700 text-white font-bold text-xs py-2.5 rounded-xl warm-card flex items-center justify-center gap-1.5 transition-all">
-              <i data-lucide="check" class="w-4 h-4"></i> 指定並提醒護理師
-            </button>
-          </div>
-
-          <div class="pt-1">
-            <p class="text-xs font-bold text-walnut-700 pb-2">已指定項目（今日依時段／其他日期排定中）</p>
-            <div class="space-y-2 max-h-72 overflow-y-auto pr-1" id="assignedHoursContainer"></div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <!-- 「任務指定」分頁：依 0914 會議紀錄刪除，改從「護理紀錄」分頁（管理端的護理師頁面）的「交班與待辦」直接新增 -->
 
     <!-- ============================================================ -->
     <!-- TAB：排班 -->
@@ -402,48 +303,85 @@
       </div>
     </div>
 
+    <!-- 「家務與採購」分頁：依 0914 會議紀錄刪除（照護規範改為「照護指引」分頁；採購清單由護理師端新增） -->
+
     <!-- ============================================================ -->
-    <!-- TAB 2：家務與採購 -->
+    <!-- TAB：照護指引（0914 會議：取代原「照護規範及工作範疇」勾選清單；不需勾選，同步顯示於護理師端「照護指引」） -->
     <!-- ============================================================ -->
-    <div id="tab-household" class="hidden space-y-4 fade-anim">
+    <div id="tab-guide" class="hidden space-y-4 fade-anim">
+      <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3 max-w-3xl">
+        <div class="flex items-center justify-between border-b border-walnut-100 pb-2.5">
+          <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5"><i data-lucide="clipboard-check" class="w-4 h-4 text-honey-600"></i> 照護指引</h3>
+          <span id="guideCount" class="text-[10px] font-bold text-honey-700 bg-honey-50 border border-honey-200 px-2 py-0.5 rounded-full"></span>
+        </div>
+        <p class="text-[11px] text-walnut-500">顯示即可、不需每天勾選；新增或修改後，護理師頁面的「照護指引」會同步顯示。</p>
+        <div class="flex gap-2">
+          <input type="text" id="newGuideInput" placeholder="新增照護指引，例如：翻身時注意薦椎傷口避免受壓" onkeydown="if(event.key==='Enter') addGuideAdmin()" class="flex-1 text-xs p-2.5 border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-200">
+          <button onclick="addGuideAdmin()" class="px-4 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">新增</button>
+        </div>
+        <ul id="guideAdminList" class="space-y-2 text-xs"></ul>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB：後台設定（0914 會議：IV 選項／藥物與給藥時間／症狀項目／照護項目歸類，由培雅自行設定） -->
+    <!-- ============================================================ -->
+    <div id="tab-settings" class="hidden space-y-4 fade-anim">
+      <p class="text-[11px] text-walnut-500 flex items-center gap-1.5"><i data-lucide="info" class="w-3.5 h-3.5 text-plum-500"></i> 這裡的設定會同步到護理師頁面（重新整理護理師頁面後生效）。目前為展示版，設定存在這台裝置的瀏覽器中。</p>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-        <!-- 2. 照護規範及工作範疇（同步至護理師頁面家務清單） -->
         <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
-          <div class="flex items-center justify-between border-b border-walnut-100 pb-2.5">
-            <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5"><i data-lucide="clipboard-list" class="w-4 h-4 text-honey-600"></i> 照護規範及工作範疇</h3>
-            <span id="householdCount" class="text-[10px] font-bold text-honey-700 bg-honey-50 px-2 py-0.5 rounded-full"></span>
-          </div>
-          <p class="text-[11px] text-walnut-400">顯示即可，不用每天完成勾選；新增後會自動同步至護理師頁面的「家務清單」，未完成的項目會持續保留避免遺漏。</p>
-
+          <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5 border-b border-walnut-100 pb-2.5">💉 IV 點滴選項</h3>
+          <p class="text-[11px] text-walnut-500">護理師端公版只有「其他」；這裡新增的選項（例如白蛋白、抗生素）會出現在點滴項目下拉選單，護理師再填備註名稱、c.c. 與起迄日。</p>
           <div class="flex gap-2">
-            <input type="text" id="newHouseworkInput" placeholder="新增照護規範或家務事項..." class="flex-1 text-xs p-2.5 bg-walnut-50 border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-honey-300">
-            <button onclick="addHouseworkAdmin()" class="bg-honey-600 hover:bg-honey-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl warm-card">新增</button>
+            <input type="text" id="newIvOption" placeholder="例如：白蛋白" onkeydown="if(event.key==='Enter') addIvOption()" class="flex-1 text-xs p-2.5 border border-walnut-200 rounded-xl">
+            <button onclick="addIvOption()" class="px-4 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">新增</button>
           </div>
-          <div class="space-y-2" id="householdContainer"></div>
+          <div id="ivOptionList" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- 7. 採購清單管理 -->
         <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
-          <div class="flex items-center justify-between border-b border-walnut-100 pb-2.5">
-            <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5"><i data-lucide="shopping-cart" class="w-4 h-4 text-amber-500"></i> 採購清單</h3>
-            <span id="adminShoppingCount" class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full"></span>
+          <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5 border-b border-walnut-100 pb-2.5">🤒 症狀項目</h3>
+          <p class="text-[11px] text-walnut-500">固定的咳嗽、打噴嚏、疼痛、過度換氣、噁心、嘔吐之外，可再新增症狀，選擇記錄「次數」或「起迄時間」。</p>
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="newSymptomLabel" placeholder="症狀名稱，例如：皮膚癢" class="flex-1 min-w-[140px] text-xs p-2.5 border border-walnut-200 rounded-xl">
+            <select id="newSymptomType" class="text-xs p-2.5 border border-walnut-200 rounded-xl bg-white">
+              <option value="count">記錄次數</option>
+              <option value="time">記錄起迄時間</option>
+            </select>
+            <button onclick="addSymptomOption()" class="px-4 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">新增</button>
           </div>
-          <p class="text-[11px] text-walnut-400">不要求當天完成，每項設定開始與截止時間；接近截止或逾期時系統會提醒。</p>
+          <div id="symptomOptionList" class="flex flex-wrap gap-2"></div>
+        </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-walnut-50 p-3 rounded-2xl border border-walnut-200">
-            <input type="text" id="newShopItem" placeholder="採購項目名稱" class="sm:col-span-2 text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-300">
-            <div>
-              <label class="text-[10px] font-bold text-walnut-500">開始日期</label>
-              <input type="date" id="newShopStart" class="w-full text-xs p-2 bg-white border border-walnut-200 rounded-xl focus:outline-none mt-0.5 font-mono">
+        <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3 lg:col-span-2">
+          <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5 border-b border-walnut-100 pb-2.5">💊 藥物與給藥時間</h3>
+          <p class="text-[11px] text-walnut-500">護理師端公版只有「其他」（護理師自行新增）；這裡設定的藥物會依給藥時間出現在護理師「藥物／INHL」的對應時段。</p>
+          <div class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-2 text-xs">
+            <div class="flex flex-wrap gap-2">
+              <input type="text" id="newPeiyaMedName" placeholder="藥名，例如：Cefazolin 1g" class="flex-1 min-w-[160px] p-2.5 border border-walnut-200 rounded-xl">
+              <select id="newPeiyaMedFreq" onchange="onPeiyaMedFreqChange()" class="p-2.5 border border-walnut-200 rounded-xl bg-white">
+                <option value="QD">QD</option><option value="QDAC">QDAC</option><option value="Bid">Bid</option><option value="Tid">Tid</option><option value="Qid">Qid</option><option value="Q-h">Q-h</option><option value="其他">其他</option>
+              </select>
+              <input type="text" id="newPeiyaMedFreqOther" placeholder="Q6h 或自訂頻率" class="hidden w-32 p-2.5 border border-walnut-200 rounded-xl">
             </div>
-            <div>
-              <label class="text-[10px] font-bold text-walnut-500">截止日期</label>
-              <input type="date" id="newShopEnd" class="w-full text-xs p-2 bg-white border border-walnut-200 rounded-xl focus:outline-none mt-0.5 font-mono">
-            </div>
-            <button onclick="addShoppingAdmin()" class="sm:col-span-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs py-2.5 rounded-xl warm-card">＋ 新增採購項目</button>
+            <button onclick="addPeiyaMedication()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white font-bold">新增藥物</button>
           </div>
-          <div class="space-y-2" id="adminShoppingContainer"></div>
+          <div>
+            <p class="text-[10px] font-bold text-walnut-500 mb-1">給藥時間（點選要給藥的整點）</p>
+            <div id="newPeiyaMedHours" class="grid grid-cols-8 sm:grid-cols-12 gap-1"></div>
+          </div>
+          <div id="peiyaMedList" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3 lg:col-span-2">
+          <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5 border-b border-walnut-100 pb-2.5">🗂️ 照護項目歸類</h3>
+          <p class="text-[11px] text-walnut-500">決定每個照護項目出現在護理師「照護登錄」哪一個分類按鈕底下（「全部照護項目」永遠顯示全部）。</p>
+          <div id="categoryEditGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs"></div>
+          <div class="flex justify-end gap-2">
+            <button onclick="resetItemCategories()" class="px-3 py-2 rounded-xl border border-walnut-200 text-walnut-600 text-xs font-bold hover:bg-walnut-50">恢復預設</button>
+            <button onclick="saveItemCategories()" class="px-4 py-2 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">儲存歸類</button>
+          </div>
         </div>
       </div>
     </div>
@@ -654,13 +592,7 @@
     document.addEventListener("DOMContentLoaded", () => {
       renderShiftStatus();
       renderOverviewAll();
-      renderAdminTasks();
-      const newTaskDateEl = document.getElementById("newTaskDate");
-      if (newTaskDateEl) newTaskDateEl.value = getTodayDateStr();
-      populateAssignHourSelect();
-      renderAssignedHours();
-      renderHouseholdAdmin();
-      renderShoppingAdmin();
+      initSettingsTabs();   // 0914 會議：總覽生命徵象／體液平衡、照護指引、後台設定
       initScheduleTab();
       renderRiskAlerts();
       renderGlucoseAnalysis();
@@ -689,8 +621,12 @@
     }
 
     function switchAdminTab(tabId) {
+      // 已刪除的分頁（任務指定／家務與採購）一律導到「護理紀錄」，舊的通知連結點了也不會壞
+      if (tabId === "tab-assign" || tabId === "tab-household") tabId = "tab-carelog";
       activeAdminTab = tabId;
-      ["tab-overview", "tab-carelog", "tab-assign", "tab-schedule", "tab-household", "tab-ai"].forEach(id => {
+      if (tabId === "tab-carelog") reloadCarelogIfConfigChanged();
+      if (tabId === "tab-overview") setTimeout(renderOverviewVitals, 0);
+      ["tab-overview", "tab-carelog", "tab-schedule", "tab-guide", "tab-ai", "tab-settings"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== tabId);
         const btn = document.getElementById(`btn-${id}`);
         if (!btn) return;
@@ -703,7 +639,8 @@
 
     function flipRerender(containerId, renderFn) {
       const el = document.getElementById(containerId);
-      const first = el ? el.getBoundingClientRect() : null;
+      if (!el) return;   // 對應的分頁已刪除就不需要重畫
+      const first = el.getBoundingClientRect();
       renderFn();
       safeCreateIcons();
       if (!el || !first) return;
@@ -731,6 +668,8 @@
        總覽統計
        ------------------------------------------------------------ */
     function refreshOverviewStats() {
+      // 4 張統計卡已依 0914 會議移除；保留函式供其他流程呼叫，畫面上沒有節點就直接略過
+      if (!document.getElementById("statCompletedHours")) return;
       const hours = Object.values(CareMasterDB.hourlyRecords);
       const completedCount = hours.filter(r => r.isCompleted).length;
       document.getElementById("statCompletedHours").innerText = `${completedCount}/24`;
@@ -1004,6 +943,385 @@
       document.getElementById("aiSummaryFull").innerText = CareMasterDB.handover.aiSummary;
       renderNotificationFeed("overviewNotifList", 6);
       renderRiskPreview();
+    }
+
+
+    /* ==================================================================
+       0914 會議：總覽「生命徵象與體液平衡」— 今日（每小時）／一週（每日），可往前後切換
+       今日：讀今天 hourlyRecords 的實際紀錄；一週：讀 chartData.history30d 與 monthlyTable（最後一筆＝今天）
+       ================================================================== */
+    let ovRange = "week";
+    let ovOffset = 0;            // 今日：往前幾天（只有今天有每小時資料）；一週：往前幾週
+    const ovCharts = [];
+    const ovFmt = (d) => `${d.getMonth() + 1}/${d.getDate()}`;
+    const ovIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const ovNum = (v) => { const n = parseFloat(String(v == null ? "" : v).replace(/[^0-9.\-]/g, "")); return isNaN(n) ? null : n; };
+
+    function setOverviewRange(r) { ovRange = r; ovOffset = 0; renderOverviewVitals(); }
+    function shiftOverviewRange(dir) {
+      const len = (CareMasterDB.chartData.history30d.bt || []).length;
+      const maxBack = ovRange === "week" ? Math.max(0, Math.ceil(len / 7) - 1) : 0;
+      const next = ovOffset - dir;   // dir=-1 往前（offset 變大）
+      if (next < 0) { showToast("已經是最新的資料"); return; }
+      if (next > maxBack) { showToast(ovRange === "day" ? "每小時明細只保留今天，請切換到「一週」查看過去" : "沒有更早的資料"); return; }
+      ovOffset = next;
+      renderOverviewVitals();
+    }
+
+    // 回傳區間資料：labels、各項數值、每日體液平衡列
+    function getOverviewSeries() {
+      const today = new Date();
+      if (ovRange === "day") {
+        const labels = [], bt = [], hr = [], rr = [], spo2 = [], sys = [], dia = [], sugar = [];
+        let water = 0, milk = 0, ivf = 0, u = 0, st = 0, drain = 0;
+        for (let i = 0; i < 24; i++) {
+          const h = String(i).padStart(2, "0");
+          const r = CareMasterDB.hourlyRecords[h];
+          if (!r) continue;
+          water += ovNum(r.water && r.water.actual) || 0;
+          milk += (ovNum(r.milk && r.milk.actual) || 0) + (ovNum(r.milk && r.milk.actualDM) || 0) + (ovNum(r.milk && r.milk.actualLowRes) || 0);
+          ivf += ovNum(r.iv && r.iv.ml) || 0;
+          u += ovNum(r.urine && r.urine.amount) || 0;
+          if (r.drainage) {
+            if (r.drainage.gastric && r.drainage.gastric.checked) drain += ovNum(r.drainage.gastric.amount) || 0;
+            if (r.drainage.ptcd && r.drainage.ptcd.checked) drain += ovNum(r.drainage.ptcd.amount) || 0;
+          }
+          const v = r.vitals || {};
+          const g = r.glucose || {};
+          if (![v.bt, v.hr, v.rr, v.spo2, v.bp, g.sugar].some(x => x != null && String(x).trim() !== "")) continue;
+          labels.push(`${h}:00`);
+          const bp = String(v.bp || "").split("/");
+          bt.push(ovNum(v.bt)); hr.push(ovNum(v.hr)); rr.push(ovNum(v.rr)); spo2.push(ovNum(v.spo2));
+          sys.push(ovNum(bp[0])); dia.push(ovNum(bp[1])); sugar.push(ovNum(g.sugar));
+        }
+        const intake = water + milk + ivf, output = u + st + drain;
+        return { labels, bt, hr, rr, spo2, sys, dia, sugar, rangeLabel: `${ovIso(today)}（今日）`,
+          io: [{ date: ovFmt(today), intake, output, total: intake - output }] };
+      }
+      const h = CareMasterDB.chartData.history30d;
+      const n = (h.bt || []).length;
+      const end = n - ovOffset * 7, start = Math.max(0, end - 7);
+      const dateOf = (idx) => { const d = new Date(today); d.setDate(d.getDate() - (n - 1 - idx)); return d; };
+      const labels = [];
+      for (let i = start; i < end; i++) labels.push(ovFmt(dateOf(i)));
+      const sl = (a) => (a || []).slice(start, end);
+      const mt = CareMasterDB.monthlyTable || [];
+      const mOff = n - mt.length;   // 兩份資料都以最後一筆＝今天對齊
+      const io = [];
+      for (let i = start; i < end; i++) {
+        const row = mt[i - mOff];
+        if (!row) continue;
+        const intake = (row.water || 0) + (row.milk || 0) + (row.ivf || 0);
+        const output = (row.u || 0) + (row.s || 0) + (row.drain || 0);
+        io.push({ date: ovFmt(dateOf(i)), intake, output, total: intake - output });
+      }
+      return { labels, bt: sl(h.bt), hr: sl(h.pulse), rr: sl(h.resp), spo2: sl(h.spo2), sys: sl(h.bpSystolic), dia: sl(h.bpDiastolic), sugar: sl(h.sugar),
+        rangeLabel: labels.length ? `${ovIso(dateOf(start))} ～ ${ovFmt(dateOf(end - 1))}` : "—", io: io.reverse() };
+    }
+
+    function renderOverviewVitals() {
+      ["day", "week"].forEach(r => {
+        const b = document.getElementById(`ovRange-${r}`);
+        if (b) b.className = `px-3 py-1.5 rounded-lg font-bold ${r === ovRange ? "bg-plum-600 text-white" : "bg-white border border-walnut-200 text-walnut-600 hover:border-plum-300"}`;
+      });
+      const d = getOverviewSeries();
+      const lbl = document.getElementById("ovRangeLabel");
+      if (lbl) lbl.textContent = d.rangeLabel;
+      const lastOf = (a) => { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return a[i]; return null; };
+      const avgOf = (a) => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+      const pick = ovRange === "day" ? lastOf : avgOf;
+      const fmt = (v, dp) => v == null ? "—" : (dp ? v.toFixed(dp) : Math.round(v));
+      const tiles = [
+        ["體溫", fmt(pick(d.bt), 1), "°C", "#2563EB"], ["心率", fmt(pick(d.hr)), "次/分", "#DC2626"], ["呼吸", fmt(pick(d.rr)), "次/分", "#111827"],
+        ["血氧", fmt(pick(d.spo2)), "%", "#16A34A"], ["血壓", `${fmt(pick(d.sys))}/${fmt(pick(d.dia))}`, "mmHg", "#7C3AED"], ["血糖", fmt(pick(d.sugar)), "mg/dL", "#B45309"]
+      ];
+      const tileBox = document.getElementById("ovVitalTiles");
+      if (tileBox) tileBox.innerHTML = tiles.map(([t, v, u, c]) => `
+        <div class="rounded-xl border border-walnut-200 bg-walnut-50/60 p-2.5">
+          <p class="text-[10px] font-bold text-walnut-500">${t}<span class="font-normal">${ovRange === "day" ? "（最新）" : "（週平均）"}</span></p>
+          <p class="text-lg font-extrabold font-mono" style="color:${c}">${v}<span class="text-[10px] text-walnut-400 font-semibold ml-0.5">${u}</span></p>
+        </div>`).join("");
+      const ct = document.getElementById("ovChartTitle");
+      if (ct) ct.textContent = ovRange === "day" ? "今日生命徵象（依實際量測時段）" : "近一週生命徵象（每日代表值）";
+      const body = document.getElementById("ovIoBody");
+      if (body) body.innerHTML = d.io.length ? d.io.map(r => `
+        <tr class="border-b border-walnut-100">
+          <td class="text-left py-1.5 text-walnut-700">${r.date}</td>
+          <td class="text-honey-700">${Math.round(r.intake)}</td>
+          <td class="text-amber-700">${Math.round(r.output)}</td>
+          <td class="font-bold ${r.total < 0 ? "text-red-600" : "text-emerald-700"}">${r.total > 0 ? "+" : ""}${Math.round(r.total)}</td>
+        </tr>`).join("") : `<tr><td colspan="4" class="text-center text-walnut-400 py-3">此區間沒有紀錄</td></tr>`;
+
+      ovCharts.splice(0).forEach(c => { try { c.destroy(); } catch (e) {} });
+      const cv = document.getElementById("ovVitalsChart");
+      if (!cv || !window.Chart) return;
+      const ds = (label, data, color, axis, dash) => ({ label, data, borderColor: color, backgroundColor: color, tension: 0.3, spanGaps: true, pointRadius: 2.5, borderWidth: 2, yAxisID: axis, borderDash: dash || [] });
+      ovCharts.push(new Chart(cv, {
+        type: "line",
+        data: { labels: d.labels, datasets: [
+          ds("體溫 °C", d.bt, "#2563EB", "yBt"), ds("心率", d.hr, "#DC2626", "y"), ds("呼吸", d.rr, "#111827", "y"),
+          ds("血氧 %", d.spo2, "#16A34A", "y"), ds("收縮壓", d.sys, "#7C3AED", "y"), ds("舒張壓", d.dia, "#A78BFA", "y", [5, 4])
+        ] },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+            y: { position: "left", ticks: { font: { size: 10 } }, suggestedMin: 10, suggestedMax: 140 },
+            yBt: { position: "right", grid: { display: false }, suggestedMin: 35, suggestedMax: 39, ticks: { font: { size: 10 } } }
+          }
+        }
+      }));
+    }
+
+    /* ==================================================================
+       0914 會議：照護指引（取代照護規範勾選清單）與後台設定 — 存進 CareShared，同步到護理師端
+       ================================================================== */
+    const pEsc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    let carelogConfigVersion = 0;
+    function saveSharedConfig(msg) {
+      CareShared.save();
+      carelogConfigVersion = CareShared.savedAt();
+      if (msg) showToast(msg);
+    }
+
+    function renderGuideAdmin() {
+      const list = CareMasterDB.houseworks || [];
+      const box = document.getElementById("guideAdminList");
+      const cnt = document.getElementById("guideCount");
+      if (cnt) cnt.textContent = `共 ${list.length} 項`;
+      if (!box) return;
+      box.innerHTML = list.length ? list.map(h => `
+        <li class="flex items-start gap-2 p-3 rounded-xl bg-walnut-50 border border-walnut-200">
+          <span class="text-honey-600 font-bold">・</span>
+          <span class="flex-1 leading-relaxed text-walnut-800">${pEsc(h.task)}</span>
+          <button onclick="editGuideAdmin('${h.id}')" class="text-walnut-400 hover:text-plum-700" title="編輯"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+          <button onclick="deleteGuideAdmin('${h.id}')" class="text-walnut-400 hover:text-red-600" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+        </li>`).join("") : `<li class="text-walnut-400 italic">目前尚無照護指引</li>`;
+      safeCreateIcons();
+    }
+    function addGuideAdmin() {
+      const el = document.getElementById("newGuideInput");
+      const v = el.value.trim();
+      if (!v) { showToast("請輸入照護指引內容"); return; }
+      CareMasterDB.houseworks.push({ id: "h" + Date.now(), task: v, done: false });
+      el.value = "";
+      saveSharedConfig("已新增照護指引，護理師頁面將同步顯示");
+      renderGuideAdmin();
+    }
+    function editGuideAdmin(id) {
+      const h = CareMasterDB.houseworks.find(x => x.id === id);
+      if (!h) return;
+      showAppModal({
+        icon: '✏️', tone: 'plum', title: '編輯照護指引', body: '修改後護理師頁面會同步顯示新的內容',
+        withInput: true, inputValue: h.task, inputPlaceholder: h.task, confirmLabel: '儲存', cancelLabel: '取消',
+        onConfirm: (val) => {
+          if (!val || !val.trim()) { showToast("內容不可空白"); return; }
+          h.task = val.trim();
+          saveSharedConfig("已更新照護指引");
+          renderGuideAdmin();
+        }
+      });
+    }
+    function deleteGuideAdmin(id) {
+      const h = CareMasterDB.houseworks.find(x => x.id === id);
+      if (!h) return;
+      showAppModal({
+        icon: '🗑️', tone: 'red', title: '確定刪除這項照護指引？', body: h.task,
+        confirmLabel: '確定刪除', cancelLabel: '取消',
+        onConfirm: () => {
+          CareMasterDB.houseworks = CareMasterDB.houseworks.filter(x => x.id !== id);
+          saveSharedConfig("已刪除照護指引");
+          renderGuideAdmin();
+        }
+      });
+    }
+
+    // ---- IV 選項 ----
+    const chipHtml = (label, onDel) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-plum-50 border border-plum-200 text-plum-800 text-xs font-bold">${pEsc(label)}<button onclick="${onDel}" class="text-plum-400 hover:text-red-600" title="移除">✕</button></span>`;
+    function renderIvOptions() {
+      const box = document.getElementById("ivOptionList");
+      if (!box) return;
+      const list = CareMasterDB.ivPresetOptions || [];
+      box.innerHTML = `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-walnut-100 text-walnut-600 text-xs font-bold">其他（公版固定）</span>` +
+        list.map((o, i) => chipHtml(o, `removeIvOption(${i})`)).join("");
+    }
+    function addIvOption() {
+      const el = document.getElementById("newIvOption");
+      const v = el.value.trim();
+      if (!v) return;
+      if ((CareMasterDB.ivPresetOptions || []).includes(v) || v === "其他") { showToast("這個選項已經存在"); return; }
+      CareMasterDB.ivPresetOptions.push(v);
+      el.value = "";
+      saveSharedConfig(`已新增 IV 選項【${v}】`);
+      renderIvOptions();
+    }
+    function removeIvOption(i) {
+      const v = CareMasterDB.ivPresetOptions[i];
+      CareMasterDB.ivPresetOptions.splice(i, 1);
+      saveSharedConfig(`已移除 IV 選項【${v}】（舊紀錄不受影響）`);
+      renderIvOptions();
+    }
+
+    // ---- 症狀項目 ----
+    function renderSymptomOptions() {
+      const box = document.getElementById("symptomOptionList");
+      if (!box) return;
+      const fixed = ["咳嗽", "打噴嚏", "疼痛", "過度換氣", "噁心", "嘔吐"].map(t => `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-walnut-100 text-walnut-600 text-xs font-bold">${t}</span>`).join("");
+      box.innerHTML = fixed + (CareMasterDB.extraSymptomOptions || []).map((o, i) =>
+        chipHtml(`${o.label}（${o.type === "time" ? "起迄時間" : "次數"}）`, `removeSymptomOption(${i})`)).join("");
+    }
+    function addSymptomOption() {
+      const el = document.getElementById("newSymptomLabel");
+      const label = el.value.trim();
+      const type = document.getElementById("newSymptomType").value;
+      if (!label) { showToast("請輸入症狀名稱"); return; }
+      if ((CareMasterDB.extraSymptomOptions || []).some(o => o.label === label)) { showToast("這個症狀已經存在"); return; }
+      CareMasterDB.extraSymptomOptions.push({ key: "x_" + Date.now(), label, type });
+      el.value = "";
+      saveSharedConfig(`已新增症狀【${label}】`);
+      renderSymptomOptions();
+    }
+    function removeSymptomOption(i) {
+      const o = CareMasterDB.extraSymptomOptions[i];
+      CareMasterDB.extraSymptomOptions.splice(i, 1);
+      saveSharedConfig(`已移除症狀【${o.label}】（舊紀錄不受影響）`);
+      renderSymptomOptions();
+    }
+
+    // ---- 藥物與給藥時間 ----
+    let newMedHours = [];
+    function renderNewMedHours() {
+      const box = document.getElementById("newPeiyaMedHours");
+      if (!box) return;
+      box.innerHTML = Array.from({ length: 24 }, (_, i) => {
+        const h = String(i).padStart(2, "0");
+        const on = newMedHours.includes(h);
+        return `<button type="button" onclick="toggleNewMedHour('${h}')" class="py-1 rounded-md text-[11px] font-mono font-bold border ${on ? "bg-plum-600 text-white border-plum-600" : "bg-white text-walnut-600 border-walnut-200 hover:border-plum-300"}">${h}</button>`;
+      }).join("");
+    }
+    function toggleNewMedHour(h) {
+      newMedHours = newMedHours.includes(h) ? newMedHours.filter(x => x !== h) : newMedHours.concat(h).sort();
+      renderNewMedHours();
+    }
+    function onPeiyaMedFreqChange() {
+      const v = document.getElementById("newPeiyaMedFreq").value;
+      document.getElementById("newPeiyaMedFreqOther").classList.toggle("hidden", !(v === "Q-h" || v === "其他"));
+    }
+    function addPeiyaMedication() {
+      const name = document.getElementById("newPeiyaMedName").value.trim();
+      let freq = document.getElementById("newPeiyaMedFreq").value;
+      const other = document.getElementById("newPeiyaMedFreqOther").value.trim();
+      if (freq === "Q-h" || freq === "其他") freq = other || freq;
+      if (!name) { showToast("請輸入藥名"); return; }
+      if (!newMedHours.length) { showToast("請至少點選一個給藥時間"); return; }
+      CareMasterDB.peiyaMedications.push({ name, freq, hours: newMedHours.slice() });
+      document.getElementById("newPeiyaMedName").value = "";
+      document.getElementById("newPeiyaMedFreqOther").value = "";
+      newMedHours = [];
+      saveSharedConfig(`已新增藥物【${name}】`);
+      renderNewMedHours();
+      renderPeiyaMedList();
+    }
+    function togglePeiyaMedHour(i, h) {
+      const m = CareMasterDB.peiyaMedications[i];
+      if (!m) return;
+      m.hours = m.hours.includes(h) ? m.hours.filter(x => x !== h) : m.hours.concat(h).sort();
+      saveSharedConfig();
+      renderPeiyaMedList();
+    }
+    function removePeiyaMedication(i) {
+      const m = CareMasterDB.peiyaMedications[i];
+      showAppModal({
+        icon: '🗑️', tone: 'red', title: `確定移除【${m.name}】？`, body: '移除後護理師頁面不再顯示這個藥物，已給藥紀錄不受影響',
+        confirmLabel: '確定移除', cancelLabel: '取消',
+        onConfirm: () => { CareMasterDB.peiyaMedications.splice(i, 1); saveSharedConfig(`已移除藥物【${m.name}】`); renderPeiyaMedList(); }
+      });
+    }
+    function renderPeiyaMedList() {
+      const box = document.getElementById("peiyaMedList");
+      if (!box) return;
+      const list = CareMasterDB.peiyaMedications || [];
+      box.innerHTML = list.length ? list.map((m, i) => `
+        <div class="rounded-xl border border-walnut-200 bg-walnut-50/60 p-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-bold text-walnut-800">${pEsc(m.name)} <span class="font-mono text-[10px] text-walnut-500 ml-1">${pEsc(m.freq)}</span></p>
+            <button onclick="removePeiyaMedication(${i})" class="text-[11px] font-bold text-walnut-400 hover:text-red-600">移除</button>
+          </div>
+          <div class="grid grid-cols-8 sm:grid-cols-12 lg:grid-cols-24 gap-1 mt-2">
+            ${Array.from({ length: 24 }, (_, k) => { const h = String(k).padStart(2, "0"); const on = m.hours.includes(h);
+              return `<button type="button" onclick="togglePeiyaMedHour(${i}, '${h}')" class="py-0.5 rounded text-[10px] font-mono font-bold border ${on ? "bg-plum-600 text-white border-plum-600" : "bg-white text-walnut-400 border-walnut-200"}">${h}</button>`; }).join("")}
+          </div>
+        </div>`).join("") : `<p class="text-[11px] text-walnut-400 italic">目前沒有培雅設定的藥物</p>`;
+    }
+
+    // ---- 照護項目歸類 ----
+    const CARE_ITEMS_FOR_CATEGORY = [
+      ["water", "💧 水", "intake"], ["milk", "🥛 牛奶", "intake"], ["iv", "💉 IV 點滴", "intake"], ["meds", "💊 藥物／INHL", "meds"],
+      ["sugar", "🩸 血糖／胰島素", "sugar"], ["vitals", "❤️ 生命徵象", "vitals"], ["urine", "🚽 排尿", "output"], ["stool", "💩 排便與排氣", "output"],
+      ["drain", "🧪 引流", "output"], ["turn", "🔄 翻身", "care"], ["clean", "🧼 身體清潔", "care"], ["wounds", "🩹 傷口換藥", "care"],
+      ["mental", "🧠 精神活動", "mental"], ["sleep", "🛏️ 睡眠", "sleep"], ["belly", "👐 按摩", "care"], ["procMassage", "🤲 處置按摩", "care"],
+      ["edema", "🦶 四肢水腫", "care"], ["chest", "🫁 胸腔治療", "care"], ["symptoms", "🤒 症狀", "symptoms"], ["note", "📝 備註（其他）", "note"]
+    ];
+    const CATEGORY_CHOICES = [
+      ["meds", "💊 給藥"], ["vitals", "❤️ 生命徵象"], ["output", "🚽 排泄引流"], ["sleep", "🛏️ 睡眠"],
+      ["mental", "🧠 精神活動"], ["care", "🧼 身體日常"], ["note", "📝 備註"], ["none", "只在「全部照護項目」"]
+    ];
+    function renderCategoryEditor() {
+      const box = document.getElementById("categoryEditGrid");
+      if (!box) return;
+      const ov = CareMasterDB.itemCategoryOverrides || {};
+      const buttonCats = CATEGORY_CHOICES.map(c => c[0]);
+      box.innerHTML = CARE_ITEMS_FOR_CATEGORY.map(([key, label, def]) => {
+        const cur = ov[key] || (buttonCats.includes(def) ? def : "none");
+        return `<label class="flex items-center justify-between gap-2 p-2 rounded-xl border border-walnut-200 bg-walnut-50/60">
+          <span class="font-bold text-walnut-700">${label}</span>
+          <select data-cat-key="${key}" class="text-[11px] p-1 border border-walnut-200 rounded-lg bg-white font-bold">
+            ${CATEGORY_CHOICES.map(([v, t]) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`).join("")}
+          </select>
+        </label>`;
+      }).join("");
+    }
+    function saveItemCategories() {
+      const out = {};
+      document.querySelectorAll("#categoryEditGrid select[data-cat-key]").forEach(sel => { out[sel.dataset.catKey] = sel.value; });
+      CareMasterDB.itemCategoryOverrides = out;
+      saveSharedConfig("已儲存照護項目歸類，護理師頁面重新整理後生效");
+    }
+    function resetItemCategories() {
+      CareMasterDB.itemCategoryOverrides = {};
+      saveSharedConfig("已恢復預設歸類");
+      renderCategoryEditor();
+    }
+
+    function initSettingsTabs() {
+      carelogConfigVersion = CareShared.savedAt();
+      renderGuideAdmin();
+      renderIvOptions();
+      renderSymptomOptions();
+      renderNewMedHours();
+      renderPeiyaMedList();
+      renderCategoryEditor();
+      renderOverviewVitals();
+    }
+
+    // 後台設定改過之後，再切到「護理紀錄」時重新載入內嵌的護理師頁面，讓新設定生效
+    let carelogFrameVersion = CareShared.savedAt();
+    function reloadCarelogIfConfigChanged() {
+      const f = document.getElementById("carelogFrame");
+      const v = CareShared.savedAt();
+      if (f && v !== carelogFrameVersion) { carelogFrameVersion = v; f.src = "nurse.html?admin=1&v=" + v; }
+    }
+
+    // 每月總表只存原始數值（沒有日期／Intake／Total），這裡依公式算出最後一筆（＝今天）供 AI 提醒使用
+    function peiyaLastMonthlyRow() {
+      const row = CareMasterDB.monthlyTable[CareMasterDB.monthlyTable.length - 1];
+      if (!row) return null;
+      const intake = (row.water || 0) + (row.milk || 0) + (row.ivf || 0);
+      const output = (row.u || 0) + (row.s || 0) + (row.drain || 0);
+      const t = intake - output;
+      const d = new Date();
+      return { date: `${d.getMonth() + 1}/${d.getDate()}`, intake, output, total: t > 0 ? `+${t}` : String(t) };
     }
 
     function savePeiyaSupplementNote() {
@@ -1450,6 +1768,7 @@
     }
 
     function renderAssignedHours() {
+      if (!document.getElementById("assignedHoursContainer")) return;
       const hoursWithAssign = [];
       for (let i = 0; i < 24; i++) {
         const h = i.toString().padStart(2, "0");
@@ -1687,7 +2006,7 @@
         alerts.push({ level: 'ok', icon: '🦠', title: '感染風險：暫無明顯異常', body: '目前所有傷口皆已標示癒合，暫無感染風險徵象。', key: 'risk-infection' });
       }
 
-      const lastRow = CareMasterDB.monthlyTable[CareMasterDB.monthlyTable.length - 1];
+      const lastRow = peiyaLastMonthlyRow();
       const totalNum = lastRow ? parseInt(String(lastRow.total).replace('+', ''), 10) : null;
       if (totalNum != null && totalNum < 0) {
         alerts.push({ level: 'danger', icon: '💧', title: '脫水風險：建議注意', body: `${lastRow.date} 體液平衡為 ${lastRow.total} c.c.（Output 大於 Intake），建議加強水分補充並持續追蹤。`, key: 'risk-dehydration' });
@@ -1930,7 +2249,7 @@
         if (abnormal.length > 0) parts.push(`目前偵測到 ${abnormal.length} 筆超出安全範圍的數值，建議前往「AI 智慧照護」頁查看詳細分析。`);
         parts.push("建議持續依醫囑追蹤飯前血糖。");
       } else if (question.includes("水分") || (question.includes("水") && !question.includes("水腫"))) {
-        const lastRow = CareMasterDB.monthlyTable[CareMasterDB.monthlyTable.length - 1];
+        const lastRow = peiyaLastMonthlyRow();
         parts.push(`本週水分攝取量大致穩定，${lastRow ? `最新一天（${lastRow.date}）Intake 為 ${lastRow.intake} c.c.，體液平衡 ${lastRow.total} c.c.` : ''}，暫未觀察到明顯下降趨勢。`);
       } else if (question.includes("傷口") || question.includes("感染")) {
         const unhealed = (CareMasterDB.wounds || []).filter(w => w.status === '未癒合');
