@@ -440,8 +440,9 @@
             <span id="staffRosterCount" class="text-xs font-bold text-honey-700 bg-honey-50 px-2 py-0.5 rounded-full"></span>
           </div>
 
-          <div class="flex gap-2 bg-walnut-50 p-3 rounded-2xl border border-walnut-200">
-            <input type="text" id="newStaffName" aria-label="新人員姓名" placeholder="輸入新人員姓名，例如：王護理師" class="flex-1 min-w-0 text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-honey-300" onkeydown="if(event.key==='Enter') addStaffAdmin()">
+          <div class="flex flex-wrap gap-2 bg-walnut-50 p-3 rounded-2xl border border-walnut-200">
+            <input type="text" id="newStaffName" aria-label="新人員姓名" placeholder="姓名，例如：王護理師" class="flex-[2_1_10rem] min-w-0 text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-honey-300" onkeydown="if(event.key==='Enter') addStaffAdmin()">
+            <input type="tel" inputmode="tel" id="newStaffPhone" aria-label="新人員電話" placeholder="電話（選填）" class="flex-[1_1_8rem] min-w-0 text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-honey-300" onkeydown="if(event.key==='Enter') addStaffAdmin()">
             <button onclick="addStaffAdmin()" aria-label="新增人員" class="bg-honey-600 hover:bg-honey-700 text-white font-bold text-xs px-4 rounded-xl warm-card flex items-center justify-center gap-1.5 transition-all flex-shrink-0">
               <i data-lucide="user-plus" class="w-4 h-4"></i><span class="hidden sm:inline">新增</span>
             </button>

@@ -134,19 +134,19 @@ function renderDashboard() {
 
   // ---- 照護團隊 ----
   const nurses = [];
-  STAFF_SLOT_KEYS.forEach(k => { const n = CareMasterDB.staffSlots[k] && CareMasterDB.staffSlots[k].nurse; if (n && !nurses.includes(n)) nurses.push(n); });
+  STAFF_SLOT_KEYS.forEach(k => { const n = CareMasterDB.staffSlots[k] && CareMasterDB.staffSlots[k].nurse; if (n && n !== "未排班" && !nurses.includes(n)) nurses.push(n); });
   const team = [
     { name: "陳醫師", role: "主治醫師", av: "醫", cls: "bg-sky-100 text-sky-700", chat: false },
     { name: p.supervisor || "培雅", role: "照護主管", av: (p.supervisor || "培")[0], cls: "bg-plum-100 text-plum-700", chat: true },
-    ...nurses.slice(0, 3).map(n => ({ name: n, role: "護理師", av: n[0], cls: "bg-honey-100 text-honey-700", chat: false }))
+    ...nurses.slice(0, 3).map(n => ({ name: n, role: "護理師", av: n[0], cls: "bg-honey-100 text-honey-700", chat: false, phone: CareMasterDB.staffPhone(n) }))
   ];
   const tl = document.getElementById("dashTeamList");
   if (tl) tl.innerHTML = team.map(m => `
     <li class="flex items-center gap-2">
       <span class="dash-avatar ${m.cls}">${dashEsc(m.av)}</span>
       <span class="flex-1 min-w-0 truncate"><b class="text-walnut-800">${dashEsc(m.name)}</b> <span class="text-walnut-400">（${dashEsc(m.role)}）</span></span>
-      <button type="button" class="w-7 h-7 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center" title="傳訊息" onclick="${m.chat ? "toggleChatDrawer()" : "showToast('示意功能：即時通訊目前僅開放聯絡培雅')"}"><i data-lucide="message-circle-more" class="w-3.5 h-3.5"></i></button>
-      <button type="button" class="w-7 h-7 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center" title="撥打電話" onclick="showToast('示意功能：撥打電話')"><i data-lucide="phone" class="w-3.5 h-3.5"></i></button>
+      <button type="button" class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center flex-shrink-0" title="傳訊息" aria-label="傳訊息" onclick="${m.chat ? "toggleChatDrawer()" : "showToast('示意功能：即時通訊目前僅開放聯絡培雅')"}"><i data-lucide="message-circle-more" class="w-4 h-4"></i></button>
+      ${CareMasterDB.phoneButtonHtml(m.name, m.phone)}
     </li>`).join("");
 
   // ---- 生理數據概覽（近 7 天）----

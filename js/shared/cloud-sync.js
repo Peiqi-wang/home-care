@@ -103,7 +103,7 @@
       const { data: { session } } = await Cloud.sb.auth.getSession();
       if (!session) return goLogin("登入已過期，請重新登入");
       const uid = session.user.id;
-      const prof = await q(Cloud.sb.from("profiles").select("id, display_name, role, title").eq("id", uid).maybeSingle());
+      const prof = await q(Cloud.sb.from("profiles").select("id, display_name, role").eq("id", uid).maybeSingle());
       if (!prof) return goLogin("找不到帳號資料");
       Cloud.me = prof;
       if (prof.role === "pending") return goLogin("帳號尚未開通，請管理者指定角色");
@@ -264,7 +264,7 @@
     const since30 = dayStartIso(-29), since31 = dayStartIso(-30), todayStart = dayStartIso(0), tomorrow = dayStartIso(1);
 
     const [members, careRows, vitals, io, cfg, guides, tasks, handovers, tubes, meds] = await Promise.all([
-      q(sb.from("patient_members").select("relation, profiles(id, display_name, role, title)").eq("patient_id", pid)),
+      q(sb.from("patient_members").select("profiles(id, display_name, role)").eq("patient_id", pid)),
       q(sb.from("care_records").select("id, item_key, performed_at, data, recorded_by, created_at")
         .eq("patient_id", pid).is("voided_at", null).gte("performed_at", since31).lt("performed_at", tomorrow)
         .order("created_at")),
@@ -799,23 +799,25 @@
     const to = new Date(); to.setDate(to.getDate() + 90); to.setHours(0, 0, 0, 0);
     const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
 
-    const [roster, shifts, shop, chat, assigns, supp, adjusts, opts, wounds, woundLogs] = await Promise.all([
-      soft(sb.from("staff_roster").select("id, name, active, sort_order").eq("patient_id", pid).is("removed_at", null).order("sort_order").order("created_at")),
+    const [roster, shifts, shop, chat, assigns, supp, adjusts, opts, wounds, woundLogs, phoneCol] = await Promise.all([
+      soft(sb.from("staff_roster").select("*").eq("patient_id", pid).is("removed_at", null).order("sort_order").order("created_at")),
       soft(sb.from("shifts").select("id, label, starts_at, staff_name").eq("patient_id", pid).gte("starts_at", from.toISOString()).lt("starts_at", to.toISOString())),
-      soft(sb.from("shopping_items").select("*").eq("patient_id", pid).is("cancelled_at", null).or(`done.eq.false,done_at.gte.${weekAgo}`).order("created_at")),
+      soft(sb.from("shopping_items").select("*").eq("patient_id", pid).or(`done.eq.false,done_at.gte.${weekAgo}`).order("created_at")),
       soft(sb.from("chat_messages").select("id, sender_name, sender_role, body, created_at").eq("patient_id", pid).order("created_at", { ascending: false }).limit(200)),
       soft(sb.from("hour_assignments").select("*").eq("patient_id", pid).is("applied_at", null).gte("target_date", today).order("target_date")),
       soft(sb.from("team_notes").select("id, body, data, created_at").eq("patient_id", pid).eq("kind", "supplement").order("created_at", { ascending: false }).limit(100)),
       soft(sb.from("team_notes").select("id, data, created_at").eq("patient_id", pid).eq("kind", "adjustment").gte("created_at", dayStartIso(-30)).order("created_at")),
       soft(sb.from("option_lists").select("list_key, items").eq("patient_id", pid)),
       soft(sb.from("wounds").select("id, site, first_noted, healed_on, ointments, created_at").eq("patient_id", pid).order("created_at")),
-      soft(sb.from("wound_assessments").select("id, wound_id, assessed_at, ointments, recorded_by").eq("patient_id", pid).is("voided_at", null).order("assessed_at", { ascending: false }).limit(1000))
+      soft(sb.from("wound_assessments").select("id, wound_id, assessed_at, ointments, recorded_by").eq("patient_id", pid).is("voided_at", null).order("assessed_at", { ascending: false }).limit(1000)),
+      soft(sb.from("staff_roster").select("phone").limit(1))   // 有沒有電話欄位（003 跑過才有）
     ]);
 
     // ---- 護理人員名單：資料庫的名單＋有帳號的護理師（沒在名單上的自動補進去） ----
     has.roster = roster !== null;
     if (has.roster) {
-      DB.staffProfiles = roster.map(r => ({ id: r.id, dbId: r.id, name: r.name, active: r.active }));
+      has.phone = phoneCol !== null;
+      DB.staffProfiles = roster.map(r => ({ id: r.id, dbId: r.id, name: r.name, phone: r.phone || "", active: r.active }));
       (Cloud.nurseNames || []).forEach(n => { if (!DB.staffProfiles.some(p => p.name === n)) DB.staffProfiles.push({ id: "st-" + n, name: n, active: true }); });
       DB.staffList = DB.staffProfiles.map(p => p.name);
     }
@@ -918,7 +920,7 @@
   }
 
   // ---- 比對用的快照 ----
-  const rosterKey = (p, i) => JSON.stringify([p.name, !!p.active, i]);
+  const rosterKey = (p, i) => JSON.stringify([p.name, p.phone || "", !!p.active, i]);
   const shopKey = s => JSON.stringify([s.item, s.start || "", s.end || "", !!s.done]);
   const woundKey = w => JSON.stringify([w.location, w.status, w.healedDate || null, w.ointments || []]);
   function takeExtraSnapshots() {
@@ -977,6 +979,7 @@
       if (snap.roster[p.id] === k) continue;
       const ok = await guarded(`人員【${p.name}】`, async () => {
         const row = { name: p.name, active: !!p.active, sort_order: i };
+        if (has.phone) row.phone = (p.phone || "").trim() || null;
         if (p.dbId) await q(Cloud.sb.from("staff_roster").update(row).eq("id", p.dbId));
         else p.dbId = (await q(Cloud.sb.from("staff_roster").insert(Object.assign(row, { patient_id: PID() })).select("id").single())).id;
       });

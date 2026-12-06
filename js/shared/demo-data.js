@@ -417,24 +417,24 @@ const CareMasterDB = {
 
 /* ==========================================================================
  * 16. 護理人員名單（排班用）＋ 新增人員
- *     簡化版：只保留「姓名」與「在職狀態」，不需要電話或備註等欄位
+ *     每個人有「姓名」「電話」「在職狀態」；電話給首頁「照護團隊」的撥號按鈕用
  *     staffList（純姓名陣列）維持不變，供既有各處下拉選單相容使用；
  *     staffProfiles 只是 staffList 的在職狀態包裝，新增/移除人員時兩邊同步更新
  * ========================================================================== */
 CareMasterDB.staffProfiles = [
-  { id: "st1", name: "陳雅婷",   active: true },
-  { id: "st2", name: "林護理師", active: true },
-  { id: "st3", name: "陳護理師", active: true },
-  { id: "st4", name: "張護理師", active: true }
+  { id: "st1", name: "陳雅婷",   phone: "0912-000-001", active: true },
+  { id: "st2", name: "林護理師", phone: "0912-000-002", active: true },
+  { id: "st3", name: "陳護理師", phone: "0912-000-003", active: true },
+  { id: "st4", name: "張護理師", phone: "", active: true }
 ];
 
 // 新增護理人員：同步寫入 staffProfiles 與 staffList，供排班頁面呼叫
-CareMasterDB.addStaffMember = function (name) {
+CareMasterDB.addStaffMember = function (name, phone) {
   name = (name || "").trim();
   if (!name) return null;
   if (CareMasterDB.staffProfiles.some(p => p.name === name)) return null;
   const id = "st" + Date.now();
-  const profile = { id, name, active: true };
+  const profile = { id, name, phone: (phone || "").trim(), active: true };
   CareMasterDB.staffProfiles.push(profile);
   if (!CareMasterDB.staffList.includes(name)) CareMasterDB.staffList.push(name);
   return profile;
@@ -685,3 +685,20 @@ const CareShared = {
   }
 };
 CareShared.load();
+
+// 依姓名找電話（照護團隊撥號用）；沒填回傳空字串
+CareMasterDB.staffPhone = function (name) {
+  const p = (CareMasterDB.staffProfiles || []).find(x => x.name === name);
+  return (p && p.phone) || "";
+};
+
+// 照護團隊的「撥打電話」按鈕：有電話就是可以直接撥的連結，沒有就提示去名單填
+CareMasterDB.phoneButtonHtml = function (name, phone) {
+  const cls = "w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0";
+  if (phone) {
+    const tel = String(phone).replace(/[^\d+]/g, "");
+    const safe = String(phone).replace(/[^\d+\-\s]/g, "");
+    return `<a href="tel:${tel}" class="${cls} bg-blue-50 text-blue-600 hover:bg-blue-100" title="撥打 ${safe}" aria-label="撥打電話 ${safe}"><i data-lucide="phone" class="w-4 h-4"></i></a>`;
+  }
+  return `<button type="button" class="${cls} bg-walnut-50 text-walnut-300" title="尚未設定電話" aria-label="尚未設定電話" onclick="showToast('尚未設定電話（護理師的電話由培雅在「排班」頁的人員名單填寫）')"><i data-lucide="phone-off" class="w-4 h-4"></i></button>`;
+};

@@ -37,8 +37,16 @@ function renderStaffRoster() {
     const pal = avatarPalette(p.name);
     return `
     <div class="p-2.5 rounded-xl border ${p.active ? 'bg-white border-walnut-200' : 'bg-walnut-50 border-walnut-200 opacity-60'} text-xs flex items-center gap-2.5 transition-colors">
-      <span class="w-8 h-8 rounded-full ${pal.bg} ${pal.text} flex items-center justify-center font-bold text-xs flex-shrink-0">${p.name.slice(0, 1)}</span>
-      <p class="font-bold text-walnut-800 truncate flex-1">${p.name}</p>
+      <span class="w-8 h-8 rounded-full ${pal.bg} ${pal.text} flex items-center justify-center font-bold text-xs flex-shrink-0">${escapeStaffText(p.name.slice(0, 1))}</span>
+      <div class="flex-1 min-w-0">
+        <p class="font-bold text-walnut-800 truncate">${escapeStaffText(p.name)}</p>
+        <label class="flex items-center gap-1 mt-1 text-walnut-500">
+          <i data-lucide="phone" class="w-3.5 h-3.5 flex-shrink-0"></i>
+          <input type="tel" inputmode="tel" autocomplete="off" value="${escapeStaffText(p.phone || '')}" placeholder="電話（選填）" aria-label="${escapeStaffText(p.name)} 的電話"
+            onchange="setStaffPhone('${p.id}', this.value)"
+            class="w-full max-w-[13rem] min-w-0 text-xs px-2 py-1 bg-walnut-50 border border-walnut-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-honey-300">
+        </label>
+      </div>
       <div class="flex items-center gap-1.5 flex-shrink-0">
         <button onclick="toggleStaffActive('${p.id}')" class="text-xs font-bold px-2.5 py-1 rounded-full transition-colors ${p.active ? 'bg-honey-100 text-honey-700 hover:bg-honey-200' : 'bg-walnut-200 text-walnut-500 hover:bg-walnut-300'}">${p.active ? '在職' : '停用'}</button>
         <button onclick="deleteStaffAdmin('${p.id}')" class="text-walnut-300 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-lg transition-colors" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
@@ -49,16 +57,35 @@ function renderStaffRoster() {
   safeCreateIcons();
 }
 
+// 名單上的文字放進畫面前先轉義
+function escapeStaffText(t) {
+  return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// 電話只留數字、+、-、空白
+function cleanPhone(v) { return String(v || "").replace(/[^\d+\-\s]/g, "").trim(); }
+
 // 新增一位護理人員
 function addStaffAdmin() {
   const name = document.getElementById("newStaffName").value.trim();
+  const phoneEl = document.getElementById("newStaffPhone");
   if (!name) { showToast("請輸入姓名"); return; }
   if (CareMasterDB.staffProfiles.some(p => p.name === name)) { showToast("已有相同姓名的人員"); return; }
-  CareMasterDB.addStaffMember(name);
+  CareMasterDB.addStaffMember(name, cleanPhone(phoneEl && phoneEl.value));
   document.getElementById("newStaffName").value = "";
+  if (phoneEl) phoneEl.value = "";
   renderStaffRoster();
   renderScheduleGrid(scheduleSelectedDate);
   showToast(`已新增人員【${name}】，可於排班時選用`);
+}
+
+// 修改某位人員的電話
+function setStaffPhone(id, value) {
+  const p = CareMasterDB.staffProfiles.find(x => x.id === id);
+  if (!p) return;
+  p.phone = cleanPhone(value);
+  renderStaffRoster();
+  showToast(p.phone ? `已更新【${p.name}】的電話` : `已清除【${p.name}】的電話`);
 }
 
 // 停用／啟用某位人員
