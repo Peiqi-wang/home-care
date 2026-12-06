@@ -1,5 +1,5 @@
 /**
- * data.js - AI 居家照護平台 24 小時資料庫 (00:00 ~ 23:00)
+ * demo-data.js：示範用的假資料（沒登入時畫面用的就是這份）
  *
  * 紀錄原則：一次儲存 = 一筆照護紀錄 = 一組 execTime + 一位 operator
  * 同一筆紀錄的多個欄位（例如生命徵象 BP/HR/BT/RR/SpO2）共用同一組 execTime / operator，
@@ -459,6 +459,7 @@ CareMasterDB.scheduleByDate = {};
 (function seedSchedule() {
   const names = CareMasterDB.staffList;
   const today = new Date();
+  // 日期字串；輪流排人
   const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const pick = (offset, slotIdx) => names[(Math.abs(offset) + slotIdx) % names.length];
 
@@ -530,6 +531,7 @@ CareMasterDB.aiTrainingRules = [
  * ========================================================================== */
 (function seedHistoryByDate() {
   CareMasterDB.handoverByDate = {};
+  // 固定種子的亂數，每次重新整理假資料都一樣
   function seededRandom(seedStr) {
     let seed = 0;
     for (let i = 0; i < seedStr.length; i++) seed = (seed * 31 + seedStr.charCodeAt(i)) >>> 0;
@@ -538,6 +540,7 @@ CareMasterDB.aiTrainingRules = [
 
   const names = CareMasterDB.staffList;
   const today = new Date();
+  // 日期字串
   const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
   for (let offset = -30; offset <= -1; offset++) {

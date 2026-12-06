@@ -53,6 +53,7 @@
     input.removeAttribute('aria-invalid');
   }
 
+  // 顯示錯誤訊息
   function showError() {
     successText.hidden = true;
     errorText.hidden = false;
@@ -62,6 +63,7 @@
     input.select();
   }
 
+  // 顯示成功訊息
   function showSuccess() {
     errorText.hidden = true;
     field.classList.remove('is-error');
@@ -81,6 +83,7 @@
     }
   }
 
+  // 視窗關了，頁面恢復可以捲
   function unlockScroll() {
     document.body.style.overflow = '';
     document.body.style.paddingRight = '';
@@ -116,6 +119,7 @@
     document.addEventListener('keydown', onKeydown);
   }
 
+  // 關掉視窗（送出中不給關）
   function closeModal() {
     if (!isOpen || isSubmitting) { return; }
     isOpen = false;
@@ -134,6 +138,7 @@
     }, 180);
   }
 
+  // 表單清空
   function resetForm() {
     form.reset();
     clearMessages();
@@ -190,6 +195,7 @@
     return value === CONFIG.adminPassword;
   }
 
+  // 按送出
   function handleSubmit(event) {
     event.preventDefault();
     if (isSubmitting) { return; }

@@ -1,0 +1,17 @@
+/* 登入頁｜登入卡片的樣式（背景和品牌區沿用 css/home.css） */
+
+.login-card { width: 100%; max-width: 400px; margin: 0 auto; background: #fff; border: 1px solid #DCE7F2; border-radius: 1.25rem;
+  padding: 28px 24px; box-shadow: 0 10px 30px -18px rgba(20,45,80,.35); }
+.login-card h1 { font-size: 20px; font-weight: 800; color: #1A232E; margin: 0 0 4px; }
+.login-card p.sub { font-size: 13px; color: #64748B; margin: 0 0 20px; }
+.login-card label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin: 14px 0 6px; }
+.login-card input { width: 100%; box-sizing: border-box; padding: 12px 14px; font-size: 16px; border: 1px solid #CBD5E1; border-radius: .75rem; outline: none; }
+.login-card input:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+.login-card button { width: 100%; margin-top: 20px; padding: 13px; font-size: 15px; font-weight: 800; color: #fff; border: 0; border-radius: .75rem;
+  background: linear-gradient(90deg, #2F6FD6, #3B82F6); cursor: pointer; }
+.login-card button:disabled { opacity: .6; cursor: wait; }
+.msg { margin-top: 14px; font-size: 13px; font-weight: 700; border-radius: .6rem; padding: 10px 12px; display: none; }
+.msg.err { display: block; background: #FEF2F2; color: #B91C1C; }
+.msg.ok { display: block; background: #ECFDF5; color: #047857; }
+.demo-link { display: block; text-align: center; margin-top: 18px; font-size: 13px; color: #64748B; }
+.demo-link a { color: #1D4ED8; font-weight: 700; }

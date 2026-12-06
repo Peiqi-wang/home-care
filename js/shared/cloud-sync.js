@@ -1,9 +1,9 @@
 /* ==========================================================================
    安心居家照護 — 雲端資料層（Supabase）
-   載入順序：supabase-js → data.js → js/cloud.js → 頁面自己的 <script>
+   載入順序：supabase-js → demo-data.js → js/shared/cloud-sync.js → 頁面自己的 <script>
 
-   ・沒有登入：維持「示範模式」，畫面用 data.js 的假資料，重新整理就回到原狀
-   ・已登入  ：頁面開始前先從資料庫載入真實資料，蓋掉 data.js 的假資料；
+   ・沒有登入：維持「示範模式」，畫面用 demo-data.js 的假資料，重新整理就回到原狀
+   ・已登入  ：頁面開始前先從資料庫載入真實資料，蓋掉 demo-data.js 的假資料；
                之後每隔 1 秒比對一次資料，有變動就寫回資料庫（存檔按鈕按下時立即寫）
 
    目前已接上資料庫的項目：
@@ -75,6 +75,7 @@
   };
   const domReady = new Promise(r => origAdd("DOMContentLoaded", r));
 
+  // 雲端資料載完了，把剛剛排隊的頁面初始化放行
   function release() {
     released = true;
     document.addEventListener = origAdd;
@@ -101,7 +102,7 @@
       if (PAGE === "nurse.html" && prof.role === "family") { location.replace("family.html"); return; }
 
       const pats = await q(Cloud.sb.from("patients").select("*").is("archived_at", null).order("created_at").limit(1));
-      if (!pats.length) throw new Error("目前沒有可存取的病人資料（請先執行 seed.sql 或請管理者指派）");
+      if (!pats.length) throw new Error("目前沒有可存取的病人資料（請管理者先建立病人資料，或把你指派給病人）");
       Cloud.patient = pats[0];
 
       await loadAll();
@@ -129,6 +130,7 @@
     if (error) throw new Error(error.message);
     return data;
   }
+  // 小工具：轉義、補零、日期字串、判斷 uuid、深拷貝、時段轉時間
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
   const pad = n => String(n).padStart(2, "0");
   const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -137,14 +139,17 @@
   const clone = o => JSON.parse(JSON.stringify(o === undefined ? null : o));
   const slotIso = (dateStr, hh) => new Date(`${dateStr}T${hh}:00:00`).toISOString();
   const dayStartIso = (offsetDays) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + offsetDays); return d.toISOString(); };
+  // 從「120 c.c.」這種字串抓出數字
   function num(v) {
     if (v === null || v === undefined) return null;
     const m = String(v).match(/-?\d+(\.\d+)?/);
     return m ? Number(m[0]) : null;
   }
+  // 只接受純數字；時間轉成幾點幾分
   function pureNum(v) { const s = String(v == null ? "" : v).trim(); return /^\d+(\.\d+)?$/.test(s) ? Number(s) : null; }
   function localHm(iso) { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 
+  // 沒登入或登入過期，送回登入頁
   function goLogin(msg) {
     try { sessionStorage.setItem("login_msg", msg || ""); } catch (e) {}
     if (IS_FRAME) return;
@@ -159,6 +164,7 @@
   };
 
   let pillTimer = null;
+  // 畫面下方的小膠囊，顯示雲端儲存狀態
   function setPill(kind, text) {
     if (IS_FRAME) return;
     let el = document.getElementById("cloudPill");
@@ -169,8 +175,10 @@
     clearTimeout(pillTimer);
     if (kind === "ok") pillTimer = setTimeout(() => { el.style.opacity = "0.55"; }, 2500);
   }
+  // 借用頁面自己的提示框
   function toast(msg) { try { if (typeof window.showToast === "function") window.showToast(msg); } catch (e) {} }
 
+  // 沒登入時顯示「示範模式」提示
   function showDemoBanner(libFailed) {
     const bar = document.createElement("div");
     bar.style.cssText = "position:fixed;z-index:9999;left:50%;bottom:12px;transform:translateX(-50%);background:#FFFBEB;color:#92400E;border:1px solid #FCD34D;border-radius:9999px;padding:6px 14px;font:600 12px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap";
@@ -193,7 +201,7 @@
   const ITEM_KEYS = Object.keys(ITEM_FIELDS);
   const KEEP_KEYS = new Set(["hour", "plan", "planDM", "planLowRes", "isRegular", "time"]);
 
-  // 把 data.js 的示範內容清空，只留下「常規設定」（固定時段、常規量）
+  // 把 demo-data.js 的示範內容清空，只留下「常規設定」（固定時段、常規量）
   function blankValue(v, key) {
     if (KEEP_KEYS.has(key)) return v;
     if (Array.isArray(v)) return [];
@@ -204,6 +212,7 @@
     if (typeof v === "boolean") return false;
     return v;
   }
+  // 把示範用的假資料清空，等一下用雲端的填
   function blankHourRecords() {
     const H = CareMasterDB.hourlyRecords;
     Object.keys(H).forEach(h => {
@@ -215,11 +224,13 @@
       H[h] = b;
     });
   }
+  // 把某個照護項目目前的內容記下來，之後比對有沒有改
   function itemSnapshot(rec, itemKey) {
     const o = {};
     ITEM_FIELDS[itemKey].forEach(f => { o[f] = rec[f] === undefined ? null : rec[f]; });
     return JSON.stringify(o);
   }
+  // 把雲端讀到的資料塞回該時段
   function applyItem(rec, itemKey, data) {
     ITEM_FIELDS[itemKey].forEach(f => {
       if (!(f in data)) return;
@@ -236,6 +247,7 @@
   const profileName = {};   // uuid → 顯示名稱
   const care = { rowByKey: {} };   // `${hh}|${itemKey}` → care_records.id（今天）
 
+  // 一次把這位病人需要的資料全部抓下來
   async function loadAll() {
     const sb = Cloud.sb, pid = PID();
     const since30 = dayStartIso(-29), since31 = dayStartIso(-30), todayStart = dayStartIso(0), tomorrow = dayStartIso(1);
@@ -352,6 +364,7 @@
     DB.pendingHourAssignments = [];
   }
 
+  // 用量測紀錄組出圖表要的資料
   function buildChartData(vitals) {
     const DB = CareMasterDB, today = todayStr();
     const keys = { bt: "bt", pulse: "hr", resp: "rr", spo2: "spo2", bpSystolic: "sbp", bpDiastolic: "dbp", sugar: "glucose", insulin: "insulin_units" };
@@ -392,6 +405,7 @@
     cd.history30d = h30;
   }
 
+  // 用進出量紀錄組出每月總表
   function buildMonthlyTable(io) {
     const byDay = {};
     io.forEach(r => {
@@ -414,6 +428,7 @@
     CareMasterDB.monthlyTable = rows;
   }
 
+  // 資料庫的待辦轉成頁面用的格式
   function taskFromRow(t) {
     const due = t.due_at ? new Date(t.due_at) : null;
     return {
@@ -429,7 +444,9 @@
      ====================================================================== */
   const snap = { items: {}, tasks: {}, disposals: {}, handover: {}, config: "", guides: {} };
 
+  // 待辦內容的比對用字串
   function taskKey(t) { return JSON.stringify([t.title, t.note || "", t.date || "", t.time, !!t.done, !!t.isUrgent]); }
+  // 培雅設定的內容，比對有沒有改用
   function configPayload() {
     const DB = CareMasterDB;
     return JSON.stringify({
@@ -438,6 +455,7 @@
     });
   }
 
+  // 把目前所有資料拍一張「快照」，下次比對差異
   function takeSnapshots() {
     const DB = CareMasterDB;
     snap.items = {};
@@ -453,6 +471,7 @@
   }
 
   let busy = null, pending = false;
+  // 還有沒有改了但沒上傳的（離開頁面前要警告）
   function hasUnsynced() {
     try {
       const DB = CareMasterDB;
@@ -460,6 +479,7 @@
     } catch (e) {}
     return false;
   }
+  // 每秒跑一次：找出改過的地方，存上雲端
   async function tick() {
     if (!released) return;
     if (busy) { pending = true; return busy; }
@@ -481,6 +501,7 @@
   }
   Cloud.flush = tick;
 
+  // 包一層：存檔中、成功、失敗都更新狀態膠囊
   async function guarded(label, fn) {
     setPill("saving", "儲存中…");
     try { await fn(); setPill("ok", `已儲存到雲端・${label}`); return true; }
@@ -495,6 +516,7 @@
       throw e;
     }
   }
+  // 資料庫的錯誤訊息翻成看得懂的中文
   function translateErr(msg) {
     if (/vitals_bt_check/.test(msg)) return "體溫超出合理範圍（30–45°C）";
     if (/vitals_hr_check/.test(msg)) return "心率超出合理範圍";
@@ -519,10 +541,12 @@
       }
     }
   }
+  // 照護項目的中文名稱
   function itemLabel(k) {
     try { return (typeof CARE_ITEM_LABELS !== "undefined" && CARE_ITEM_LABELS[k]) || k; } catch (e) { return k; }
   }
 
+  // 存一個照護項目：先寫新的，再把舊的作廢
   async function persistItem(dateStr, hh, itemKey, rec) {
     const sb = Cloud.sb, pid = PID(), at = slotIso(dateStr, hh);
     const data = { rec: {} };
@@ -546,6 +570,7 @@
     if (prevId) await q(sb.from("care_records").update({ voided_at: new Date().toISOString(), void_reason: "更新為新版本" }).eq("id", prevId).is("voided_at", null));
   }
 
+  // 生命徵象另外存一份到 vitals 表，畫圖才查得到
   async function persistVitals(at, itemKey, rec) {
     const sb = Cloud.sb, tag = `hourly:${itemKey}`;
     let row = null;
@@ -590,6 +615,7 @@
     }
   };
 
+  // 水、牛奶、尿量這些存到進出量表
   async function persistIO(at, itemKey, rec) {
     const sb = Cloud.sb;
     const rows = IO_ITEMS[itemKey](rec).filter(([, v]) => v !== null && v >= 0).map(([kind, v]) => ({
@@ -603,6 +629,7 @@
     await refreshTodayIO();
   }
 
+  // 重新算今天的進出量合計
   async function refreshTodayIO() {
     const rows = await q(Cloud.sb.from("intake_output").select("occurred_at, kind, amount_ml")
       .eq("patient_id", PID()).is("voided_at", null).gte("occurred_at", dayStartIso(0)).lt("occurred_at", dayStartIso(1)));
@@ -615,6 +642,7 @@
 
   // ---- 待辦／任務 ----
   const taskIdMap = {};   // 本地 id → 資料庫 uuid
+  // 待辦同步：新的新增、改的更新、刪的標成取消
   async function syncTasks() {
     const list = (CareMasterDB.todayTasks || []).filter(t => t.source !== "disposal");
     const seen = new Set();
@@ -785,6 +813,7 @@
      ====================================================================== */
   let lastRemoteConfigAt = 0;
   let reloadTimer = null;
+  // 別人改了資料，這邊即時收到
   function subscribeRealtime() {
     const pid = PID();
     const ch = Cloud.sb.channel(`patient-${pid}-${PAGE}-${Math.random().toString(36).slice(2, 7)}`);
@@ -802,6 +831,7 @@
     ch.subscribe();
   }
 
+  // 收到別人的改動後，重新抓資料再重畫
   async function remoteReload(table) {
     try {
       await tick();
@@ -835,5 +865,6 @@
       }
     } catch (e) { console.error(e); }
   }
+  // 一次呼叫好幾個重畫函式，沒有的就跳過
   function callAll(names) { names.forEach(n => { try { if (typeof window[n] === "function") window[n](); } catch (e) { console.error(e); } }); }
 })();

@@ -1,0 +1,109 @@
+/* 家屬端｜家屬關心頁
+ *
+ * 只回答家屬最常問的兩件事：「這週睡得好不好」「今天狀況怎麼樣」。
+ * 資料來自 js/shared/demo-data.js（目前是示範資料，還沒接上資料庫）。
+ */
+
+// ==========================================================================
+// 家屬關心頁：只回答家屬真正會問的兩件事——「睡得好不好」「今天狀況怎麼樣」
+//
+// 重要原則：頁面上每一句話都是「用資料組出來的白話句子」，絕對不會直接顯示
+// 護理師寫給接班同仁看的原始交班文字——因為那些文字本來就不是寫給家屬看的，
+// 裡面常有「請接班同仁留意...」之類的交接指示，或「薦椎傷口換藥」這種專業字眼，
+// 就算用關鍵字過濾也很難濾乾淨，容易讓家屬看不懂所以乾脆完全不借用那段文字，
+// 這頁的每一句話都是自己組的固定樣板，只用資料判斷該講哪一句，不會外洩任何原始內容
+// ==========================================================================
+function getTodayDateStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// 最近 n 天的日期
+function pastDates(n) {
+  const today = new Date();
+  const list = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    list.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+  }
+  return list;
+}
+
+// 今天的資料在 hourlyRecords（即時，只算真的有存檔、execTime 有值的），
+// 過去的資料在 historyByDate（示範歷史種子）；統一整理成 { sleep, activity } 天數統計
+function getMentalCounts(dateStr) {
+  const today = getTodayDateStr();
+  if (dateStr === today) {
+    const recs = Object.values(CareMasterDB.hourlyRecords || {}).filter(r => r.mental && r.mental.execTime);
+    const sleep = recs.filter(r => r.mental.place === "臥床" &&
+      Array.isArray(r.mental.activities) && r.mental.activities.some(a => a === "熟睡" || a === "淺眠")).length;
+    const activity = recs.filter(r => r.mental.place === "客廳" &&
+      Array.isArray(r.mental.activities) && r.mental.activities.length > 0).length;
+    return { sleep, activity };
+  }
+  const events = (CareMasterDB.historyByDate && CareMasterDB.historyByDate[dateStr]) || [];
+  const mental = events.filter(e => e.itemKey === "mental");
+  return {
+    sleep: mental.filter(e => e.content.includes("臥床")).length,
+    activity: mental.filter(e => e.content.includes("客廳")).length
+  };
+}
+
+// 畫家屬看的頁面
+function renderFamilyView() {
+  const p = CareMasterDB.patient;
+  document.getElementById("patientNameLabel").innerText = p.name;
+  const now = new Date();
+  document.getElementById("dateLabel").innerText =
+    `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日`;
+
+  const todayCounts = getMentalCounts(getTodayDateStr());
+  const recs = Object.values(CareMasterDB.hourlyRecords || {});
+  const hasFood = recs.some(r => (r.water && Number(r.water.actual) > 0) || (r.milk && (Number(r.milk.actualDM) > 0 || Number(r.milk.actualLowRes) > 0)));
+
+  // ── 今日一句話摘要：純粹用資料組句子，不引用任何原始交班文字 ──
+  let summary;
+  if (todayCounts.activity >= 2) summary = `今天整體狀況很不錯，精神好、也有跟大家互動，居家護理團隊持續照顧中`;
+  else if (todayCounts.sleep >= 1 && todayCounts.activity === 0) summary = `今天大部分時間在休息，狀況平穩，居家護理團隊持續照顧中`;
+  else summary = `今天整體照護狀況平穩，居家護理團隊持續照顧中`;
+  document.getElementById("todaySummaryText").innerText = summary;
+
+  // ── 睡眠：一句話講今天，再一句話講這幾天的大致趨勢（純文字，不用看不懂的圖示）──
+  let sleepText;
+  if (todayCounts.sleep === 0) sleepText = "今天的休息紀錄還在更新中，晚點再回來看看喔";
+  else if (todayCounts.sleep >= 2) sleepText = "昨晚到今天休息得算安穩，中途沒有明顯不安的情形";
+  else sleepText = "有休息，但時間不算長，居家護理師會持續留意";
+  document.getElementById("sleepText").innerText = sleepText;
+
+  const recentDays = pastDates(6); // 含今天，最近 6 天
+  const chartLabels = recentDays.map(d => {
+    const parts = d.split("-");
+    return d === getTodayDateStr() ? "今天" : `${Number(parts[1])}/${parts[2]}`;
+  });
+  const chartData = recentDays.map(d => getMentalCounts(d).sleep);
+  new Chart(document.getElementById("sleepChart").getContext("2d"), {
+    type: "bar",
+    data: {
+      labels: chartLabels,
+      datasets: [{ label: "休息次數", data: chartData, backgroundColor: "#B269A2", borderRadius: 6, maxBarThickness: 28 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+        y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 10 } }, grid: { color: "#F5F2EE" }, title: { display: true, text: "次數", font: { size: 10 } } }
+      }
+    }
+  });
+
+  // ── 精神與食慾：一段話帶過 ──
+  let moodText;
+  if (todayCounts.activity >= 2) moodText = "今天精神特別好，有在客廳跟大家互動，食慾也維持穩定";
+  else if (hasFood) moodText = "今天精神平穩，飲食狀況正常，食慾維持穩定";
+  else moodText = "今天的狀況還在更新中，晚點再回來看看喔";
+  document.getElementById("moodText").innerText = moodText;
+}
+
+document.addEventListener("DOMContentLoaded", renderFamilyView);

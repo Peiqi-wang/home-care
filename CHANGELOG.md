@@ -7,10 +7,19 @@
 
 ## 2026-12-06
 
+### 整理程式碼（畫面和功能都沒變）
+- 原本全部塞在 `nurse.html`（7000 多行）、`peiya.html` 裡的程式，依功能拆成一個一個檔案，放在 `js/nurse/`、`js/peiya/`、`js/family/`
+- 樣式從 HTML 裡搬出來放到 `css/`
+- 檔案改名：`data.js` → `js/shared/demo-data.js`、`js/cloud.js` → `js/shared/cloud-sync.js`、`script.js` → `js/home.js`、`style.css` → `css/home.css`
+- 資料庫檔案改名：`seed.sql` → `demo-seed.sql`、`patch_001.sql` → `patches/001-website-access.sql`、`add_user.sql` → `tools/add-user.sql`、`reset_demo.sql` → `tools/reset-demo.sql`（之前存的 GitHub 連結會失效）
+- 每個檔案開頭說明它負責什麼，每個函式上面加一行中文註解
+- 刪掉已經沒在用的舊功能程式（任務指定、家務與採購的舊管理分頁）
+- 重寫 `README.md`，列出每個檔案在做什麼
+
 ### 接上 Supabase 雲端資料庫
 - 新增 **登入頁**（`login.html`）：用帳號密碼登入，依角色自動進入培雅端／護理師端／家屬端
 - 首頁新增「帳號登入（正式資料）」按鈕；原本的角色按鈕保留為**示範模式**（資料不會儲存）
-- 新增雲端資料層（`js/cloud.js`），登入後以下項目改為讀寫資料庫：
+- 新增雲端資料層（`js/shared/cloud-sync.js`），登入後以下項目改為讀寫資料庫：
   - 每小時照護紀錄（20 項）：存檔後重新整理、換裝置都還在；同一時段改了再存，舊版本保留在資料庫
   - 歷史紀錄、生命徵象圖表（今日／近 30 天）、每日 I/O 總表
   - 今日待辦與培雅指定任務、交班紀錄、固定處置（換管日期＋歷史）
@@ -24,10 +33,10 @@
 
 ### 資料庫（`supabase/`）
 - `schema.sql`：資料表、權限規則（管理者／護理師／家屬／待開通）、稽核紀錄、即時同步、傷口照片空間
-- `seed.sql`：示範資料（病人「奶奶」與 7 天紀錄）
-- `patch_001.sql`：網站讀寫權限、新增欄位、固定處置 10 項
-- `add_user.sql`：新增護理師／家屬並指派病人
-- `reset_demo.sql`：清空測試資料
+- `demo-seed.sql`：示範資料（病人「奶奶」與 7 天紀錄）
+- `patches/001-website-access.sql`：網站讀寫權限、新增欄位、固定處置 10 項
+- `tools/add-user.sql`：新增護理師／家屬並指派病人
+- `tools/reset-demo.sql`：清空測試資料
 - 紀錄不能刪除只能作廢、作廢要寫原因、不能代簽、每次修改自動留存稽核紀錄
 
 ### 培雅端總覽
