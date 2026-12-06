@@ -453,6 +453,13 @@
   }
 
   let busy = null, pending = false;
+  function hasUnsynced() {
+    try {
+      const DB = CareMasterDB;
+      for (const h of Object.keys(DB.hourlyRecords)) for (const k of ITEM_KEYS) if (snap.items[`${h}|${k}`] !== itemSnapshot(DB.hourlyRecords[h], k)) return true;
+    } catch (e) {}
+    return false;
+  }
   async function tick() {
     if (!released) return;
     if (busy) { pending = true; return busy; }
@@ -527,21 +534,20 @@
         }));
       } catch (e) { data.history = []; }
     }
-    // 舊版本作廢（保留在資料庫與稽核紀錄裡），再新增新版本
-    const prevId = care.rowByKey[`${hh}|${itemKey}`];
-    if (prevId) await q(sb.from("care_records").update({ voided_at: new Date().toISOString(), void_reason: "更新為新版本" }).eq("id", prevId).is("voided_at", null));
-    const row = await q(sb.from("care_records").insert({ patient_id: pid, item_key: itemKey, performed_at: at, data, recorded_by: Cloud.me.id }).select("id").single());
-    care.rowByKey[`${hh}|${itemKey}`] = row.id;
-
-    // 生命徵象、血糖、I/O 另外寫進結構化資料表（圖表、統計用）
+    // 生命徵象、血糖、I/O 先寫進結構化資料表（圖表、統計用；數值不合理會在這一步被擋下，照護紀錄就不會寫入）
     if (itemKey === "vitals" || itemKey === "sugar") await persistVitals(at, itemKey, rec);
     if (IO_ITEMS[itemKey]) await persistIO(at, itemKey, rec);
+
+    // 先新增新版本，成功後才把舊版本作廢（舊版本保留在資料庫與稽核紀錄裡）
+    // → 任何時候中斷，這個時段都至少有一個有效版本
+    const prevId = care.rowByKey[`${hh}|${itemKey}`];
+    const row = await q(sb.from("care_records").insert({ patient_id: pid, item_key: itemKey, performed_at: at, data, recorded_by: Cloud.me.id }).select("id").single());
+    care.rowByKey[`${hh}|${itemKey}`] = row.id;
+    if (prevId) await q(sb.from("care_records").update({ voided_at: new Date().toISOString(), void_reason: "更新為新版本" }).eq("id", prevId).is("voided_at", null));
   }
 
   async function persistVitals(at, itemKey, rec) {
     const sb = Cloud.sb, tag = `hourly:${itemKey}`;
-    await q(sb.from("vitals").update({ voided_at: new Date().toISOString(), void_reason: "更新為新版本" })
-      .eq("patient_id", PID()).eq("measured_at", at).eq("note", tag).is("voided_at", null));
     let row = null;
     if (itemKey === "vitals") {
       const v = rec.vitals || {}, bp = String(v.bp || "").split("/");
@@ -550,8 +556,14 @@
       const g = rec.glucose || {};
       row = { glucose: num(g.sugar), insulin_units: num(g.insulin) };
     }
-    if (Object.values(row).every(x => x === null)) return;
-    await q(sb.from("vitals").insert(Object.assign(row, { patient_id: PID(), measured_at: at, note: tag, recorded_by: Cloud.me.id })));
+    let newId = null;
+    if (!Object.values(row).every(x => x === null)) {
+      newId = (await q(sb.from("vitals").insert(Object.assign(row, { patient_id: PID(), measured_at: at, note: tag, recorded_by: Cloud.me.id })).select("id").single())).id;
+    }
+    let upd = sb.from("vitals").update({ voided_at: new Date().toISOString(), void_reason: "更新為新版本" })
+      .eq("patient_id", PID()).eq("measured_at", at).eq("note", tag).is("voided_at", null);
+    if (newId) upd = upd.neq("id", newId);
+    await q(upd);
   }
 
   const IO_ITEMS = {
@@ -580,12 +592,14 @@
 
   async function persistIO(at, itemKey, rec) {
     const sb = Cloud.sb;
-    await q(sb.from("intake_output").update({ voided_at: new Date().toISOString(), void_reason: "更新為新版本" })
-      .eq("patient_id", PID()).eq("occurred_at", at).eq("detail->>item", itemKey).is("voided_at", null));
     const rows = IO_ITEMS[itemKey](rec).filter(([, v]) => v !== null && v >= 0).map(([kind, v]) => ({
       patient_id: PID(), occurred_at: at, kind, amount_ml: v, detail: { src: "hourly", item: itemKey }, recorded_by: Cloud.me.id
     }));
-    if (rows.length) await q(sb.from("intake_output").insert(rows));
+    const ids = rows.length ? (await q(sb.from("intake_output").insert(rows).select("id"))).map(r => r.id) : [];
+    let upd = sb.from("intake_output").update({ voided_at: new Date().toISOString(), void_reason: "更新為新版本" })
+      .eq("patient_id", PID()).eq("occurred_at", at).eq("detail->>item", itemKey).is("voided_at", null);
+    if (ids.length) upd = upd.not("id", "in", `(${ids.join(",")})`);
+    await q(upd);
     await refreshTodayIO();
   }
 
@@ -704,6 +718,35 @@
     // 紀錄的執行者一律是「登入的人」
     if (typeof window.getNurseForHour === "function") window.getNurseForHour = () => Cloud.me.display_name;
     if (typeof window.getNurseForNow === "function") window.getNurseForNow = () => Cloud.me.display_name;
+
+    // 生命徵象、血糖：按下儲存時先檢查數值是否合理，不合理就不存（和資料庫的檢查一致）
+    const RANGES = [
+      ["inputBT", "體溫", 30, 45], ["inputHR", "心率", 20, 250], ["inputRR", "呼吸", 4, 80], ["inputSPO2", "血氧", 50, 100],
+      ["inputBPSys", "收縮壓", 40, 300], ["inputBPDia", "舒張壓", 20, 200]
+    ];
+    const origSave = window.saveSingleItem;
+    if (typeof origSave === "function") {
+      window.saveSingleItem = function (itemKey) {
+        if (itemKey === "vitals") {
+          for (const [id, label, lo, hi] of RANGES) {
+            const el = document.getElementById(id);
+            const v = el ? num(el.value) : null;
+            if (v !== null && (v < lo || v > hi)) { toast(`${label} ${v} 超出合理範圍（${lo}–${hi}），請確認後再儲存`); return; }
+          }
+        }
+        if (itemKey === "sugar") {
+          const el = document.getElementById("inputSugar1");
+          const v = el ? num(el.value) : null;
+          if (v !== null && (v < 10 || v > 800)) { toast(`血糖 ${v} 超出合理範圍（10–800），請確認後再儲存`); return; }
+        }
+        return origSave.apply(this, arguments);
+      };
+    }
+
+    // 還有資料在儲存中就要離開 → 瀏覽器會先詢問
+    origAdd("beforeunload", (e) => {
+      if (busy || hasUnsynced()) { tick(); e.preventDefault(); e.returnValue = ""; }
+    });
 
     // 存檔後立刻寫入雲端（不用等下一秒的自動比對）
     ["saveSingleItem", "saveHandoverNote", "toggleTodayTask", "addTaskFromAdmin", "addTodayTaskAdmin", "saveSharedConfig"].forEach(name => {
