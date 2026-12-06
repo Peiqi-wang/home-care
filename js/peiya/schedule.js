@@ -53,6 +53,8 @@ function renderStaffRoster() {
       </div>
     </div>`;
   }).join('') || '<p class="text-xs text-walnut-400 text-center py-4">尚無人員資料</p>';
+  const sp = document.getElementById("supervisorPhoneInput");
+  if (sp && document.activeElement !== sp) sp.value = CareMasterDB.supervisorPhone || "";
   document.getElementById("staffRosterCount").innerText = `共 ${list.filter(p => p.active).length} 位在職`;
   safeCreateIcons();
 }
@@ -86,6 +88,14 @@ function setStaffPhone(id, value) {
   p.phone = cleanPhone(value);
   renderStaffRoster();
   showToast(p.phone ? `已更新【${p.name}】的電話` : `已清除【${p.name}】的電話`);
+}
+
+// 修改培雅自己的電話（存在後台設定，護理師首頁「照護團隊」撥號用）
+function setSupervisorPhone(value) {
+  CareMasterDB.supervisorPhone = cleanPhone(value);
+  CareShared.save();
+  renderStaffRoster();
+  showToast(CareMasterDB.supervisorPhone ? "已更新培雅的電話" : "已清除培雅的電話");
 }
 
 // 停用／啟用某位人員

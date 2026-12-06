@@ -440,6 +440,14 @@
             <span id="staffRosterCount" class="text-xs font-bold text-honey-700 bg-honey-50 px-2 py-0.5 rounded-full"></span>
           </div>
 
+          <!-- 培雅自己的電話：護理師首頁「照護團隊」撥號用 -->
+          <label class="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-plum-50 border border-plum-100 text-xs">
+            <span class="font-bold text-plum-700 whitespace-nowrap flex items-center gap-1"><i data-lucide="phone" class="w-4 h-4"></i> 培雅（照護主管）電話</span>
+            <input type="tel" inputmode="tel" id="supervisorPhoneInput" placeholder="電話（選填）" autocomplete="off"
+              onchange="setSupervisorPhone(this.value)"
+              class="flex-[1_1_10rem] min-w-0 text-xs p-2 bg-white border border-plum-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300">
+          </label>
+
           <div class="flex flex-wrap gap-2 bg-walnut-50 p-3 rounded-2xl border border-walnut-200">
             <input type="text" id="newStaffName" aria-label="新人員姓名" placeholder="姓名，例如：王護理師" class="flex-[2_1_10rem] min-w-0 text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-honey-300" onkeydown="if(event.key==='Enter') addStaffAdmin()">
             <input type="tel" inputmode="tel" id="newStaffPhone" aria-label="新人員電話" placeholder="電話（選填）" class="flex-[1_1_8rem] min-w-0 text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-honey-300" onkeydown="if(event.key==='Enter') addStaffAdmin()">
