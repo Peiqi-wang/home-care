@@ -113,7 +113,7 @@ function renderRiskCards(containerId, limit) {
       <span class="text-base flex-shrink-0">${r.icon}</span>
       <div class="min-w-0">
         <p class="text-xs font-bold text-walnut-800">${r.title}</p>
-        <p class="text-[11px] text-walnut-500 leading-snug mt-0.5">${r.body}</p>
+        <p class="text-xs text-walnut-500 leading-snug mt-0.5">${r.body}</p>
       </div>
     </div>`;
   }).join('');

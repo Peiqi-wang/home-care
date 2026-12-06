@@ -20,11 +20,11 @@ function renderAdminTasks() {
     const isPast = taskDate < todayStr;
     const overdue = !t.done && ((isPast) || (isToday && nowMinutes >= (th * 60 + tm)));
     const statusTag = t.done
-      ? `<span class="text-[9px] font-bold text-white bg-honey-600 px-1.5 py-0.5 rounded-full">已完成</span>`
-      : (overdue ? `<span class="text-[9px] font-bold text-white bg-red-600 px-1.5 py-0.5 rounded-full animate-pulse">逾期未完成</span>`
-                 : (isToday ? `<span class="text-[9px] font-bold text-white bg-amber-500 px-1.5 py-0.5 rounded-full">待執行</span>`
-                            : `<span class="text-[9px] font-bold text-white bg-plum-500 px-1.5 py-0.5 rounded-full">排定中</span>`));
-    const dateBadge = isToday ? '' : `<span class="text-[9px] font-bold text-plum-700 bg-plum-50 px-1.5 py-0.5 rounded-full font-mono">${taskDate}</span>`;
+      ? `<span class="text-xs font-bold text-white bg-honey-600 px-1.5 py-0.5 rounded-full">已完成</span>`
+      : (overdue ? `<span class="text-xs font-bold text-white bg-red-600 px-1.5 py-0.5 rounded-full animate-pulse">逾期未完成</span>`
+                 : (isToday ? `<span class="text-xs font-bold text-white bg-amber-500 px-1.5 py-0.5 rounded-full">待執行</span>`
+                            : `<span class="text-xs font-bold text-white bg-plum-500 px-1.5 py-0.5 rounded-full">排定中</span>`));
+    const dateBadge = isToday ? '' : `<span class="text-xs font-bold text-plum-700 bg-plum-50 px-1.5 py-0.5 rounded-full font-mono">${taskDate}</span>`;
     return `
     <div class="p-2.5 rounded-xl ${t.done ? 'bg-honey-50/60 border border-honey-100' : (overdue ? 'bg-red-50 border border-red-200' : 'bg-walnut-50 border border-walnut-200')} text-xs space-y-1">
       <div class="flex items-center justify-between gap-2">
@@ -32,13 +32,13 @@ function renderAdminTasks() {
         <span class="flex items-center gap-1.5 flex-shrink-0">
           ${dateBadge}
           ${statusTag}
-          <span class="text-[10px] font-mono text-plum-700 font-bold">${t.time}</span>
+          <span class="text-xs font-mono text-plum-700 font-bold">${t.time}</span>
         </span>
       </div>
-      <p class="text-[10px] text-walnut-500">${t.note || '（無備註）'}</p>
+      <p class="text-xs text-walnut-500">${t.note || '（無備註）'}</p>
       <div class="flex items-center justify-between pt-1">
-        <p class="text-[9px] text-peiyaGray">培雅於 ${t.assignedAt || '--'} 指定</p>
-        <button onclick="deleteTodayTaskAdmin('${t.id}')" class="text-[10px] text-walnut-400 hover:text-red-600 font-bold flex items-center gap-0.5"><i data-lucide="trash-2" class="w-3 h-3"></i> 刪除</button>
+        <p class="text-xs text-peiyaGray">培雅於 ${t.assignedAt || '--'} 指定</p>
+        <button onclick="deleteTodayTaskAdmin('${t.id}')" class="text-xs text-walnut-400 hover:text-red-600 font-bold flex items-center gap-0.5"><i data-lucide="trash-2" class="w-3 h-3"></i> 刪除</button>
       </div>
     </div>`;
   }).join('');

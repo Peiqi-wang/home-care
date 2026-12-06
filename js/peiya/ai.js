@@ -25,7 +25,7 @@ function seedAiChatDemoMessages() {
 function renderAiChat() {
   document.getElementById("aiChatContainer").innerHTML = aiChatHistory.map(m => `
     <div class="flex flex-col ${m.sender === 'peiya' ? 'items-end' : 'items-start'}">
-      <span class="text-[9px] text-walnut-400 mb-0.5">${m.sender === 'peiya' ? '培雅' : 'AI 助理'}</span>
+      <span class="text-xs text-walnut-400 mb-0.5">${m.sender === 'peiya' ? '培雅' : 'AI 助理'}</span>
       <div class="p-2.5 rounded-2xl max-w-[85%] text-xs whitespace-pre-line ${m.sender === 'peiya' ? 'bg-plum-600 text-white' : 'bg-white border border-plum-100 text-walnut-800'}">${m.text}</div>
     </div>`).join('');
   const box = document.getElementById("aiChatContainer");
@@ -69,7 +69,7 @@ function renderAiTrainingRules() {
     if (!btn) return;
     const isActive = aiTrainingFilter === cat;
     const activeClass = cat === "all" ? "bg-walnut-700 border-walnut-700 text-white" : AI_RULE_CATEGORY_META[cat].filterBtn;
-    btn.className = `text-[10px] font-bold px-2.5 py-1 rounded-full border transition-colors ${isActive ? activeClass : "bg-white border-walnut-200 text-walnut-500 hover:border-walnut-300"}`;
+    btn.className = `text-xs font-bold px-2.5 py-1 rounded-full border transition-colors ${isActive ? activeClass : "bg-white border-walnut-200 text-walnut-500 hover:border-walnut-300"}`;
   });
 
   const visible = aiTrainingFilter === "all" ? rules : rules.filter(r => (r.category || "case") === aiTrainingFilter);
@@ -83,11 +83,11 @@ function renderAiTrainingRules() {
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1 mb-1">
-              <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${meta.badge}">${meta.label}</span>
-              ${r.trigger.split(',').map(k => `<span class="text-[9px] font-bold bg-plum-600 text-white px-1.5 py-0.5 rounded-full">${k.trim()}</span>`).join('')}
+              <span class="text-xs font-bold px-1.5 py-0.5 rounded-full ${meta.badge}">${meta.label}</span>
+              ${r.trigger.split(',').map(k => `<span class="text-xs font-bold bg-plum-600 text-white px-1.5 py-0.5 rounded-full">${k.trim()}</span>`).join('')}
             </div>
             <p class="text-walnut-700 leading-snug">${r.response}</p>
-            <p class="text-[10px] text-walnut-400 mt-1">${r.createdBy || '培雅'} 於 ${r.createdAt} 訓練</p>
+            <p class="text-xs text-walnut-400 mt-1">${r.createdBy || '培雅'} 於 ${r.createdAt} 訓練</p>
           </div>
           <button onclick="deleteAiTrainingRule('${r.id}')" class="text-walnut-300 hover:text-red-600 flex-shrink-0 p-1" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
         </div>

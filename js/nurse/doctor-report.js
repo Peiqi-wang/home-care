@@ -17,14 +17,14 @@ function openExportRangeModal() {
         <div class="p-4 space-y-3">
           <p class="text-xs text-walnut-600">請選擇報表要呈現的時間區間：</p>
           <div>
-            <span class="text-[10px] text-walnut-500 font-bold block">開始日期</span>
+            <span class="text-xs text-walnut-500 font-bold block">開始日期</span>
             <input type="date" id="exportRangeStart" class="w-full mt-1 p-2 border border-walnut-300 rounded-xl font-mono text-sm focus:outline-none">
           </div>
           <div>
-            <span class="text-[10px] text-walnut-500 font-bold block">結束日期</span>
+            <span class="text-xs text-walnut-500 font-bold block">結束日期</span>
             <input type="date" id="exportRangeEnd" class="w-full mt-1 p-2 border border-walnut-300 rounded-xl font-mono text-sm focus:outline-none">
           </div>
-          <p id="exportRangeHint" class="text-[11px] text-red-600 font-bold"></p>
+          <p id="exportRangeHint" class="text-xs text-red-600 font-bold"></p>
           <button onclick="submitExportRange()" class="w-full bg-honey-600 hover:bg-honey-700 text-white text-xs font-bold py-2.5 rounded-xl transition-all">匯出報表</button>
         </div>
         <div class="p-3 border-t border-walnut-100">

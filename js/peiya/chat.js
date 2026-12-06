@@ -12,7 +12,7 @@ let peiyaChatUnreadCount = 0;
 function renderPeiyaChatMessages() {
   document.getElementById("peiyaChatMsgContainer").innerHTML = CareMasterDB.chatMessages.map(m => `
     <div class="flex flex-col ${m.sender === 'peiya' ? 'items-end' : 'items-start'}">
-      <span class="text-[9px] text-walnut-400 mb-0.5">${m.name} ${m.time}</span>
+      <span class="text-xs text-walnut-400 mb-0.5">${m.name} ${m.time}</span>
       <div class="p-2.5 rounded-2xl max-w-[85%] text-xs ${m.sender === 'peiya' ? 'bg-plum-600 text-white' : 'bg-white border text-walnut-800'}">${m.text}</div>
     </div>`).join('');
   const box = document.getElementById("peiyaChatMsgContainer");

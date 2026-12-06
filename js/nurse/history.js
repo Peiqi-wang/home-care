@@ -398,10 +398,10 @@ function renderHistoryTimeline(dateStr) {
       <span class="font-mono font-bold text-sm w-[52px] flex-shrink-0 ${isPeiya ? 'text-plum-700' : 'text-honey-700'}">${e.time}</span>
       <div class="min-w-0 flex-1 space-y-0.5">
         <p class="leading-snug text-walnut-700">
-          <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full mr-1 ${isPeiya ? 'bg-plum-600 text-white' : 'bg-honey-600 text-white'}">${isPeiya ? '培雅指定／調整' : '護理師紀錄'}</span>
+          <span class="text-xs font-bold px-1.5 py-0.5 rounded-full mr-1 ${isPeiya ? 'bg-plum-600 text-white' : 'bg-honey-600 text-white'}">${isPeiya ? '培雅指定／調整' : '護理師紀錄'}</span>
           <b class="text-walnut-900">${e.type}：</b>${e.content}
         </p>
-        <p class="text-[10px] text-walnut-400">${isPeiya ? '調整者' : '執行護理師'}：${e.operator}</p>
+        <p class="text-xs text-walnut-400">${isPeiya ? '調整者' : '執行護理師'}：${e.operator}</p>
       </div>
     </div>`;
   }).join('');

@@ -60,7 +60,7 @@
     html.cloud-loading::after { content: "正在載入雲端資料…"; position: fixed; inset: 0; display: flex;
       align-items: center; justify-content: center; font: 600 15px system-ui, sans-serif; color: #5B4636; background: #FBF7F2; }
     .cloud-pill { position: fixed; z-index: 9999; left: 50%; transform: translateX(-50%); bottom: 10px; white-space: nowrap; padding: 6px 12px; border-radius: 9999px;
-      font: 600 12px system-ui, sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.15); transition: opacity .3s; }
+      font: 600 14px system-ui, sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.15); transition: opacity .3s; }
     .cloud-pill.ok { background: #ECFDF5; color: #047857; } .cloud-pill.saving { background: #EFF6FF; color: #1D4ED8; }
     .cloud-pill.err { background: #FEF2F2; color: #B91C1C; }`;
   document.head.appendChild(style);
@@ -191,7 +191,7 @@
   // 沒登入時顯示「示範模式」提示
   function showDemoBanner(libFailed) {
     const bar = document.createElement("div");
-    bar.style.cssText = "position:fixed;z-index:9999;left:50%;bottom:12px;transform:translateX(-50%);background:#FFFBEB;color:#92400E;border:1px solid #FCD34D;border-radius:9999px;padding:6px 14px;font:600 12px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap";
+    bar.style.cssText = "position:fixed;z-index:9999;left:50%;bottom:12px;transform:translateX(-50%);background:#FFFBEB;color:#92400E;border:1px solid #FCD34D;border-radius:9999px;padding:8px 16px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap";
     bar.innerHTML = libFailed
       ? "⚠️ 無法連線雲端，目前為示範模式（資料不會儲存）"
       : `示範模式・資料不會儲存　<a href="login.html?next=${PAGE}" style="color:#1D4ED8;text-decoration:underline">登入使用正式資料</a>`;

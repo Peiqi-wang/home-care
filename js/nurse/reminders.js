@@ -290,7 +290,7 @@ function showGroupedReminderModal(items) {
     const meta = reminderCategoryMeta[catKey];
     return `
       <div class="p-3.5">
-        <p class="text-[10px] font-bold ${meta.color} tracking-wide mb-1.5 flex items-center gap-1.5">
+        <p class="text-xs font-bold ${meta.color} tracking-wide mb-1.5 flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>${meta.label}（${catItems.length}）
         </p>
         <div class="space-y-1">
@@ -301,7 +301,7 @@ function showGroupedReminderModal(items) {
               <span class="text-base flex-shrink-0 leading-5">${item.icon}</span>
               <span class="flex-1 min-w-0">
                 <span class="block text-xs font-bold text-walnut-800 leading-snug">${item.title}</span>
-                <span class="block text-[10px] text-walnut-500 leading-snug mt-0.5">${item.body}</span>
+                <span class="block text-xs text-walnut-500 leading-snug mt-0.5">${item.body}</span>
               </span>
               <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-walnut-300 flex-shrink-0 mt-0.5"></i>
             </button>`;
@@ -318,7 +318,7 @@ function showGroupedReminderModal(items) {
           <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg flex-shrink-0">🔔</span>
           <div class="min-w-0">
             <p class="font-bold text-sm">照護提醒通知</p>
-            <p class="text-[11px] text-honey-100">共 ${items.length} 件事項需要留意</p>
+            <p class="text-xs text-honey-100">共 ${items.length} 件事項需要留意</p>
           </div>
         </div>
         <div class="flex-1 min-h-0 overflow-y-auto divide-y divide-walnut-100">

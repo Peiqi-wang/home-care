@@ -100,8 +100,8 @@ function renderFamilyView() {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: {
-        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
-        y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 10 } }, grid: { color: "#F5F2EE" }, title: { display: true, text: "次數", font: { size: 10 } } }
+        x: { grid: { display: false }, ticks: { font: { size: chartFont(10) } } },
+        y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: chartFont(10) } }, grid: { color: "#F5F2EE" }, title: { display: true, text: "次數", font: { size: chartFont(10) } } }
       }
     }
   });

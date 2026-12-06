@@ -139,7 +139,7 @@ function renderNewMedHours() {
   box.innerHTML = Array.from({ length: 24 }, (_, i) => {
     const h = String(i).padStart(2, "0");
     const on = newMedHours.includes(h);
-    return `<button type="button" onclick="toggleNewMedHour('${h}')" class="py-1 rounded-md text-[11px] font-mono font-bold border ${on ? "bg-plum-600 text-white border-plum-600" : "bg-white text-walnut-600 border-walnut-200 hover:border-plum-300"}">${h}</button>`;
+    return `<button type="button" onclick="toggleNewMedHour('${h}')" class="py-1 rounded-md text-xs font-mono font-bold border ${on ? "bg-plum-600 text-white border-plum-600" : "bg-white text-walnut-600 border-walnut-200 hover:border-plum-300"}">${h}</button>`;
   }).join("");
 }
 // 點某個小時：選或取消
@@ -193,14 +193,14 @@ function renderPeiyaMedList() {
   box.innerHTML = list.length ? list.map((m, i) => `
     <div class="rounded-xl border border-walnut-200 bg-walnut-50/60 p-3">
       <div class="flex items-center justify-between gap-2">
-        <p class="text-xs font-bold text-walnut-800">${pEsc(m.name)} <span class="font-mono text-[10px] text-walnut-500 ml-1">${pEsc(m.freq)}</span></p>
-        <button onclick="removePeiyaMedication(${i})" class="text-[11px] font-bold text-walnut-400 hover:text-red-600">移除</button>
+        <p class="text-xs font-bold text-walnut-800">${pEsc(m.name)} <span class="font-mono text-xs text-walnut-500 ml-1">${pEsc(m.freq)}</span></p>
+        <button onclick="removePeiyaMedication(${i})" class="text-xs font-bold text-walnut-400 hover:text-red-600">移除</button>
       </div>
       <div class="grid grid-cols-8 sm:grid-cols-12 lg:grid-cols-24 gap-1 mt-2">
         ${Array.from({ length: 24 }, (_, k) => { const h = String(k).padStart(2, "0"); const on = m.hours.includes(h);
-          return `<button type="button" onclick="togglePeiyaMedHour(${i}, '${h}')" class="py-0.5 rounded text-[10px] font-mono font-bold border ${on ? "bg-plum-600 text-white border-plum-600" : "bg-white text-walnut-400 border-walnut-200"}">${h}</button>`; }).join("")}
+          return `<button type="button" onclick="togglePeiyaMedHour(${i}, '${h}')" class="py-0.5 rounded text-xs font-mono font-bold border ${on ? "bg-plum-600 text-white border-plum-600" : "bg-white text-walnut-400 border-walnut-200"}">${h}</button>`; }).join("")}
       </div>
-    </div>`).join("") : `<p class="text-[11px] text-walnut-400 italic">目前沒有培雅設定的藥物</p>`;
+    </div>`).join("") : `<p class="text-xs text-walnut-400 italic">目前沒有培雅設定的藥物</p>`;
 }
 
 // ---- 照護項目歸類 ----
@@ -224,8 +224,8 @@ function renderCategoryEditor() {
   box.innerHTML = CARE_ITEMS_FOR_CATEGORY.map(([key, label, def]) => {
     const cur = ov[key] || (buttonCats.includes(def) ? def : "none");
     return `<label class="flex items-center justify-between gap-2 p-2 rounded-xl border border-walnut-200 bg-walnut-50/60">
-      <span class="font-bold text-walnut-700">${label}</span>
-      <select data-cat-key="${key}" class="text-[11px] p-1 border border-walnut-200 rounded-lg bg-white font-bold">
+      <span class="font-bold text-walnut-700 min-w-0">${label}</span>
+      <select data-cat-key="${key}" class="min-w-0 max-w-[60%] text-xs p-1 border border-walnut-200 rounded-lg bg-white font-bold">
         ${CATEGORY_CHOICES.map(([v, t]) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`).join("")}
       </select>
     </label>`;

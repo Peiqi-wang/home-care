@@ -16,7 +16,7 @@ function renderWoundsList() {
   const hiddenCount = CareMasterDB.wounds.length - visible.length;
 
   if (visible.length === 0) {
-    container.innerHTML = `<p class="text-[11px] text-walnut-400 italic sm:col-span-2">目前沒有需要追蹤的傷口</p>`;
+    container.innerHTML = `<p class="text-xs text-walnut-400 italic sm:col-span-2">目前沒有需要追蹤的傷口</p>`;
   } else {
     container.innerHTML = visible.map(w => {
       const healed = (w.status === "已癒合");
@@ -30,7 +30,7 @@ function renderWoundsList() {
       <div class="flex justify-between items-center">
         <span class="font-bold text-walnut-800">${w.location}</span>
         <select onchange="onWoundStatusChange('${w.id}', this.value)"
-          class="text-[10px] font-bold px-2 py-0.5 rounded border cursor-pointer ${healed ? 'text-green-700 bg-green-50 border-green-300' : 'text-red-600 bg-red-50 border-red-200'}">
+          class="text-xs font-bold px-2 py-0.5 rounded border cursor-pointer ${healed ? 'text-green-700 bg-green-50 border-green-300' : 'text-red-600 bg-red-50 border-red-200'}">
           <option value="未癒合" ${healed ? '' : 'selected'}>未癒合 (延續)</option>
           <option value="已癒合" ${healed ? 'selected' : ''}>已癒合</option>
         </select>
@@ -39,15 +39,15 @@ function renderWoundsList() {
         <span class="text-walnut-500 text-xs">使用藥膏（可複選）:</span>
         <div class="flex flex-wrap gap-1.5" data-wound-ointments="${w.id}">
           ${CareMasterDB.availableOintments.map(o => `
-            <label class="px-2 py-1 rounded-lg border text-[11px] cursor-pointer transition-colors ${
+            <label class="px-2 py-1 rounded-lg border text-xs cursor-pointer transition-colors ${
               woundOintments.includes(o) ? 'bg-honey-50 border-honey-300 text-honey-800 font-bold' : 'bg-white border-walnut-200 text-walnut-600'
             } ${healed ? 'opacity-50 pointer-events-none' : ''}">
               <input type="checkbox" value="${o}" ${woundOintments.includes(o) ? 'checked' : ''} ${healed ? 'disabled' : ''} class="hidden" onchange="onWoundOintmentToggle('${w.id}', this)"> ${o}
             </label>`).join('')}
         </div>
       </div>
-      <div class="text-[10px] text-walnut-400 space-y-0.5">
-        <p class="text-[11px] font-bold text-honey-700">上次換藥時間: ${lastDressing ? `${lastDressing.date} ${lastDressing.time}` : '尚無換藥紀錄'}</p>
+      <div class="text-xs text-walnut-400 space-y-0.5">
+        <p class="text-xs font-bold text-honey-700">上次換藥時間: ${lastDressing ? `${lastDressing.date} ${lastDressing.time}` : '尚無換藥紀錄'}</p>
         <p>建立日期: ${w.createdDate || '—'}${healed ? `　癒合日期: ${w.healedDate}` : ''}</p>
         <p class="font-bold text-walnut-500">歷次塗藥紀錄（${Array.isArray(w.history) ? w.history.length : 0} 筆）</p>
         <ul class="list-disc pl-4 space-y-0.5 max-h-20 overflow-y-auto">${historyHtml}</ul>
@@ -71,7 +71,7 @@ function renderOintmentManageList() {
   const box = document.getElementById("ointmentManageList");
   if (!box) return;
   box.innerHTML = CareMasterDB.availableOintments.map(o => `
-    <span class="inline-flex items-center gap-1 pl-2 pr-1 py-1 rounded-lg border border-walnut-200 bg-white text-[11px] text-walnut-700">
+    <span class="inline-flex items-center gap-1 pl-2 pr-1 py-1 rounded-lg border border-walnut-200 bg-white text-xs text-walnut-700">
       ${o}
       <button type="button" onclick="renameOintment('${o.replace(/'/g, "\\'")}')" title="編輯名稱" class="p-0.5 rounded hover:bg-honey-50 hover:text-honey-700 text-walnut-400">
         <i data-lucide="pencil" class="w-3 h-3"></i>
