@@ -128,8 +128,8 @@ function syncMilkSameAsPlanUI(rec) {
   const srcEl = document.getElementById("milkSameAsPlanSource");
   if (valEl) valEl.innerText = t.total || "—";
   if (srcEl) {
-    const detail = [t.dm !== "" ? `DM ${t.dm}` : "", t.low !== "" ? `D+ ${t.low}` : ""].filter(Boolean).join("＋");
-    srcEl.innerText = t.from ? `（${t.from}${detail ? "：" + detail : ""}）` : "";
+    // DM／D+ 各多少在卡片標題列已經寫了，這裡只標來源
+    srcEl.innerText = t.from ? `（${t.from}）` : "";
   }
   chk.checked = hasTarget && sameNumber(getMilkActualTotal(rec.milk), t.total);
 }

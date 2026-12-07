@@ -238,6 +238,7 @@
             <button type="button" onclick="shiftOverviewRange(1)" class="w-7 h-7 rounded-lg border border-walnut-200 text-walnut-500 hover:text-plum-700 hover:border-plum-300 font-bold" title="往後">›</button>
           </div>
         </div>
+        <p id="ovTileNote" class="text-xs text-walnut-400 -mb-1"></p>
         <div id="ovVitalTiles" class="grid grid-cols-2 sm:grid-cols-3 min-[1360px]:grid-cols-6 gap-2.5"></div>
         <div class="grid grid-cols-1 min-[1360px]:grid-cols-5 gap-4">
           <div class="min-[1360px]:col-span-3">
@@ -295,7 +296,7 @@
         <div id="pdNotifCard" class="dash-card p-4 lg:col-span-8 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-1">
             <h3 class="dash-title flex items-center gap-1.5"><i data-lucide="bell" class="w-4 h-4 text-plum-600"></i> 通知與重要提醒</h3>
-            <span class="text-xs text-walnut-400">🔴緊急／🟠重要／🟡提醒／🔵一般・打勾標記已處理，48 小時後自動清除</span>
+            <span class="text-xs text-walnut-400">打勾標記已處理，48 小時後自動清除</span>
           </div>
           <div class="space-y-2" id="overviewNotifList"></div>
         </div>
@@ -514,7 +515,7 @@
 
         <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
           <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5 border-b border-walnut-100 pb-2.5">💉 IV 點滴選項</h3>
-          <p class="text-xs text-walnut-500">護理師端公版只有「其他」；這裡新增的選項（例如白蛋白、抗生素）會出現在點滴項目下拉選單，護理師再填備註名稱、c.c. 與起迄日。</p>
+          <p class="text-xs text-walnut-500">這裡新增的選項會出現在護理師的點滴項目下拉選單，護理師再填備註名稱、c.c. 與起迄日。</p>
           <div class="flex gap-2">
             <input type="text" id="newIvOption" placeholder="例如：白蛋白" onkeydown="if(event.key==='Enter') addIvOption()" class="flex-1 text-xs p-2.5 border border-walnut-200 rounded-xl">
             <button onclick="addIvOption()" class="px-4 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">新增</button>
@@ -524,7 +525,7 @@
 
         <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
           <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5 border-b border-walnut-100 pb-2.5">🤒 症狀項目</h3>
-          <p class="text-xs text-walnut-500">固定的咳嗽、打噴嚏、疼痛、過度換氣、噁心、嘔吐之外，可再新增症狀，選擇記錄「次數」或「起迄時間」。</p>
+          <p class="text-xs text-walnut-500">下方為目前的症狀項目；可再新增，並選擇記錄「次數」或「起迄時間」。</p>
           <div class="flex flex-wrap gap-2">
             <input type="text" id="newSymptomLabel" placeholder="症狀名稱，例如：皮膚癢" class="flex-1 min-w-[140px] text-xs p-2.5 border border-walnut-200 rounded-xl">
             <select id="newSymptomType" class="text-xs p-2.5 border border-walnut-200 rounded-xl bg-white">

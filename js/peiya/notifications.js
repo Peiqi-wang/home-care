@@ -162,7 +162,6 @@ function renderNotificationFeed(containerId, limit) {
         ${checked ? '<i data-lucide="check" class="w-3 h-3 text-white"></i>' : ''}
       </button>
       <button onclick="notifItemClick('${esc(containerId)}', '${esc(n.key)}')" class="flex-1 min-w-0 text-left flex items-start gap-2.5 ${checked ? '' : 'hover:brightness-95'}">
-        <span class="text-base flex-shrink-0 leading-5">${n.icon}</span>
         <span class="flex-1 min-w-0">
           <span class="flex items-center gap-1.5">
             <span class="text-xs font-bold ${meta.text} px-1.5 py-0.5 rounded-full bg-white/70">${meta.label}</span>
@@ -236,7 +235,6 @@ function renderBellPanelContent() {
           return `
           <div class="w-full flex items-start gap-1.5 px-4 py-2.5 hover:bg-plum-50 border-b border-walnut-100 last:border-0 transition-colors">
             <button onclick="bellPanelItemClick(${idx})" class="flex-1 min-w-0 text-left flex items-start gap-2.5">
-              <span class="text-base flex-shrink-0">${item.icon}</span>
               <span class="flex-1 min-w-0">
                 <span class="text-xs font-bold ${meta.text} block">${meta.label}</span>
                 <span class="text-xs text-walnut-700 block leading-snug">${item.title}</span>
