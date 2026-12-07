@@ -329,13 +329,12 @@
     if (!conf.supervisorPhone) DB.supervisorPhone = "";
     DB.houseworks = guides.map(g => ({ id: g.id, task: g.content, done: false }));
 
-    // ---- 藥物醫囑（資料庫的醫囑 ＋ 培雅在後台設定的藥物） ----
-    if (meds.length) {
-      DB.medicationOrders = meds.filter(m => m.source !== "peiya" && !m.is_prn).map(m => ({
-        name: [m.name, m.dose].filter(Boolean).join(" "), freq: m.frequency || "",
-        hours: (m.scheduled_hours || []).map(pad), dbId: m.id
-      }));
-    }
+    // ---- 藥物醫囑（資料庫的預設常規藥物＋護理師新增的藥物 ＋ 培雅在後台設定的藥物） ----
+    DB.medicationOrders = meds.filter(m => m.source !== "peiya" && !m.is_prn).map(m => ({
+      name: [m.name, m.dose].filter(Boolean).join(" "), freq: m.frequency || "",
+      hours: (m.scheduled_hours || []).map(pad), weekdays: m.weekdays || [],
+      addedByNurse: m.source === "nurse", dbId: m.id
+    }));
     DB.medicationOrders = DB.medicationOrders.filter(m => !m.addedByPeiya)
       .concat((DB.peiyaMedications || []).map(m => Object.assign({}, m, { addedByPeiya: true })));
 
@@ -935,6 +934,7 @@
   }
 
   async function syncExtras() {
+    await syncNurseMeds();
     if (has.schedule) await syncSchedule();
     if (has.roster && Cloud.me.role === "admin") await syncRoster();
     if (has.shopping) await syncShopping();
@@ -943,6 +943,20 @@
     if (has.supplement || has.adjust) await syncNotes();
     if (has.options) await syncOintments();
     if (has.wounds) await syncWounds();
+  }
+
+  // ---- 護理師「＋ 新增藥物」：還沒存過的寫進 medication_orders ----
+  async function syncNurseMeds() {
+    for (const m of CareMasterDB.medicationOrders || []) {
+      if (!m.addedByNurse || m.dbId) continue;
+      m.dbId = "saving";
+      const ok = await guarded(`藥物【${m.name}】`, async () => {
+        m.dbId = (await q(Cloud.sb.from("medication_orders").insert({
+          patient_id: PID(), name: m.name, frequency: m.freq || null, scheduled_hours: [], source: "nurse", created_by: Cloud.me.id
+        }).select("id").single())).id;
+      });
+      if (!ok) m.dbId = "rejected";
+    }
   }
 
   // ---- 排班：有改的時段寫進 shifts（同一個開始時間只有一筆，所以用 upsert） ----

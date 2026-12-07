@@ -48,20 +48,20 @@ begin
     (pid, '奶奶臥室紫外線燈照射消毒 30 分鐘', 3, admin_id);
 
   -- ---------- 藥物醫囑 ----------
-  insert into public.medication_orders (patient_id, name, dose, frequency, scheduled_hours, created_by) values
-    (pid, 'Tramadol', '1/2#', 'Q6h',  '{5,11,17,23}', admin_id),
-    (pid, 'Transamin', '1#', 'QID',  '{5,11,17,23}', admin_id),
-    (pid, 'Forlax', '1pk', 'QD',     '{9}', admin_id),
-    (pid, 'Mgo', '2#', 'TID',        '{5,11,17}', admin_id),
-    (pid, 'Morpride', '1#', 'TID',   '{5,17,23}', admin_id),
-    (pid, 'Kascoal', '1#', 'TID',    '{5,17,23}', admin_id),
-    (pid, 'Norvasc', '1#', 'QD',     '{11}', admin_id),
-    (pid, 'Diovan', '1#', 'Q12h',    '{11,23}', admin_id),
-    (pid, 'Actein', '1#', 'QD',      '{11}', admin_id),
-    (pid, '益生菌', '1pk', 'Q12h',   '{11,23}', admin_id),
-    (pid, 'Trajenta', '1#', 'QDAC',  '{5}', admin_id);
-  insert into public.medication_orders (patient_id, name, dose, frequency, is_prn, created_by)
-  values (pid, 'Panadol', '500 mg', 'PRN BT>38', true, admin_id);
+  -- 預設 12 項常規藥物（weekdays 空＝每天；Iron 只有週二／四／六）
+  insert into public.medication_orders (patient_id, name, dose, frequency, scheduled_hours, weekdays, created_by) values
+    (pid, 'Tramadol', '1/2#', 'Q6h', '{5,11,17,23}', '{}', admin_id),
+    (pid, 'Transamin', '1#', 'Qid', '{5,11,17,23}', '{}', admin_id),
+    (pid, 'Forlax', '1pk', 'QD', '{9}', '{}', admin_id),
+    (pid, 'Mgo', '2#', 'Tid', '{5,11,17}', '{}', admin_id),
+    (pid, 'Morpride', '1#', 'Tid', '{5,17,23}', '{}', admin_id),
+    (pid, 'Kascoal', '1#', 'Tid', '{5,17,23}', '{}', admin_id),
+    (pid, 'Norvasc', '1#', 'QD', '{11}', '{}', admin_id),
+    (pid, 'Diovan', '1#', 'Q12h', '{11,23}', '{}', admin_id),
+    (pid, 'Actein', '1#', 'QD', '{11}', '{}', admin_id),
+    (pid, '益生菌', '1pk', 'Q12h', '{11,23}', '{}', admin_id),
+    (pid, 'Trajenta', '1#', 'QDAC', '{5}', '{}', admin_id),
+    (pid, 'Iron', '1bot', 'Q2.4.6W (每週二/四/六 21點)', '{21}', '{2,4,6}', admin_id);
 
   -- ---------- 管路 ----------
   insert into public.tubes (patient_id, kind, inserted_on, change_interval_days, created_by) values

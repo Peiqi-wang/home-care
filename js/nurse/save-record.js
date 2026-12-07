@@ -108,8 +108,9 @@ function saveSingleItem(itemKey) {
         .map(cb => cb.dataset.medName);
       const time = getRecordExecTime(activeHour);
       rec.meds.items = items;
+      rec.meds.note = (document.getElementById("inputMedsNote").value || "").trim();
       stampRecordMeta(rec.meds, time, nurse);
-      document.getElementById("medsSummaryStatus").innerHTML = `<b class="text-walnut-900">已執行 ${items.length} 項</b> (${time} ${nurse})`;
+      document.getElementById("medsSummaryStatus").innerHTML = `<b class="text-walnut-900">已執行 ${items.length} 項</b>${rec.meds.note ? `・備註：${rec.meds.note}` : ""} (${time} ${nurse})`;
       showToast(`已儲存【${activeHour}:00 藥物處置】共 ${items.length} 項 (${time} ${nurse})`);
       break;
     }

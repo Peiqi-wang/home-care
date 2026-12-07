@@ -80,8 +80,9 @@ function loadHourData(h) {
   syncMilkSameAsPlanUI(rec);   // 依已儲存的 actualDM／actualLowRes 決定勾選狀態，不覆蓋既有紀錄
   updateMilkSummary(rec.milk);
 
-  // 藥物清單
+  // 藥物清單＋備註
   renderMedsListForHour(h);
+  document.getElementById("inputMedsNote").value = (rec.meds && rec.meds.note) || "";
 
   // 血糖／胰島素
   // 血糖：存檔格式固定是「數值1/數值2」（例如 128/90），這裡拆開回填到兩個純數字輸入框，

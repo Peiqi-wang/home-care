@@ -128,4 +128,36 @@ begin
   end loop;
 end $$;
 
+-- ---------------------------------------------------------------------
+-- 7. 藥物：預設 12 項常規藥物
+--    weekdays：只有特定星期才給（0=週日…6=週六；例如 Iron 只有二／四／六），空＝每天
+--    source 加上 'nurse'：護理師在網站「＋ 新增藥物」加的藥也存進資料庫
+--    每位病人缺哪一項就補哪一項（已經有的不重複新增）
+-- ---------------------------------------------------------------------
+alter table public.medication_orders add column if not exists weekdays smallint[] not null default '{}';
+alter table public.medication_orders drop constraint if exists medication_orders_source_check;
+alter table public.medication_orders add constraint medication_orders_source_check
+  check (source in ('physician', 'peiya', 'nurse'));
+
+insert into public.medication_orders (patient_id, name, dose, frequency, scheduled_hours, weekdays)
+select p.id, d.name, d.dose, d.frequency, d.hours::smallint[], d.weekdays::smallint[]
+from public.patients p
+cross join (values
+    ('Tramadol', '1/2#', 'Q6h', '{5,11,17,23}', '{}'),
+    ('Transamin', '1#', 'Qid', '{5,11,17,23}', '{}'),
+    ('Forlax', '1pk', 'QD', '{9}', '{}'),
+    ('Mgo', '2#', 'Tid', '{5,11,17}', '{}'),
+    ('Morpride', '1#', 'Tid', '{5,17,23}', '{}'),
+    ('Kascoal', '1#', 'Tid', '{5,17,23}', '{}'),
+    ('Norvasc', '1#', 'QD', '{11}', '{}'),
+    ('Diovan', '1#', 'Q12h', '{11,23}', '{}'),
+    ('Actein', '1#', 'QD', '{11}', '{}'),
+    ('益生菌', '1pk', 'Q12h', '{11,23}', '{}'),
+    ('Trajenta', '1#', 'QDAC', '{5}', '{}'),
+    ('Iron', '1bot', 'Q2.4.6W (每週二/四/六 21點)', '{21}', '{2,4,6}')
+) as d(name, dose, frequency, hours, weekdays)
+where p.archived_at is null
+  and not exists (select 1 from public.medication_orders m
+                  where m.patient_id = p.id and m.name = d.name and m.active);
+
 select '003 完成' as result;

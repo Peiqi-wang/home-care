@@ -221,10 +221,9 @@ function onStoolAnalToggle(keepValue) {
   if (!chk.checked && keepValue !== true) amt.value = "";
 }
 
-// 護理師端目前使用的藥物清單：公版 12 項常規醫囑不再顯示給護理師，
-// 只呈現護理師自行「＋ 新增藥物」加入的項目（培雅臨時指定另由 medsPeiyaBox 唯讀顯示）
-// CareMasterDB.medicationOrders 本身完全保留，供其他角色頁面使用
-const nurseMedicationOrders = () => CareMasterDB.medicationOrders.filter(m => m && (m.addedByNurse || m.addedByPeiya));
+// 護理師端的藥物清單：預設常規藥物（資料庫的醫囑）＋護理師自行「＋ 新增藥物」＋培雅後台設定的藥物
+// 依時段與星期自動預先勾選該給的藥（isMedicationDue）
+const nurseMedicationOrders = () => CareMasterDB.medicationOrders.filter(m => m && m.name);
 
 // 翻身姿勢統一為「左／右／坐／平」四個值，HTML、demo-data.js、儲存與回填共用同一套文字
 // 傳入空字串代表這個時段沒有翻身紀錄 → 四個按鈕都不反白

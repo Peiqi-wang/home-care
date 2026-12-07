@@ -741,7 +741,7 @@
                 <span class="w-8 h-8 rounded-xl bg-plum-100 text-plum-700 flex items-center justify-center font-bold text-sm">💊</span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">藥物／INHL 處置 </span>
-                  <p class="text-xs text-walnut-400 mt-0.5" id="medsSummaryStatus">尚未填寫</p>
+                  <p class="text-xs text-walnut-400 mt-0.5" id="medsSummaryStatus">依時段與星期自動勾選，確認後請儲存</p>
                 </div>
               </div>
               <div class="flex items-center space-x-1.5 text-xs font-bold text-white bg-honey-600 px-3 py-1.5 rounded-xl shadow-sm hover:bg-honey-700 transition-colors">
@@ -757,6 +757,12 @@
                 <p class="text-xs text-plum-800 font-bold mt-0.5" id="medsPeiyaVal">無指定</p>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs" id="medsGrid"></div>
+
+              <!-- 給藥備註：例如拒服、延後、改由鼻胃管給藥 -->
+              <label class="block mt-3">
+                <span class="text-xs text-walnut-500 font-bold">備註</span>
+                <textarea id="inputMedsNote" rows="2" placeholder="例如：Tramadol 病人拒服、Forlax 延後到 10 點" class="w-full mt-1 text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-honey-300"></textarea>
+              </label>
 
               <!-- 護理師自行新增藥物：只記錄「藥物名稱＋頻率」，不自行推算給藥時段 -->
               <div class="mt-3">

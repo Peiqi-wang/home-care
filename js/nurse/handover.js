@@ -139,9 +139,9 @@ function generateHandoverSummary() {
       return `${r.hour}:00 ${items}${suction}${hasVal(r.chest.note) ? `／${r.chest.note}` : ""}`;
     }).join("；")}`);
   }
-  const medRecs = recs.filter(r => Array.isArray(r.meds.items) && r.meds.items.length);
+  const medRecs = recs.filter(r => (Array.isArray(r.meds.items) && r.meds.items.length) || hasVal(r.meds.note));
   if (medRecs.length) {
-    careLines.push(`藥物：${medRecs.map(r => `${r.hour}:00 ${r.meds.items.join("、")}`).join("；")}`);
+    careLines.push(`藥物：${medRecs.map(r => `${r.hour}:00 ${(r.meds.items || []).join("、")}${hasVal(r.meds.note) ? `（備註：${r.meds.note}）` : ""}`).join("；")}`);
   }
   addSection("當日照護處置", careLines);
 

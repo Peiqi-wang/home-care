@@ -49,8 +49,8 @@ function buildRecordEntries(rec) {
     push(r.milk, 'milk', '🥛', '牛奶', milkRecordText(r.milk));
   if (hasVal(r.iv.type) || hasVal(r.iv.custom) || hasVal(r.iv.ml))
     push(r.iv, 'iv', '💉', 'IV／點滴', hasVal(r.iv.type) ? r.iv.type : `${r.iv.custom || ''} ${r.iv.ml || ''}`.trim());
-  if (Array.isArray(r.meds.items) && r.meds.items.length)
-    push(r.meds, 'meds', '💊', '藥物／INHL', `${r.meds.items.join('、')}（共 ${r.meds.items.length} 項）`);
+  if ((Array.isArray(r.meds.items) && r.meds.items.length) || hasVal(r.meds.note))
+    push(r.meds, 'meds', '💊', '藥物／INHL', `${(r.meds.items || []).join('、') || '未勾選藥物'}（共 ${(r.meds.items || []).length} 項）${hasVal(r.meds.note) ? '｜備註：' + r.meds.note : ''}`);
   if (hasVal(r.glucose.sugar) || hasVal(r.glucose.insulin))
     push(r.glucose, 'sugar', '🩸', '血糖／胰島素', `血糖 ${hasVal(r.glucose.sugar) ? r.glucose.sugar + ' mg/dL' : '—'}｜胰島素 ${hasVal(r.glucose.insulin) ? r.glucose.insulin : '—'}`);
   const vitalTxt = [['bp','BP'],['hr','HR'],['bt','BT'],['rr','RR'],['spo2','SpO₂']]
