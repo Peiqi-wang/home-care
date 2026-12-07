@@ -185,7 +185,7 @@ create table if not exists public.medication_orders (
   name             text not null,
   dose             text,                    -- 例：1 tab、500 mg
   frequency        text,                    -- 例：QD、BID、PRN
-  scheduled_hours  smallint[] not null default '{}',  -- 例：{8,20}
+  scheduled_hours  smallint[] not null default '{}',  -- 培雅指定的給藥整點，例：{8,20}；空＝還沒指定
   weekdays         smallint[] not null default '{}',  -- 只有特定星期才給（0=週日…6=週六）；空＝每天
   is_prn           boolean not null default false,
   source           text not null default 'physician' check (source in ('physician', 'peiya', 'nurse')),
@@ -745,7 +745,8 @@ declare t text;
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
     foreach t in array array['shifts', 'staff_roster', 'shopping_items', 'chat_messages', 'hour_assignments',
-                             'team_notes', 'option_lists', 'wounds', 'wound_assessments', 'tubes', 'care_guides']
+                             'team_notes', 'option_lists', 'wounds', 'wound_assessments', 'tubes', 'care_guides',
+                             'medication_orders']
     loop
       if not exists (select 1 from pg_publication_tables
                      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then

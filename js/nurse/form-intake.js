@@ -288,6 +288,13 @@ function isMedicationDue(order, hour, date) {
   return true;
 }
 
+// 藥名下方的時間說明：培雅指定了才有時間
+function medTimeText(m) {
+  if (!Array.isArray(m.hours) || !m.hours.length) return "未指定時間";
+  const days = Array.isArray(m.weekdays) && m.weekdays.length ? `・週${m.weekdays.map(d => "日一二三四五六"[d]).join("/")}` : "";
+  return `培雅指定 ${m.hours.join("-")}${days}`;
+}
+
 // 列出這個時段要吃的藥
 function renderMedsListForHour(h) {
   const container = document.getElementById("medsGrid");
@@ -309,7 +316,8 @@ function renderMedsListForHour(h) {
         <input type="checkbox" data-med-name="${m.name}" ${isChecked ? 'checked' : ''} class="rounded text-honey-600">
         <div>
           <span class="text-xs text-walnut-800 block">${m.name}${m.addedByPeiya ? ' <span class="text-xs font-bold text-plum-700 bg-plum-50 border border-plum-100 px-1 rounded">培雅設定</span>' : ''}</span>
-          <span class="text-xs text-walnut-400 font-mono">${m.freq}${(Array.isArray(m.hours) && m.hours.length) ? ` (${m.hours.join('-')})` : ' (未設定時段)'}</span>
+          <span class="text-xs text-walnut-400 font-mono">${m.freq}</span>
+          <span class="text-xs block ${(Array.isArray(m.hours) && m.hours.length) ? 'text-plum-700 font-bold' : 'text-walnut-400'}">${medTimeText(m)}</span>
         </div>
       </label>
     `;

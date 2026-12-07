@@ -8,6 +8,7 @@
 | `patches/001-website-access.sql` | 給已經建好的資料庫補上網站要用的權限和欄位（新建的不用跑，schema.sql 已經包含） |
 | `patches/002-all-features.sql` | 排班、人員名單、採購、聊天室、傷口藥膏、預排指定、補充資訊、家屬統計（新建的不用跑） |
 | `patches/003-match-frontend.sql` | 照網站畫面整理：刪掉畫面沒用到的欄位／資料表，名單加電話（要在 002 之後跑；新建的不用跑） |
+| `patches/004-med-times-by-peiya.sql` | 給藥時間只由培雅指定：清掉預設藥物原本帶的時間、藥物醫囑加入即時同步（要在 003 之後跑；新建的不用跑） |
 | `tools/add-user.sql` | 新增護理師／家屬並指派給病人 |
 | `tools/reset-demo.sql` | 清空所有病人資料（測試用，帳號保留） |
 

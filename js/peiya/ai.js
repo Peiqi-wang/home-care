@@ -204,7 +204,7 @@ function generateAiResponse(question) {
     const minBp = Math.min(...cd.bpSystolic);
     parts.push(`今日收縮壓介於 ${minBp}～${maxBp} mmHg 之間，${maxBp >= 140 ? '有偏高的紀錄，建議持續留意。' : '大致平穩。'}`);
   } else if (question.includes("藥") || question.includes("用藥")) {
-    parts.push(`目前依醫囑常規用藥共 ${CareMasterDB.medicationOrders.length} 項，涵蓋 Tramadol、Transamin、Mgo 等，皆依時段（如 5、11、17、23 點）常規給藥，護理師頁面會依時段自動勾選提醒。`);
+    { const timed = CareMasterDB.medicationOrders.filter(m => Array.isArray(m.hours) && m.hours.length); parts.push(`目前藥物清單共 ${CareMasterDB.medicationOrders.length} 項，其中 ${timed.length} 項已由培雅指定給藥時間；護理師頁面只會依培雅指定的時間自動勾選與提醒。`); }
   } else if (question.includes("生命徵象") || question.includes("血氧") || question.includes("SpO")) {
     const minSpo2 = Math.min(...cd.spo2);
     parts.push(`今日血氧最低為 ${minSpo2}%，${minSpo2 < 95 ? '略低於安全範圍，建議留意。' : '維持在安全範圍內。'}體溫、脈搏、呼吸整體亦大致平穩，詳細折線圖可至「生命徵象與歷史」頁查看。`);
