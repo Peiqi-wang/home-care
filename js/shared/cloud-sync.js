@@ -330,11 +330,7 @@
     DB.houseworks = guides.map(g => ({ id: g.id, task: g.content, done: false }));
 
     // ---- 藥物醫囑（資料庫的預設常規藥物＋護理師新增的藥物 ＋ 培雅在後台設定的藥物） ----
-    DB.medicationOrders = meds.filter(m => m.source !== "peiya" && !m.is_prn).map(m => ({
-      name: [m.name, m.dose].filter(Boolean).join(" "), freq: m.frequency || "",
-      hours: (m.scheduled_hours || []).map(pad), weekdays: m.weekdays || [],
-      addedByNurse: m.source === "nurse", dbId: m.id
-    }));
+    buildMedicationOrders(meds);
     DB.medicationOrders = DB.medicationOrders.filter(m => !m.addedByPeiya)
       .concat((DB.peiyaMedications || []).map(m => Object.assign({}, m, { addedByPeiya: true })));
 
@@ -363,6 +359,14 @@
   }
 
   // 換管紀錄：每一種管路取還沒移除的那筆當「目前」，同種類的全部當歷史
+  // 資料庫的藥物醫囑 → 網站的藥物清單（給藥時間只有培雅指定了才有）
+  function buildMedicationOrders(meds) {
+    CareMasterDB.medicationOrders = meds.filter(m => m.source !== "peiya" && !m.is_prn).map(m => ({
+      name: [m.name, m.dose].filter(Boolean).join(" "), freq: m.frequency || "",
+      hours: (m.scheduled_hours || []).map(pad), weekdays: m.weekdays || [],
+      addedByNurse: m.source === "nurse", dbId: m.id
+    }));
+  }
   function buildDisposals(tubes) {
     if (!tubes.length) return;
     const current = tubes.filter(t => !t.removed_on);
@@ -473,6 +477,8 @@
   // 把目前所有資料拍一張「快照」，下次比對差異
   function takeSnapshots() {
     const DB = CareMasterDB;
+    snap.medTimes = {};
+    (DB.medicationOrders || []).forEach(m => { if (isUuid(m.dbId)) snap.medTimes[m.dbId] = medTimeKey(m); });
     snap.items = {};
     Object.keys(DB.hourlyRecords).forEach(h => ITEM_KEYS.forEach(k => { snap.items[`${h}|${k}`] = itemSnapshot(DB.hourlyRecords[h], k); }));
     snap.tasks = {};
@@ -935,6 +941,7 @@
 
   async function syncExtras() {
     await syncNurseMeds();
+    await syncMedTimes();
     if (has.schedule) await syncSchedule();
     if (has.roster && Cloud.me.role === "admin") await syncRoster();
     if (has.shopping) await syncShopping();
@@ -943,6 +950,21 @@
     if (has.supplement || has.adjust) await syncNotes();
     if (has.options) await syncOintments();
     if (has.wounds) await syncWounds();
+  }
+
+  // ---- 培雅指定的給藥時間（整點、星期）：有改的就寫回 medication_orders ----
+  const medTimeKey = m => JSON.stringify([m.hours || [], m.weekdays || []]);
+  async function syncMedTimes() {
+    snap.medTimes = snap.medTimes || {};
+    for (const m of CareMasterDB.medicationOrders || []) {
+      if (!isUuid(m.dbId) || m.addedByPeiya) continue;
+      const k = medTimeKey(m);
+      if (snap.medTimes[m.dbId] === k) continue;
+      const ok = await guarded(`【${m.name}】給藥時間`, () => q(Cloud.sb.from("medication_orders").update({
+        scheduled_hours: (m.hours || []).map(Number), weekdays: (m.weekdays || []).map(Number)
+      }).eq("id", m.dbId)));
+      if (ok) snap.medTimes[m.dbId] = k;
+    }
   }
 
   // ---- 護理師「＋ 新增藥物」：還沒存過的寫進 medication_orders ----
@@ -954,6 +976,7 @@
         m.dbId = (await q(Cloud.sb.from("medication_orders").insert({
           patient_id: PID(), name: m.name, frequency: m.freq || null, scheduled_hours: [], source: "nurse", created_by: Cloud.me.id
         }).select("id").single())).id;
+        (snap.medTimes = snap.medTimes || {})[m.dbId] = medTimeKey(m);
       });
       if (!ok) m.dbId = "rejected";
     }
@@ -1236,7 +1259,7 @@
     const tables = PAGE === "peiya.html"
       ? ["care_records", "tasks", "handover_notes", "tubes", "vitals", "intake_output",
          "shifts", "staff_roster", "shopping_items", "wounds", "wound_assessments", "team_notes", "hour_assignments", "option_lists", "chat_messages"]
-      : ["tasks", "patient_config", "care_guides",
+      : ["tasks", "patient_config", "care_guides", "medication_orders",
          "shifts", "staff_roster", "shopping_items", "wounds", "wound_assessments", "hour_assignments", "option_lists", "tubes", "chat_messages"];
     tables.forEach(t => ch.on("postgres_changes", { event: "*", schema: "public", table: t, filter: `patient_id=eq.${pid}` }, (payload) => {
       const row = payload.new || {};
@@ -1263,6 +1286,15 @@
           CareMasterDB.todayTasks.forEach(t => { if (t.source !== "disposal") snap.tasks[t.id] = taskKey(t); });
           callAll(["renderTodayTasks", "refreshReminderBadge", "refreshOverviewStats", "renderDashboard"]);
           toast("培雅更新了任務");
+        } else if (table === "medication_orders") {
+          // 培雅改了給藥時間 → 重抓藥物清單，重畫藥物卡片和提醒
+          buildMedicationOrders(await q(Cloud.sb.from("medication_orders").select("*").eq("patient_id", PID()).eq("active", true).order("created_at")));
+          CareShared.load();
+          snap.medTimes = {};
+          (CareMasterDB.medicationOrders || []).forEach(m => { if (isUuid(m.dbId)) snap.medTimes[m.dbId] = medTimeKey(m); });
+          if (typeof renderMedsListForHour === "function") renderMedsListForHour(activeHour);
+          callAll(["renderTimeline", "refreshReminderBadge"]);
+          toast("培雅更新了給藥時間");
         } else if (table === "tubes") {
           buildDisposals(await q(Cloud.sb.from("tubes").select("*").eq("patient_id", PID()).order("inserted_on")));
           snap.disposals = {};

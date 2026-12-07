@@ -203,6 +203,53 @@ function renderPeiyaMedList() {
     </div>`).join("") : `<p class="text-xs text-walnut-400 italic">目前沒有培雅設定的藥物</p>`;
 }
 
+// ---- 預設藥物的給藥時間（培雅指定） ----
+const WEEKDAY_LABELS = ["日", "一", "二", "三", "四", "五", "六"];
+const defaultMeds = () => (CareMasterDB.medicationOrders || []).filter(m => m && !m.addedByPeiya);
+
+function renderDefaultMedTimes() {
+  const box = document.getElementById("defaultMedTimeList");
+  if (!box) return;
+  const list = defaultMeds();
+  box.innerHTML = list.length ? list.map((m, i) => {
+    const hours = m.hours || [], days = m.weekdays || [];
+    return `
+    <div class="rounded-xl border ${hours.length ? "border-plum-200 bg-plum-50/40" : "border-walnut-200 bg-walnut-50/60"} p-3">
+      <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <p class="text-xs font-bold text-walnut-800">${pEsc(m.name)} <span class="font-mono text-xs text-walnut-500 ml-1">${pEsc(m.freq || "")}</span></p>
+        <span class="text-xs font-bold ${hours.length ? "text-plum-700" : "text-walnut-400"}">${hours.length ? "已指定時間" : "未指定時間"}</span>
+      </div>
+      <div class="grid grid-cols-8 sm:grid-cols-12 lg:grid-cols-24 gap-1 mt-2">
+        ${Array.from({ length: 24 }, (_, k) => { const h = String(k).padStart(2, "0"); const on = hours.includes(h);
+          return `<button type="button" onclick="toggleDefaultMedHour(${i}, '${h}')" aria-pressed="${on}" class="py-0.5 rounded text-xs font-mono font-bold border ${on ? "bg-plum-600 text-white border-plum-600" : "bg-white text-walnut-400 border-walnut-200"}">${h}</button>`; }).join("")}
+      </div>
+      <div class="flex flex-wrap items-center gap-1 mt-2">
+        <span class="text-xs text-walnut-500 mr-1">星期</span>
+        ${WEEKDAY_LABELS.map((w, d) => { const on = days.includes(d);
+          return `<button type="button" onclick="toggleDefaultMedWeekday(${i}, ${d})" aria-pressed="${on}" class="w-8 py-0.5 rounded text-xs font-bold border ${on ? "bg-plum-600 text-white border-plum-600" : "bg-white text-walnut-400 border-walnut-200"}">${w}</button>`; }).join("")}
+        <span class="text-xs text-walnut-400 ml-1">${days.length ? "" : "（每天）"}</span>
+      </div>
+    </div>`; }).join("") : `<p class="text-xs text-walnut-400 italic">目前沒有預設藥物</p>`;
+}
+// 點某個整點：指定／取消給藥時間
+function toggleDefaultMedHour(i, h) {
+  const m = defaultMeds()[i];
+  if (!m) return;
+  const hours = m.hours || [];
+  m.hours = hours.includes(h) ? hours.filter(x => x !== h) : hours.concat(h).sort();
+  renderDefaultMedTimes();
+  showToast(`【${m.name}】給藥時間：${m.hours.length ? m.hours.join("、") + " 點" : "未指定"}`);
+}
+// 點星期：只在那幾天給藥；都不選＝每天
+function toggleDefaultMedWeekday(i, d) {
+  const m = defaultMeds()[i];
+  if (!m) return;
+  const days = m.weekdays || [];
+  m.weekdays = days.includes(d) ? days.filter(x => x !== d) : days.concat(d).sort((a, b) => a - b);
+  renderDefaultMedTimes();
+  showToast(`【${m.name}】${m.weekdays.length ? "只在星期" + m.weekdays.map(x => WEEKDAY_LABELS[x]).join("、") : "每天"}給藥`);
+}
+
 // ---- 照護項目歸類 ----
 const CARE_ITEMS_FOR_CATEGORY = [
   ["water", "💧 水", "intake"], ["milk", "🥛 牛奶", "intake"], ["iv", "💉 IV 點滴", "intake"], ["meds", "💊 藥物／INHL", "meds"],
@@ -258,6 +305,7 @@ function initSettingsTabs() {
   renderSymptomOptions();
   renderNewMedHours();
   renderPeiyaMedList();
+  renderDefaultMedTimes();
   renderCategoryEditor();
   renderOverviewVitals();
 }
