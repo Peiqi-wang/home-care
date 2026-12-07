@@ -268,7 +268,7 @@ function getHourCareDueItems(hour, date) {
     addOnce("milk", `牛奶（${parts.join("＋")}）`);
   }
 
-  // 公版 12 項常規醫囑已不在護理師端顯示，因此也不再由它們產生固定給藥提醒
+  // 這個時段該給的藥（含預設常規藥物）
   const dueMeds = nurseMedicationOrders().filter(m => isMedicationDue(m, hour, date));
   if (dueMeds.length > 0) addOnce("meds", `藥物／INHL：${dueMeds.map(m => m.name).join("、")}`);
 

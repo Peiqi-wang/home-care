@@ -295,7 +295,7 @@ const CareMasterDB = {
       // 藥物／INHL：一次儲存 = 一筆紀錄，勾選的藥物共用同一組 execTime / operator
       // peiyaAssigned／peiyaAssignedAt：培雅臨時調整的藥物／INHL 內容，
       // 與 CareMasterDB.medicationOrders 的常規醫囑分開保存，不覆蓋常規排程
-      meds: { items: [], peiyaAssigned: null, peiyaAssignedAt: null, execTime: "", operator: "" },
+      meds: { items: [], note: "", peiyaAssigned: null, peiyaAssignedAt: null, execTime: "", operator: "" },
 
       // iv 的 peiyaAssigned 為培雅指定的點滴內容，護理師實際輸入仍存在 type／custom／ml
       // IV 公版已改為只有「其他（內容＋輸液量）」，不再預設任何 PICC 固定規格；

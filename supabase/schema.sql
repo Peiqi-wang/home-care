@@ -186,8 +186,9 @@ create table if not exists public.medication_orders (
   dose             text,                    -- 例：1 tab、500 mg
   frequency        text,                    -- 例：QD、BID、PRN
   scheduled_hours  smallint[] not null default '{}',  -- 例：{8,20}
+  weekdays         smallint[] not null default '{}',  -- 只有特定星期才給（0=週日…6=週六）；空＝每天
   is_prn           boolean not null default false,
-  source           text not null default 'physician' check (source in ('physician', 'peiya')),
+  source           text not null default 'physician' check (source in ('physician', 'peiya', 'nurse')),
   active           boolean not null default true,
   created_by       uuid default auth.uid() references public.profiles(id),
   created_at       timestamptz not null default now(),

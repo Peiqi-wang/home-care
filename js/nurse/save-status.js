@@ -132,9 +132,9 @@ function renderItemSummaries(rec) {
     "尚未填寫");
 
   setSummary("medsSummaryStatus",
-    `${b(`已執行 ${(rec.meds.items || []).length} 項`)} (${metaText(rec.meds)})`,
-    Array.isArray(rec.meds.items) && rec.meds.items.length > 0,
-    "尚未填寫");
+    `${b(`已執行 ${(rec.meds.items || []).length} 項`)}${hasVal(rec.meds.note) ? `・備註：${rec.meds.note}` : ""} (${metaText(rec.meds)})`,
+    (Array.isArray(rec.meds.items) && rec.meds.items.length > 0) || hasVal(rec.meds.note),
+    "依時段與星期自動勾選，確認後請儲存");
 
   setSummary("sugarSummaryStatus",
     `${b(`血糖: ${rec.glucose.sugar} mg/dL ｜ 胰島素: ${rec.glucose.insulin || "—"}`)} (${metaText(rec.glucose)})`,
