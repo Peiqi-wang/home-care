@@ -12,30 +12,10 @@
 // 有設定的話，lastDate 會依「今天」即時反推（今天 - (cycleDays - demoDaysLeft)），
 // 這樣不管哪一天打開這個 prototype，逾期狀況都維持設計時的樣子，
 // 不會因為寫死的日期跟真實時間拉開越來越多天，變成一堆項目同時逾期
-function refreshDisposalDates() {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  CareMasterDB.disposals.forEach(d => {
-    if (!d || !d.cycleDays) return;
-    if (typeof d.demoDaysLeft === "number") {
-      const seeded = new Date(today);
-      seeded.setDate(seeded.getDate() - (d.cycleDays - d.demoDaysLeft));
-      d.lastDate = seeded.toISOString().slice(0, 10);
-    }
-    if (!d.lastDate) return;
-    const { nextDate, daysLeft } = calcNextDisposal(d.lastDate, d.cycleDays);
-    d.nextDate = nextDate;
-    d.daysLeft = daysLeft;
-  });
-}
+function refreshDisposalDates() { CareModel.refreshDisposals(); }
 
-// 剩餘天數的顯示文字：避免出現「剩 -3 天」
-function disposalDaysText(d) {
-  if (typeof d.daysLeft !== "number" || isNaN(d.daysLeft)) return "—";
-  if (d.daysLeft < 0) return `已逾期 ${-d.daysLeft} 天`;
-  if (d.daysLeft === 0) return "今天到期";
-  return `剩 ${d.daysLeft} 天`;
-}
+// 剩餘天數的顯示文字（共用 care-model.js）
+function disposalDaysText(d) { return CareModel.daysText(d); }
 
 // 畫管路／耗材到期的卡片
 function renderDisposals() {
@@ -86,21 +66,13 @@ function toggleDisposalHistory(id) {
 }
 
 // 依「實際更換日期」＋週期天數，重新計算下次更換日期與剩餘天數
-function calcNextDisposal(lastDateStr, cycleDays) {
-  const last = new Date(lastDateStr + 'T00:00:00');
-  const next = new Date(last);
-  next.setDate(next.getDate() + cycleDays);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const diffDays = Math.round((next - today) / 86400000);
-  return { nextDate: next.toISOString().slice(0, 10), daysLeft: diffDays };
-}
+function calcNextDisposal(lastDateStr, cycleDays) { return CareModel.calcNext(lastDateStr, cycleDays); }
 
 // 手動改某條管路的更換日期
 function adjustDisposalDate(name) {
   const d = CareMasterDB.disposals.find(x => x.name === name);
   if (!d) return;
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = CareModel.ymd(new Date());
   showAppModal({
     icon: '🔄', tone: 'honey', title: `調整【${name}】更換日期`,
     body: `目前週期：${d.cycle}\n請選擇實際更換日期，系統會自動重新計算下次更換日期與剩餘天數，並保留歷史紀錄`,

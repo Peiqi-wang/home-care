@@ -65,39 +65,16 @@ function computeAbnormalReadings() {
   return items;
 }
 
-// 依真實資料（傷口狀態／體液平衡／血糖趨勢）動態計算風險提醒，取代寫死文字
+// 風險提醒：和首頁「AI 風險預警」同一套算法（js/shared/care-model.js），只是換成卡片樣式
+//   高 → danger、中高／中 → warn、低 → ok
 function computeRiskAlerts() {
-  const alerts = [];
-
-  const unhealed = (CareMasterDB.wounds || []).filter(w => w.status === '未癒合');
-  if (unhealed.length > 0) {
-    alerts.push({ level: 'warn', icon: '🦠', title: '感染風險：建議注意', body: `${unhealed.map(w => w.location).join('、')} 仍標示「未癒合」，已持續換藥追蹤，建議留意肉芽生長與滲液狀況。`, key: 'risk-infection' });
-  } else {
-    alerts.push({ level: 'ok', icon: '🦠', title: '感染風險：暫無明顯異常', body: '目前所有傷口皆已標示癒合，暫無感染風險徵象。', key: 'risk-infection' });
-  }
-
-  const lastRow = peiyaLastMonthlyRow();
-  const totalNum = lastRow ? parseInt(String(lastRow.total).replace('+', ''), 10) : null;
-  if (totalNum != null && totalNum < 0) {
-    alerts.push({ level: 'danger', icon: '💧', title: '脫水風險：建議注意', body: `${lastRow.date} 體液平衡為 ${lastRow.total} c.c.（Output 大於 Intake），建議加強水分補充並持續追蹤。`, key: 'risk-dehydration' });
-  } else if (totalNum != null && totalNum < 200) {
-    alerts.push({ level: 'warn', icon: '💧', title: '脫水風險：建議留意', body: `${lastRow.date} 體液平衡為 +${totalNum} c.c.，餘裕不大，建議持續觀察水分攝取。`, key: 'risk-dehydration' });
-  } else {
-    alerts.push({ level: 'ok', icon: '💧', title: '脫水風險：暫無明顯異常', body: `近期體液平衡持續為正值（最新 ${lastRow ? lastRow.total : '—'} c.c.），水分攝取穩定，暫無脫水徵兆。`, key: 'risk-dehydration' });
-  }
-
-  const cd = CareMasterDB.chartData;
-  const highCount = cd.sugar.filter(v => v >= 140).length;
-  const lowCount = cd.sugar.filter(v => v <= 70).length;
-  if (lowCount > 0) {
-    alerts.push({ level: 'danger', icon: '📉', title: '血糖過低風險：建議立即留意', body: `今日有 ${lowCount} 筆血糖數值 ≤ 70 mg/dL，有低血糖風險，建議立即確認並依醫囑處置。`, key: 'risk-glucose' });
-  } else if (highCount >= 2) {
-    alerts.push({ level: 'warn', icon: '📈', title: '血糖波動：建議留意', body: `今日有 ${highCount} 筆血糖數值超過 140 mg/dL，已配合胰島素施打調節，建議持續追蹤飯前血糖走勢。`, key: 'risk-glucose' });
-  } else {
-    alerts.push({ level: 'ok', icon: '📈', title: '血糖波動：暫無明顯異常', body: '今日血糖數值大致落在正常區間，暫無明顯波動。', key: 'risk-glucose' });
-  }
-
-  return alerts;
+  return CareModel.risks(0).risks.map(r => ({
+    level: r.level === "高" ? "danger" : (r.level === "低" ? "ok" : "warn"),
+    icon: r.icon,
+    title: `${r.name}：${r.level === "低" ? "暫無明顯異常" : r.level === "高" ? "建議注意" : "建議留意"}`,
+    body: r.why,
+    key: `risk-${r.key}`
+  }));
 }
 
 // 畫風險警示卡片，可以限制只顯示幾張
@@ -136,13 +113,21 @@ function renderGlucoseAnalysis() {
       scales: { y: { position: 'left' }, y1: { position: 'right', grid: { drawOnChartArea: false } } }
     }
   });
-  const max = Math.max(...cd.sugar);
-  const min = Math.min(...cd.sugar);
-  const avg = Math.round(cd.sugar.reduce((a, b) => a + b, 0) / cd.sugar.length);
-  const totalInsulin = cd.insulin.reduce((a, b) => a + b, 0);
-  document.getElementById("glucoseAnalysisBox").innerHTML = `
-    <p class="font-bold text-walnut-800 mb-1.5">今日數據摘要</p>
-    <p>血糖：最高 <b class="text-red-600">${max}</b>／最低 <b class="text-honey-700">${min}</b>／平均 <b>${avg}</b></p>
-    <p class="mt-1">胰島素累積施打：<b>${totalInsulin} U</b></p>
-    <p class="mt-2 pt-2 border-t border-walnut-200 text-walnut-500">AI 觀察：血糖於午後偏高，已配合胰島素施打調節；建議持續依既有醫囑追蹤飯前血糖，若連續兩日以上偏高，建議與醫療人員討論是否調整劑量。</p>`;
+  const g = CareModel.glucoseSummary();
+  const box = document.getElementById("glucoseAnalysisBox");
+  if (!g.has) {
+    box.innerHTML = `<p class="font-bold text-walnut-800 mb-1.5">今日數據摘要</p><p>今天還沒有血糖紀錄。</p>
+      <p class="mt-1">胰島素累積施打：<b>${g.insulin} U</b></p>`;
+    return;
+  }
+  // AI 觀察：只描述今天實際的數字，不推測沒記錄的事
+  const obs = [];
+  if (g.low) obs.push(`有 ${g.low} 筆 ≤ 70 mg/dL，請留意低血糖`);
+  if (g.high) obs.push(`有 ${g.high} 筆 ≥ 140 mg/dL，最高 ${g.max} mg/dL${g.maxAt ? `（${g.maxAt}）` : ""}`);
+  if (!obs.length) obs.push("今天的數值都在 70～140 mg/dL 之間");
+  box.innerHTML = `
+    <p class="font-bold text-walnut-800 mb-1.5">今日數據摘要（共 ${g.count} 筆）</p>
+    <p>血糖：最高 <b class="text-red-600">${g.max}</b>／最低 <b class="text-honey-700">${g.min}</b>／平均 <b>${g.avg}</b></p>
+    <p class="mt-1">胰島素累積施打：<b>${g.insulin} U</b></p>
+    <p class="mt-2 pt-2 border-t border-walnut-200 text-walnut-500">AI 觀察：${obs.join("；")}。建議持續依既有醫囑追蹤，不提供劑量建議。</p>`;
 }

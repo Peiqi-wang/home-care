@@ -12,13 +12,8 @@ function initAdminAssignPanel() {
   if (!panel || !IS_ADMIN_MODE) return;
   panel.classList.remove("hidden");
   const today = getTodayDateStr();
-  ["adminTaskDate", "adminAssignDate"].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; });
-  const sel = document.getElementById("adminAssignHour");
-  if (sel) {
-    sel.innerHTML = Array.from({ length: 24 }, (_, i) => { const h = String(i).padStart(2, "0"); return `<option value="${h}">${h}:00</option>`; }).join("");
-    sel.value = String(new Date().getHours()).padStart(2, "0");
-  }
-  onAdminAssignTypeChange();
+  const d = document.getElementById("adminTaskDate");
+  if (d) d.value = getTodayDateStr();
 }
 // 現在幾點幾分，寫紀錄時用
 function adminNowStr() {
@@ -57,35 +52,4 @@ function deleteTaskFromAdmin(id) {
     }
   });
 }
-// 指派類型換了，輸入框的提示字跟著換
-function onAdminAssignTypeChange() {
-  const type = document.getElementById("adminAssignType");
-  const input = document.getElementById("adminAssignValue");
-  if (!type || !input) return;
-  input.placeholder = type.value === "notice" ? "例如：量體溫、驗飯前血糖" : "c.c.，例如：100";
-}
-// 把「某個時段要做什麼」指派下去
-function submitHourAssignmentFromAdmin() {
-  const type = document.getElementById("adminAssignType").value;
-  const hour = document.getElementById("adminAssignHour").value;
-  const date = document.getElementById("adminAssignDate").value || getTodayDateStr();
-  const value = document.getElementById("adminAssignValue").value.trim();
-  if (!value) { showToast("請輸入指定內容"); return; }
-  const labels = { water: "水分額外指定", milk: "牛奶額外指定", notice: "測量／處置提醒" };
-  const at = adminNowStr();
-  if (date === getTodayDateStr()) {
-    const rec = CareMasterDB.hourlyRecords[hour];
-    if (!rec) return;
-    if (type === "water") { rec.water.peiyaAssigned = Number(value) || value; rec.water.peiyaAssignedAt = at; }
-    else if (type === "milk") { rec.milk.peiyaAssigned = value; rec.milk.peiyaAssignedAt = at; }
-    else rec.peiyaNotice = rec.peiyaNotice ? `${rec.peiyaNotice}\n${hour}:00 ${value}` : `${hour}:00 ${value}`;
-    renderTimeline();
-    if (hour === activeHour) loadHourData(activeHour);
-    showToast(`已指定 ${hour}:00 ${labels[type]}：${value}`);
-  } else {
-    CareMasterDB.pendingHourAssignments.push({ id: "pa" + Date.now(), date, hour, type, typeLabel: labels[type], value, assignedAt: at, applied: false });
-    showToast(`已排定 ${date} ${hour}:00 ${labels[type]}，當天開啟時自動套用`);
-  }
-  document.getElementById("adminAssignValue").value = "";
-  refreshReminderBadge();
-}
+

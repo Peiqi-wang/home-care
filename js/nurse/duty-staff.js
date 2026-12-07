@@ -33,8 +33,13 @@ function getNurseForNow() {
 
 // 7-4. 頂部「值班中」：依目前實際顯示的值班段顯示（手動選擇優先，否則依系統時間）
 function syncOnDutyLabel() {
+  // 看排班表；登入後 getNurseForNow() 代表「登入的人」（紀錄執行者），不是值班的人
   const label = document.getElementById("currentNurseLabel");
-  if (label) label.innerText = getNurseForNow();
+  if (label) label.innerText = CareModel.onDutyNow();
+  const g = document.getElementById("dashNurseName");
+  if (g) g.textContent = CareModel.meTitle();
+  const od = document.getElementById("dashOnDuty");
+  if (od) od.textContent = CareModel.onDutyNow();
 }
 
 // 7-4a. 值班段可由使用者手動指定，用來處理「系統時間跟實際交班時間有落差」的情況

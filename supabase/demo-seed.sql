@@ -29,8 +29,11 @@ begin
   on conflict (id) do update set role = 'admin', display_name = '培雅';
 
   -- ---------- 病人 ----------
-  insert into public.patients (name, bed_no)
-  values ('奶奶', 'VIP-01')
+  insert into public.patients (name, bed_no, care_level, next_visit_at, ad_signed, ad_signed_on, care_preferences)
+  values ('奶奶', 'VIP-01', '居家全日照護',
+          ((now() at time zone tz)::date + 8 + time '14:00') at time zone tz,
+          true, date '2023-08-15',
+          array['希望以舒適照護為優先', '不希望長期插管或侵入性治療', '希望家人共同參與決策', '偏好居家照顧與熟悉環境', '重視清醒與生活品質'])
   returning id into pid;
 
   insert into public.patient_members (patient_id, user_id) values (pid, admin_id);
@@ -40,6 +43,15 @@ begin
     'ivPresetOptions', jsonb_build_array('白蛋白', '抗生素'),
     'extraSymptomOptions', '[]'::jsonb,
     'itemCategoryOverrides', '{}'::jsonb));
+
+  -- ---------- 家屬回憶、照護決策 ----------
+  insert into public.family_memories (patient_id, relation, body, written_by) values
+    (pid, '兒子', '媽媽以前很怕侵入性治療。', admin_id),
+    (pid, '女兒', '她常說希望最後能在家，不要在醫院插管。', admin_id),
+    (pid, '配偶', '她重視尊嚴，不希望成為別人的負擔。', admin_id);
+  insert into public.care_decisions (patient_id, decided_at, topic, result, basis, created_by) values
+    (pid, ((now() at time zone tz)::date - 1 + time '10:30') at time zone tz, '是否啟動住院治療',
+     '以舒適照護為優先，目前先以居家觀察與抗生素治療。', '病人意願、醫師建議、家屬共識', admin_id);
 
   -- ---------- 照護指引 ----------
   insert into public.care_guides (patient_id, content, sort_order, created_by) values

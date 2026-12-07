@@ -81,6 +81,9 @@ function onWaterActualInput() {
 function getMilkTargetAmounts(rec) {
   if (!rec || !rec.milk) return { dm: "", low: "", total: "", from: "" };
   const m = rec.milk;
+  // 培雅臨時指定的總量（後台設定「臨時指定」）優先
+  const assigned = parseFloat(m.peiyaAssigned);
+  if (assigned > 0) return { dm: "", low: "", total: String(assigned), from: "培雅指定" };
   const dm = hasVal(m.peiyaAssignedDM) ? String(m.peiyaAssignedDM).trim()
     : (hasVal(m.planDM) ? String(m.planDM).trim() : "");
   const low = hasVal(m.peiyaAssignedLowRes) ? String(m.peiyaAssignedLowRes).trim()

@@ -24,6 +24,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/shared/demo-data.js"></script>
   <script src="js/shared/cloud-sync.js"></script>
+  <script src="js/shared/care-model.js"></script>
 
   <script src="js/shared/tailwind-theme.js"></script>
   <link rel="stylesheet" href="css/nurse.css">
@@ -55,7 +56,7 @@
             <span class="whitespace-nowrap text-xs bg-honey-50 text-honey-700 px-2 py-0.5 rounded-full font-bold border border-honey-200">護理師端</span>
             <span class="hidden sm:inline-block whitespace-nowrap text-xs bg-plum-50 text-plum-700 px-2 py-0.5 rounded-full font-bold border border-plum-100">主管：培雅</span>
           </div>
-          <span class="text-xs text-walnut-400">現在值班護理師：<b class="text-honey-700 font-bold" id="currentNurseLabel">陳雅婷</b><button type="button" id="dutyAutoResetBtn" onclick="applyAutoDutySlot()" class="hidden ml-1.5 text-xs font-bold text-walnut-400 hover:text-honey-700 underline underline-offset-2" title="清除手動選擇，改回依系統時間自動判斷">（手動選取・點此改回自動）</button></span>
+          <span class="text-xs text-walnut-400">現在值班護理師：<b class="text-honey-700 font-bold" id="currentNurseLabel">—</b><button type="button" id="dutyAutoResetBtn" onclick="applyAutoDutySlot()" class="hidden ml-1.5 text-xs font-bold text-walnut-400 hover:text-honey-700 underline underline-offset-2" title="清除手動選擇，改回依系統時間自動判斷">（手動選取・點此改回自動）</button></span>
           <!-- 手動選擇的值班段若與系統目前真實時間對不上（忘記換班時最容易發生），顯示醒目提醒；平常隱藏 -->
           <div id="dutyMismatchBanner" class="hidden mt-1 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse flex-shrink-0"></span>
@@ -82,7 +83,7 @@
           <div class="text-left text-xs leading-tight">
             <span class="staff-shift-label block text-xs font-bold text-walnut-400">00-08 大夜</span>
             <button type="button" id="nurseBtn-00-08" onclick="event.stopPropagation(); toggleStaffDropdown('00-08')" class="text-xs font-bold text-walnut-900 bg-transparent focus:outline-none cursor-pointer flex items-center gap-1">
-              <span id="nurseBtnLabel-00-08">林護理師</span>
+              <span id="nurseBtnLabel-00-08">—</span>
               <i data-lucide="chevron-down" class="w-3 h-3 text-walnut-400 flex-shrink-0"></i>
             </button>
           </div>
@@ -95,7 +96,7 @@
           <div class="text-left text-xs leading-tight">
             <span class="staff-shift-label block text-xs font-bold text-walnut-400">08-20 白班</span>
             <button type="button" id="nurseBtn-08-20" onclick="event.stopPropagation(); toggleStaffDropdown('08-20')" class="text-xs font-bold text-walnut-900 bg-transparent focus:outline-none cursor-pointer flex items-center gap-1">
-              <span id="nurseBtnLabel-08-20">陳雅婷</span>
+              <span id="nurseBtnLabel-08-20">—</span>
               <i data-lucide="chevron-down" class="w-3 h-3 text-walnut-400 flex-shrink-0"></i>
             </button>
           </div>
@@ -108,7 +109,7 @@
           <div class="text-left text-xs leading-tight">
             <span class="staff-shift-label block text-xs font-bold text-walnut-400">20-24 小夜</span>
             <button type="button" id="nurseBtn-20-24" onclick="event.stopPropagation(); toggleStaffDropdown('20-24')" class="text-xs font-bold text-walnut-900 bg-transparent focus:outline-none cursor-pointer flex items-center gap-1">
-              <span id="nurseBtnLabel-20-24">陳護理師</span>
+              <span id="nurseBtnLabel-20-24">—</span>
               <i data-lucide="chevron-down" class="w-3 h-3 text-walnut-400 flex-shrink-0"></i>
             </button>
           </div>
@@ -221,7 +222,7 @@
     <!-- ──────────────── TAB 0: 總覽儀表板（AI 預測式共享決策照護）────────────────
          依培雅提供的設計稿新增：首頁一眼看完 AI 風險、生理數據、病人偏好、家庭決策與照護團隊。
          生理數據與趨勢一律讀 CareMasterDB（history30d／monthlyTable／disposals／wounds／todayTasks），
-         AI 風險分數、家屬回憶、預立醫療意願等目前沒有後端來源的區塊為「示意內容」，畫面上有標示。 -->
+         病人資料、照護意願、家屬、決策紀錄都從資料庫讀（共用 js/shared/care-model.js）；AI 風險與決策節點是依紀錄用規則算的，標「示意」。 -->
     <div id="tab-dashboard" class="space-y-4 fade-anim">
 
       <!-- 問候列 -->
@@ -230,7 +231,7 @@
           <span class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-500"><i data-lucide="sun" class="w-6 h-6"></i></span>
           <div>
             <h1 class="text-lg sm:text-xl font-extrabold text-walnut-900"><span id="dashGreeting">早安</span>，<span id="dashNurseName">護理師</span></h1>
-            <p class="text-xs text-walnut-500">一起守護<span id="dashPatientName1">奶奶</span>的健康與生活品質！</p>
+            <p class="text-xs text-walnut-500">一起守護<span id="dashPatientName1">—</span>的健康與生活品質！</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -267,7 +268,7 @@
             <div class="min-w-0">
               <p class="text-xl font-extrabold flex items-center gap-1.5" id="dashRiskLevelWrap"><span id="dashRiskLevel" class="text-red-500">—</span><i data-lucide="triangle-alert" class="w-5 h-5 text-red-500"></i></p>
               <p class="text-xs text-walnut-600 mt-1">較昨日 <b id="dashRiskDelta" class="text-red-500">—</b></p>
-              <p class="text-xs text-walnut-600 mt-1">需要加強觀察與介入</p>
+              <p class="text-xs text-walnut-600 mt-1" id="dashRiskAdvice">—</p>
             </div>
           </div>
         </div>
@@ -290,7 +291,6 @@
         <div class="dash-card dash-card--blue p-4 flex flex-col">
           <div class="flex items-center justify-between">
             <h3 class="dash-title flex items-center gap-1.5 text-blue-700"><i data-lucide="calendar-check" class="w-4 h-4"></i>下一次返診提醒</h3>
-            <span class="dash-demo">示意</span>
           </div>
           <div class="flex items-start gap-3 mt-4 flex-1">
             <span class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0"><i data-lucide="calendar-days" class="w-5 h-5"></i></span>
@@ -319,11 +319,11 @@
                 <path d="M12 60c2-11 10-16 20-16s18 5 20 16z" fill="#7FA6C9"/>
               </svg>
             </span>
-            <p class="text-xl font-extrabold text-walnut-900 mt-2" id="dashPatientName2">奶奶</p>
+            <p class="text-xl font-extrabold text-walnut-900 mt-2" id="dashPatientName2">—</p>
             <p class="text-xs text-walnut-500 font-bold">床號 <span id="dashPatientBed">—</span></p>
           </div>
           <dl class="mt-3 space-y-1.5 text-xs text-walnut-600 flex-1">
-            <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">照護等級：</dt><dd class="font-bold">居家全日照護</dd></div>
+            <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">照護等級：</dt><dd class="font-bold" id="dashCareLevel">—</dd></div>
             <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">管路：</dt><dd class="font-bold" id="dashTubes">—</dd></div>
             <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">傷口：</dt><dd class="font-bold" id="dashWounds">—</dd></div>
             <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">照護主管：</dt><dd class="font-bold" id="dashSupervisor">—</dd></div>
@@ -343,15 +343,7 @@
         <div class="dash-card dash-card--rose p-4 lg:col-span-12 min-[1360px]:col-span-3 flex flex-col">
           <h3 class="dash-title flex items-center gap-1.5 text-rose-700"><i data-lucide="brain" class="w-4 h-4"></i>AI 決策節點提醒<span class="dash-demo ml-auto">示意</span></h3>
           <div class="bg-white/80 rounded-2xl p-4 mt-3 flex-1 flex flex-col">
-            <p class="text-lg font-extrabold text-rose-600">目前進入重要決策節點</p>
-            <p class="text-xs text-walnut-700 mt-2 leading-relaxed">尿管留置中且兩處傷口未癒合，感染風險上升；近期血糖偏高、血壓下降，需與家屬討論後續照護方向。</p>
-            <p class="text-xs font-bold text-rose-600 mt-3">系統建議：</p>
-            <ul class="mt-1.5 space-y-1.5 text-xs text-walnut-700 font-semibold">
-              <li class="flex items-center gap-1.5"><i data-lucide="circle-check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>確認奶奶原始意願</li>
-              <li class="flex items-center gap-1.5"><i data-lucide="circle-check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>啟動家庭共享討論</li>
-              <li class="flex items-center gap-1.5"><i data-lucide="circle-check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>評估舒適照護方案</li>
-              <li class="flex items-center gap-1.5"><i data-lucide="circle-check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>通知照護主管培雅</li>
-            </ul>
+            <div id="dashDecisionNode"></div>
             <button type="button" onclick="toggleChatDrawer()" class="mt-auto pt-0 w-full mt-4 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-red-500 hover:from-rose-600 hover:to-red-600 text-white text-xs font-bold shadow-md flex items-center justify-center gap-1 transition-colors">
               進入決策討論區 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
             </button>
@@ -365,38 +357,22 @@
         <div class="dash-card dash-card--green p-4 min-[1360px]:col-span-7">
           <div class="flex items-center justify-between">
             <h3 class="dash-title flex items-center gap-1.5 text-emerald-700"><i data-lucide="heart" class="w-4 h-4 fill-emerald-500 text-emerald-500"></i>病人價值與照護偏好</h3>
-            <span class="dash-demo">示意</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
             <div class="bg-white rounded-xl border border-emerald-100 p-3">
               <p class="text-xs font-bold text-emerald-700 mb-2">照護偏好</p>
-              <ul class="space-y-1.5 text-xs text-walnut-700">
-                <li class="flex gap-1.5"><i data-lucide="circle-check" class="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-px"></i>希望以舒適照護為優先</li>
-                <li class="flex gap-1.5"><i data-lucide="circle-check" class="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-px"></i>不希望長期插管或侵入性治療</li>
-                <li class="flex gap-1.5"><i data-lucide="circle-check" class="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-px"></i>希望家人共同參與決策</li>
-                <li class="flex gap-1.5"><i data-lucide="circle-check" class="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-px"></i>偏好居家照顧與熟悉環境</li>
-                <li class="flex gap-1.5"><i data-lucide="circle-check" class="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-px"></i>重視清醒與生活品質</li>
-              </ul>
+              <div id="dashPrefs"></div>
             </div>
             <div class="bg-white rounded-xl border border-emerald-100 p-3">
               <p class="text-xs font-bold text-emerald-700 mb-2">家屬回憶紀錄</p>
-              <div class="space-y-2 text-xs">
-                <div class="flex items-start gap-2"><span class="dash-avatar bg-sky-100 text-sky-700">兒</span><p class="flex-1 bg-rose-50 text-walnut-700 rounded-xl rounded-tl-sm px-2.5 py-1.5">媽媽以前很怕侵入性治療。<span class="block text-right text-xs text-walnut-400">— 兒子</span></p></div>
-                <div class="flex items-start gap-2"><span class="dash-avatar bg-pink-100 text-pink-700">女</span><p class="flex-1 bg-sky-50 text-walnut-700 rounded-xl rounded-tl-sm px-2.5 py-1.5">她常說希望最後能在家，不要在醫院插管。<span class="block text-right text-xs text-walnut-400">— 女兒</span></p></div>
-                <div class="flex items-start gap-2"><span class="dash-avatar bg-amber-100 text-amber-700">配</span><p class="flex-1 bg-indigo-50 text-walnut-700 rounded-xl rounded-tl-sm px-2.5 py-1.5">她重視尊嚴，不希望成為別人的負擔。<span class="block text-right text-xs text-walnut-400">— 配偶</span></p></div>
-              </div>
+              <div id="dashMemories"></div>
             </div>
             <div class="bg-white rounded-xl border border-emerald-100 p-3 flex flex-col">
               <p class="text-xs font-bold text-emerald-700 mb-2">預立醫療意願</p>
               <div class="flex items-start justify-between gap-2">
-                <div>
-                  <p class="text-sm font-extrabold text-emerald-600 leading-snug">已簽署<br>預立醫療決定書</p>
-                  <p class="text-xs text-walnut-600 mt-2">意願人：<span id="dashPatientName3">奶奶</span></p>
-                  <p class="text-xs text-walnut-600">簽署日期：2023/08/15</p>
-                </div>
+                <div id="dashAdBox"></div>
                 <i data-lucide="file-signature" class="w-10 h-10 text-emerald-300 flex-shrink-0"></i>
               </div>
-              <button type="button" onclick="switchMainTab('tab-care-guide')" class="mt-auto pt-0 mt-3 w-full py-1.5 rounded-full border border-emerald-300 text-emerald-700 text-xs font-bold hover:bg-emerald-50 transition-colors">檢視完整文件</button>
             </div>
           </div>
         </div>
@@ -404,25 +380,16 @@
         <div class="dash-card p-4 min-[1360px]:col-span-5">
           <div class="flex items-center justify-between">
             <h3 class="dash-title flex items-center gap-1.5 text-blue-700"><i data-lucide="users" class="w-4 h-4"></i>家庭共享決策</h3>
-            <span class="dash-demo">示意</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
             <div class="bg-white rounded-xl border border-walnut-100 p-3">
-              <p class="text-xs font-bold text-blue-700 mb-2">家庭成員（4）</p>
-              <ul class="space-y-1.5 text-xs text-walnut-700">
-                <li class="flex items-center gap-2"><span class="dash-avatar bg-sky-100 text-sky-700">兒</span><span>兒子 <span class="text-xs text-walnut-400">主要聯絡人</span></span><span class="ml-auto whitespace-nowrap text-emerald-600 font-bold">已讀</span></li>
-                <li class="flex items-center gap-2"><span class="dash-avatar bg-pink-100 text-pink-700">女</span>女兒<span class="ml-auto whitespace-nowrap text-emerald-600 font-bold">已讀</span></li>
-                <li class="flex items-center gap-2"><span class="dash-avatar bg-amber-100 text-amber-700">配</span>配偶<span class="ml-auto whitespace-nowrap text-emerald-600 font-bold">已讀</span></li>
-                <li class="flex items-center gap-2"><span class="dash-avatar bg-violet-100 text-violet-700">媳</span>媳婦<span class="ml-auto whitespace-nowrap text-red-500 font-bold">未讀</span></li>
-              </ul>
+              <p class="text-xs font-bold text-blue-700 mb-2" id="dashFamilyCount">家庭成員</p>
+              <ul class="space-y-1.5 text-xs text-walnut-700" id="dashFamilyList"></ul>
               <a href="family.html" target="_blank" class="dash-link mt-2 justify-center w-full">開啟家屬看板 <i data-lucide="external-link" class="w-3 h-3"></i></a>
             </div>
             <div class="bg-white rounded-xl border border-walnut-100 p-3 text-xs text-walnut-700 space-y-1">
               <p class="text-xs font-bold text-blue-700 mb-2">最新決策紀錄</p>
-              <p>日期：<span id="dashDecisionDate">—</span> 10:30</p>
-              <p>議題：<b>是否啟動住院治療</b></p>
-              <p>決策結果：<b>以舒適照護為優先，目前先以居家觀察與抗生素治療。</b></p>
-              <p>依據：病人意願、醫師建議、家屬共識</p>
+              <div id="dashDecisionBox" class="space-y-1"></div>
             </div>
           </div>
         </div>
@@ -1493,19 +1460,9 @@
             <input type="text" id="adminTaskNote" placeholder="備註，例如：檢體請放置冰箱 2 號保鮮盒" class="w-full p-2 border border-walnut-200 rounded-lg">
             <button type="button" onclick="addTaskFromAdmin()" class="w-full py-2 rounded-lg bg-plum-600 hover:bg-plum-700 text-white font-bold">新增至今日待辦</button>
           </div>
-          <div class="bg-white rounded-xl border border-plum-100 p-3 space-y-2">
-            <p class="font-bold text-walnut-800">指定時段數值（附加在照護登錄該小時）</p>
-            <select id="adminAssignType" onchange="onAdminAssignTypeChange()" class="w-full p-2 border border-walnut-200 rounded-lg bg-white">
-              <option value="water">水（額外指定 c.c.）</option>
-              <option value="milk">牛奶（額外指定 c.c.）</option>
-              <option value="notice">測量／處置提醒</option>
-            </select>
-            <div class="flex flex-wrap gap-2">
-              <input type="date" id="adminAssignDate" class="p-2 border border-walnut-200 rounded-lg font-mono">
-              <select id="adminAssignHour" class="p-2 border border-walnut-200 rounded-lg font-mono bg-white"></select>
-            </div>
-            <input type="text" id="adminAssignValue" class="w-full p-2 border border-walnut-200 rounded-lg">
-            <button type="button" onclick="submitHourAssignmentFromAdmin()" class="w-full py-2 rounded-lg bg-plum-600 hover:bg-plum-700 text-white font-bold">指定並提醒護理師</button>
+          <div class="bg-white rounded-xl border border-plum-100 p-3 space-y-1.5">
+            <p class="font-bold text-walnut-800">要指定水量、牛奶量、點滴、藥物或提醒？</p>
+            <p class="text-walnut-500">請到培雅頁「後台設定 → 📌 臨時指定」，可以指定任何一天、任何時段。</p>
           </div>
         </div>
       </div>

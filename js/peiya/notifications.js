@@ -69,7 +69,8 @@ function getPeiyaNotifications() {
     const overdue = nowMinutes >= (th * 60 + tm);
     if (overdue) list.push({ level: 'important', icon: '🟠', title: `指定任務逾期未完成：${t.title}`, body: `指定時間 ${t.time}，尚未由護理師完成`, key: `task-overdue-${t.id}`, action: () => switchAdminTab('tab-assign') });
   });
-  CareMasterDB.disposals.filter(d => d.daysLeft <= 1).forEach(d => {
+  CareModel.refreshDisposals();   // 依今天重算剩幾天（培雅頁之前沒算，所以每一項都被當成到期）
+  CareMasterDB.disposals.filter(d => typeof d.daysLeft === "number" && d.daysLeft <= 1).forEach(d => {
     list.push({ level: 'important', icon: '🟠', title: `固定處置即將到期：${d.name}`, body: `${disposalDaysText(d)}需${d.verb || '更換'}（週期 ${d.cycle}）`, key: `disposal-${d.id}-${d.daysLeft}`, action: () => switchAdminTab('tab-carelog') });
   });
 

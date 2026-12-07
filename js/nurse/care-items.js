@@ -54,6 +54,9 @@ function getRequiredCareItemsForHour(hour) {
   // 藥物：使用統一的醫囑判斷（含 Iron 的星期規則）／或這個時段已有用藥紀錄
   if (nurseMedicationOrders().some(m => isMedicationDue(m, hour))) keys.add("meds");
   if (rec.meds && Array.isArray(rec.meds.items) && rec.meds.items.length > 0) keys.add("meds");
+  // 培雅臨時指定的點滴／藥物：這個時段要做
+  if (rec.meds && hasVal(rec.meds.peiyaAssigned)) keys.add("meds");
+  if (rec.iv && hasVal(rec.iv.peiyaAssigned)) keys.add("iv");
   // 以下皆為「這個小時已經有實際紀錄」才顯示
   if (hasVal(rec.iv.type) || hasVal(rec.iv.custom) || hasVal(rec.iv.ml) || hasVal(rec.iv.preset)) keys.add("iv");
   if (hasVal(rec.glucose.sugar) || hasVal(rec.glucose.insulin)) keys.add("sugar");
@@ -265,7 +268,7 @@ function getHourCareDueItems(hour, date) {
       if (hasVal(rec.milk.peiyaAssignedDM)) bits.push(`DM ${rec.milk.peiyaAssignedDM} c.c.`);
       if (hasVal(rec.milk.peiyaAssignedLowRes)) bits.push(`D+ ${rec.milk.peiyaAssignedLowRes} c.c.`);
       parts.push(`培雅指定 ${bits.join('／')}`);
-    } else if (hasVal(rec.milk.peiyaAssigned)) parts.push(`培雅指定 ${rec.milk.peiyaAssigned}`);
+    } else if (hasVal(rec.milk.peiyaAssigned)) parts.push(`培雅指定 ${rec.milk.peiyaAssigned}${parseFloat(rec.milk.peiyaAssigned) > 0 ? " c.c." : ""}`);
     addOnce("milk", `牛奶（${parts.join("＋")}）`);
   }
 

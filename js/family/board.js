@@ -41,25 +41,43 @@ function getMentalCounts(dateStr) {
   }
   const today = getTodayDateStr();
   if (dateStr === today) {
-    const recs = Object.values(CareMasterDB.hourlyRecords || {}).filter(r => r.mental && r.mental.execTime);
-    const sleep = recs.filter(r => r.mental.place === "臥床" &&
-      Array.isArray(r.mental.activities) && r.mental.activities.some(a => a === "熟睡" || a === "淺眠")).length;
-    const activity = recs.filter(r => r.mental.place === "客廳" &&
+    // 睡眠看護理師的「睡眠」紀錄（熟睡／淺眠），活動看「精神活動」在客廳的紀錄
+    const recs = Object.values(CareMasterDB.hourlyRecords || {});
+    const sleep = recs.filter(r => r.sleep && r.sleep.execTime && Array.isArray(r.sleep.states)
+      && r.sleep.states.some(a => a === "熟睡" || a === "淺眠")).length;
+    const activity = recs.filter(r => r.mental && r.mental.execTime && r.mental.place === "客廳" &&
       Array.isArray(r.mental.activities) && r.mental.activities.length > 0).length;
     return { sleep, activity };
   }
   const events = (CareMasterDB.historyByDate && CareMasterDB.historyByDate[dateStr]) || [];
-  const mental = events.filter(e => e.itemKey === "mental");
   return {
-    sleep: mental.filter(e => e.content.includes("臥床")).length,
-    activity: mental.filter(e => e.content.includes("客廳")).length
+    sleep: events.filter(e => e.itemKey === "sleep" && /熟睡|淺眠/.test(e.content)).length,
+    activity: events.filter(e => e.itemKey === "mental" && e.content.includes("客廳")).length
   };
 }
 
-// 畫家屬看的頁面
+// 最新照護決策（培雅在後台設定填的），看到就記成已讀
+function renderFamilyDecision() {
+  const card = document.getElementById("familyDecisionCard");
+  if (!card) return;
+  const d = (CareMasterDB.careDecisions || []).slice().sort((a, b) => String(b.decidedAt).localeCompare(String(a.decidedAt)))[0];
+  card.classList.toggle("hidden", !d);
+  if (!d) return;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const dt = new Date(d.decidedAt);
+  const when = isNaN(dt) ? "" : `${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()}`;
+  document.getElementById("familyDecisionBox").innerHTML = `
+    <p class="text-xs text-walnut-400">${esc(when)}</p>
+    <p><b>${esc(d.topic)}</b></p>
+    ${d.result ? `<p>${esc(d.result)}</p>` : ""}
+    ${d.basis ? `<p class="text-xs text-walnut-500">依據：${esc(d.basis)}</p>` : ""}`;
+  if (window.Cloud && Cloud.profile && Cloud.me && !(d.readBy || []).includes(Cloud.me.id)) Cloud.profile.markRead(d.id);
+}
+
 function renderFamilyView() {
   const p = CareMasterDB.patient;
   document.getElementById("patientNameLabel").innerText = p.name;
+  renderFamilyDecision();
   const now = new Date();
   document.getElementById("dateLabel").innerText =
     `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日`;
