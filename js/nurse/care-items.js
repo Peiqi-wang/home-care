@@ -188,7 +188,7 @@ const CARE_ITEM_META = {
   iv:     { icon: "💉", title: "IV（點滴）輸液紀錄" },
   meds:   { icon: "💊", title: "藥物／INHL 處置" },
   sugar:  { icon: "🩸", title: "血糖／胰島素施打" },
-  vitals: { icon: "❤️", title: "生命徵象 (BP / HR / BT / RR / SpO2)" },
+  vitals: { icon: "❤️", title: "生命徵象" },
   urine:  { icon: "🚽", title: "排尿紀錄" },
   stool:  { icon: "💩", title: "排便與排氣" },
   drain:  { icon: "🧪", title: "引流（Drainage）" },

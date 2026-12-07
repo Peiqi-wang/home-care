@@ -61,7 +61,7 @@ const CareMasterDB = {
   // 6. 今日待辦 (規格書第6項 - 培雅指定臨時任務)
   todayTasks: [
     { id: "t1", title: "協助抽血檢查 CBC/DC", time: "14:00", note: "檢體請放置冰箱 2 號保鮮盒", done: true, isUrgent: true, assignedAt: "13:40", notified: false, date: CareMasterDB_todayStr },
-    { id: "t2", title: "加強左腳水腫按摩與抬高", time: "16:00", note: "培雅指定順時鐘由下往上塗乳液", done: false, isUrgent: false, assignedAt: "15:10", notified: false, date: CareMasterDB_todayStr }
+    { id: "t2", title: "加強左腳水腫按摩與抬高", time: "16:00", note: "順時鐘由下往上塗乳液", done: false, isUrgent: false, assignedAt: "15:10", notified: false, date: CareMasterDB_todayStr }
   ],
 
   // 4-1. 培雅指定「測量／攝取數值」但指定日期不是今天：先放這裡排隊，

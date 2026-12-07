@@ -104,9 +104,11 @@ function renderOverviewVitals() {
   const tileBox = document.getElementById("ovVitalTiles");
   if (tileBox) tileBox.innerHTML = tiles.map(([t, v, u, c]) => `
     <div class="rounded-xl border border-walnut-200 bg-walnut-50/60 p-2.5">
-      <p class="text-xs font-bold text-walnut-500">${t}<span class="font-normal">${ovRange === "day" ? "（最新）" : "（週平均）"}</span></p>
+      <p class="text-xs font-bold text-walnut-500">${t}</p>
       <p class="text-lg font-extrabold font-mono" style="color:${c}">${v}<span class="text-xs text-walnut-400 font-semibold ml-0.5">${u}</span></p>
     </div>`).join("");
+  const tn = document.getElementById("ovTileNote");
+  if (tn) tn.textContent = ovRange === "day" ? "下方數值為今日最新一筆" : "下方數值為這一週的平均";
   const ct = document.getElementById("ovChartTitle");
   if (ct) ct.textContent = ovRange === "day" ? "今日生命徵象（依實際量測時段）" : "近一週生命徵象（每日代表值）";
   const body = document.getElementById("ovIoBody");

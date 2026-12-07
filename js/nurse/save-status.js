@@ -129,12 +129,12 @@ function renderItemSummaries(rec) {
   setSummary("ivSummaryStatus",
     `${b(`已給藥：${rec.iv.type}`)} (${metaText(rec.iv)})`,
     hasVal(rec.iv.type) || hasVal(rec.iv.custom) || hasVal(rec.iv.ml),
-    "請填寫點滴內容與輸液量");
+    "尚未填寫");
 
   setSummary("medsSummaryStatus",
     `${b(`已執行 ${(rec.meds.items || []).length} 項`)} (${metaText(rec.meds)})`,
     Array.isArray(rec.meds.items) && rec.meds.items.length > 0,
-    "可由下方「＋ 新增藥物」新增後勾選紀錄");
+    "尚未填寫");
 
   setSummary("sugarSummaryStatus",
     `${b(`血糖: ${rec.glucose.sugar} mg/dL ｜ 胰島素: ${rec.glucose.insulin || "—"}`)} (${metaText(rec.glucose)})`,
@@ -149,27 +149,27 @@ function renderItemSummaries(rec) {
   setSummary("urineSummaryStatus",
     `${b(`排尿: ${rec.urine.amount} c.c. (${rec.urine.color || "未選"}／沉澱 ${rec.urine.sediment || "未選"})${rec.urine.custom ? "／" + rec.urine.custom : ""}`)} (${metaText(rec.urine)})`,
     hasVal(rec.urine.amount),
-    "尿量＋時間、顏色（深黃／黃／淡黃）、沈澱物（無／少／多）、其他");
+    "尚未填寫");
 
   setSummary("stoolSummaryStatus",
     `${b(`排便: ${rec.stool.amount} (性質 ${rec.stool.nature || "未選"}／排氣 ${rec.stool.gas || "未選"})${rec.stool.custom ? "／" + rec.stool.custom : ""}${stoolMassageText(rec.stool)}`)} (${metaText(rec.stool)})`,
     hasVal(rec.stool.amount),
-    "便量＋時間、性質（稀／糊／軟／硬）、排氣量（一點／少／中／多）、其他");
+    "尚未填寫");
 
   setSummary("drainSummaryStatus",
     `${b(drainRecordText(rec.drainage))} (${metaText(rec.drainage)})`,
     hasDrainRecord(rec.drainage),
-    "記錄部位、引流量（如 Anal 5）、胃液引流與 PTCD");
+    "尚未填寫");
 
   setSummary("turnSummaryStatus",
     `${b(`翻身姿勢：${rec.turn.position}`)} (${metaText(rec.turn)})`,
     hasVal(rec.turn.execTime),
-    "保存執行時間戳記");
+    "尚未填寫");
 
   setSummary("cleanSummaryStatus",
     `${b((rec.clean.items || []).join("、"))} (${metaText(rec.clean)})`,
     Array.isArray(rec.clean.items) && rec.clean.items.length > 0,
-    "洗澡、洗頭、洗臉、乳液、Mouth/NG/PP care、口腔按摩");
+    "尚未填寫");
 
   // 傷口：這個時段若有換藥紀錄就顯示該筆，否則沿用 renderWoundsList() 的追蹤數量文字
   if (Array.isArray(rec.wounds.items) && rec.wounds.items.length > 0) {
@@ -180,41 +180,41 @@ function renderItemSummaries(rec) {
   setSummary("mentalSummaryStatus",
     `${b(mentalRecordText(rec.mental))} (${metaText(rec.mental)})`,
     hasVal(rec.mental.place) && hasVal(rec.mental.execTime),
-    "開始／結束時間、地點（客廳／如廁／臥床）與活動複選");
+    "尚未填寫");
 
   setSummary("sleepSummaryStatus",
     `${b(sleepRecordText(rec.sleep))} (${metaText(rec.sleep)})`,
     hasVal(rec.sleep && rec.sleep.execTime),
-    "起始／結束時間與睡眠狀態（淺眠／熟睡／哼哼聲／其他）");
+    "尚未填寫");
 
   setSummary("symptomsSummaryStatus",
     `${b(symptomsRecordText(rec.symptoms))} (${metaText(rec.symptoms)})`,
     hasVal(rec.symptoms && rec.symptoms.execTime),
-    "咳嗽／打噴嚏／疼痛／過度換氣／噁心／嘔吐，可另行新增其他症狀");
+    "尚未填寫");
 
   setSummary("bellySummaryStatus",
     `${b(bellyRecordText(rec.belly))} (${metaText(rec.belly)})`,
     hasVal(rec.belly.execTime),
-    "按摩部位（手／腳／背部／肩頸，可複選）");
+    "尚未填寫");
 
   setSummary("procMassageSummaryStatus",
     `${b(procMassageRecordText(rec.procMassage))} (${metaText(rec.procMassage || {})})`,
     hasVal(rec.procMassage && rec.procMassage.execTime),
-    "培雅指定：手／腳／腹部（腹部需記錄排氣量）");
+    "尚未填寫");
 
   setSummary("edemaSummaryStatus",
     `${b(`水腫 ${formatEdemaText(rec.edema)}`)} (${metaText(rec.edema)})`,
     hasVal(rec.edema.execTime),
-    "水腫部位（複選）1+~4+ 記錄");
+    "尚未填寫");
 
   const hasSuctionRec = (rec.chest.steam || []).includes("抽痰");
   setSummary("chestSummaryStatus",
     `${b(`${(rec.chest.steam || []).length ? rec.chest.steam.join("、") : "未勾選處置"}｜${hasSuctionRec ? `抽痰 ${rec.chest.suctionAmount || "未選"}／${rec.chest.suctionColor || "未選"}／${rec.chest.suctionDensity || "未選"}` : "未執行抽痰"}`)} (${metaText(rec.chest)})`,
     (Array.isArray(rec.chest.steam) && rec.chest.steam.length > 0) || hasVal(rec.chest.note),
-    "痰量（一點點／少／多）、顏色（白／黃）、稀稠（稀／稠）與備註");
+    "尚未填寫");
 
   setSummary("noteSummaryStatus",
     `${b("已填寫備註（其他）")} (${metaText(rec.noteMeta)})`,
     hasVal(rec.note),
-    "請填寫上方症狀項目未涵蓋的其他病患症狀");
+    "尚未填寫");
 }
