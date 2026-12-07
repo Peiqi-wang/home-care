@@ -250,6 +250,18 @@ function toggleDefaultMedWeekday(i, d) {
   showToast(`【${m.name}】${m.weekdays.length ? "只在星期" + m.weekdays.map(x => WEEKDAY_LABELS[x]).join("、") : "每天"}給藥`);
 }
 
+// ---- 牛奶備註：顯示在護理師頁的牛奶卡片上 ----
+function renderMilkNoteInput() {
+  const el = document.getElementById("milkNoteInput");
+  if (el && document.activeElement !== el) el.value = CareMasterDB.milkNote || "";
+}
+function saveMilkNote() {
+  const el = document.getElementById("milkNoteInput");
+  if (!el) return;
+  CareMasterDB.milkNote = el.value.trim();
+  saveSharedConfig(CareMasterDB.milkNote ? "已儲存牛奶備註，護理師頁會顯示" : "已清除牛奶備註");
+}
+
 // ---- 照護項目歸類 ----
 const CARE_ITEMS_FOR_CATEGORY = [
   ["water", "💧 水", "intake"], ["milk", "🥛 牛奶", "intake"], ["iv", "💉 IV 點滴", "intake"], ["meds", "💊 藥物／INHL", "meds"],
@@ -259,8 +271,8 @@ const CARE_ITEMS_FOR_CATEGORY = [
   ["edema", "🦶 四肢水腫", "care"], ["chest", "🫁 胸腔治療", "care"], ["symptoms", "🤒 症狀", "symptoms"], ["note", "📝 備註（其他）", "note"]
 ];
 const CATEGORY_CHOICES = [
-  ["meds", "💊 給藥"], ["vitals", "❤️ 生命徵象"], ["output", "🚽 排泄引流"], ["sleep", "🛏️ 睡眠"],
-  ["mental", "🧠 精神活動"], ["care", "🧼 身體日常"], ["note", "📝 備註"], ["none", "只在「全部照護項目」"]
+  ["meds", "💊 給藥"], ["intake", "🥛 水跟牛奶"], ["vitals", "❤️ 生命徵象"], ["output", "🚽 排泄引流"], ["sleep", "🛏️ 睡眠"],
+  ["mental", "🧠 精神狀態"], ["care", "🧼 身體日常"], ["note", "📝 備註"], ["none", "只在「全部照護項目」"]
 ];
 // 照護項目要歸在哪個分類，可以在這裡改
 function renderCategoryEditor() {
@@ -306,6 +318,7 @@ function initSettingsTabs() {
   renderNewMedHours();
   renderPeiyaMedList();
   renderDefaultMedTimes();
+  renderMilkNoteInput();
   renderCategoryEditor();
   renderOverviewVitals();
 }

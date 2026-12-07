@@ -540,10 +540,11 @@
           <button onclick="filterCategory('full')" id="cat-full" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">📋 全部照護項目 <span id="catFullCount">20</span> 項</button>
           <!-- 「💧 飲食攝取 (水/奶/IV)」分類按鈕依 09/14 會議紀錄移除；水／牛奶／IV 卡片與紀錄功能全部保留 -->
           <button onclick="filterCategory('meds')" id="cat-meds" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">💊 給藥</button>
+          <button onclick="filterCategory('intake')" id="cat-intake" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">🥛 水跟牛奶</button>
           <button onclick="filterCategory('vitals')" id="cat-vitals" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">❤️ 生命徵象</button>
           <button onclick="filterCategory('output')" id="cat-output" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">🚽 排泄引流 (尿/便/引流)</button>
           <button onclick="filterCategory('sleep')" id="cat-sleep" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">🛏️ 睡眠</button>
-          <button onclick="filterCategory('mental')" id="cat-mental" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">🧠 精神活動</button>
+          <button onclick="filterCategory('mental')" id="cat-mental" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">🧠 精神狀態</button>
           <button onclick="filterCategory('care')" id="cat-care" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">🧼 身體日常 (翻身/清潔/傷口/胸腔)</button>
           <button onclick="filterCategory('note')" id="cat-note" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">📝 備註</button>
         </div>
@@ -636,6 +637,7 @@
                     <span class="text-xs text-amber-800 bg-amber-50 px-2 py-0.2 rounded font-medium" id="milkPlanBadge">常規: DM 40 c.c. + D+ 150 c.c.（固定時段 05／11／14／17／23）</span>
                   </div>
                   <p class="text-xs text-walnut-400 mt-0.5" id="milkActualStatus">分開顯示常規與額外指定</p>
+                  <p class="hidden text-xs font-bold text-plum-700 bg-plum-50 border border-plum-100 rounded-lg px-2 py-1 mt-1 whitespace-pre-line" id="milkPeiyaNote"></p>
                 </div>
               </div>
               <div class="flex items-center space-x-1.5 text-xs font-bold text-white bg-honey-600 px-3 py-1.5 rounded-xl shadow-sm hover:bg-honey-700 transition-colors">

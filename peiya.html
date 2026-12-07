@@ -564,6 +564,14 @@
           </div>
         </div>
 
+        <!-- 牛奶備註：護理師頁「牛奶」卡片上方直接看得到 -->
+        <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3 lg:col-span-2">
+          <p class="text-sm font-bold text-walnut-800 flex items-center gap-2">🥛 牛奶備註</p>
+          <p class="text-xs text-walnut-500">寫給護理師的牛奶注意事項（例如沖泡方式、溫度、灌食速度），會顯示在護理師頁每個時段的牛奶卡片上。</p>
+          <textarea id="milkNoteInput" rows="3" placeholder="例如：DM 先溫水化開、灌食前先反抽、速度放慢" class="w-full text-xs p-2.5 border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300"></textarea>
+          <button onclick="saveMilkNote()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">儲存牛奶備註</button>
+        </div>
+
         <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3 lg:col-span-2">
           <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5 border-b border-walnut-100 pb-2.5">🗂️ 照護項目歸類</h3>
           <p class="text-xs text-walnut-500">決定每個照護項目出現在護理師「照護登錄」哪一個分類按鈕底下（「全部照護項目」永遠顯示全部）。</p>

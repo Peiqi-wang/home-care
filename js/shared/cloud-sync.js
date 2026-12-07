@@ -254,7 +254,7 @@
      載入全部資料
      ====================================================================== */
   const PID = () => Cloud.patient.id;
-  const CONFIG_FIELDS = ["ivPresetOptions", "peiyaMedications", "extraSymptomOptions", "itemCategoryOverrides", "aiTrainingRules", "supervisorPhone"];
+  const CONFIG_FIELDS = ["ivPresetOptions", "peiyaMedications", "extraSymptomOptions", "itemCategoryOverrides", "aiTrainingRules", "supervisorPhone", "milkNote"];
   const profileName = {};   // uuid → 顯示名稱
   const care = { rowByKey: {} };   // `${hh}|${itemKey}` → care_records.id（今天）
 
@@ -327,6 +327,7 @@
     if (!conf.peiyaMedications) DB.peiyaMedications = [];
     if (!conf.aiTrainingRules) DB.aiTrainingRules = [];
     if (!conf.supervisorPhone) DB.supervisorPhone = "";
+    if (!conf.milkNote) DB.milkNote = "";
     DB.houseworks = guides.map(g => ({ id: g.id, task: g.content, done: false }));
 
     // ---- 藥物醫囑（資料庫的預設常規藥物＋護理師新增的藥物 ＋ 培雅在後台設定的藥物） ----
@@ -470,7 +471,7 @@
     return JSON.stringify({
       ivPresetOptions: DB.ivPresetOptions || [], peiyaMedications: (DB.peiyaMedications || []).map(m => { const o = Object.assign({}, m); delete o.addedByPeiya; return o; }),
       extraSymptomOptions: DB.extraSymptomOptions || [], itemCategoryOverrides: DB.itemCategoryOverrides || {},
-      aiTrainingRules: DB.aiTrainingRules || [], supervisorPhone: DB.supervisorPhone || ""
+      aiTrainingRules: DB.aiTrainingRules || [], supervisorPhone: DB.supervisorPhone || "", milkNote: DB.milkNote || ""
     });
   }
 
@@ -1316,7 +1317,7 @@
           CareShared.load();
           snap.config = configPayload();
           snap.guides = {}; CareMasterDB.houseworks.forEach(g => { snap.guides[g.id] = g.task; });
-          callAll(["renderHouseworks", "renderGuideList", "renderIvPresetOptions"]);
+          callAll(["renderHouseworks", "renderGuideList", "renderIvPresetOptions", "renderMilkPeiyaNote", "renderMilkNoteInput"]);
           toast("培雅更新了照護指引／設定，重新整理後完整套用");
         }
       } else {
