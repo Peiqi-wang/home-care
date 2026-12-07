@@ -610,7 +610,7 @@
                 <label class="font-bold flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chkWaterUndigested" onchange="onWaterUndigestedToggle()" class="w-3.5 h-3.5 accent-honey-600"> 未消化</label>
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-xs text-walnut-500 font-bold">未消化量</span>
-                  <input type="number" id="inputWaterUndigestedAmt" placeholder="c.c." class="w-20 border-b font-mono font-bold" disabled>
+                  <input type="number" id="inputWaterUndigestedAmt" class="w-20 border-b font-mono font-bold" disabled>
                   <span class="text-xs text-walnut-400">c.c.</span>
                   <span class="text-xs text-walnut-500 font-bold ml-2">顏色</span>
                   <input type="text" id="inputWaterUndigestedColor" placeholder="例如: 淡黃色" class="w-28 border-b font-bold" disabled>
@@ -896,7 +896,7 @@
 
             <div id="acc-urine" class="acc-panel border-t border-walnut-100 bg-walnut-50/50 p-4">
               <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
-                <div class="bg-white p-2.5 rounded-xl border">尿量: <input type="number" id="inputUrineAmt" placeholder="c.c." class="w-20 border-b font-mono font-bold ml-1"></div>
+                <div class="bg-white p-2.5 rounded-xl border">尿量: <input type="number" id="inputUrineAmt" class="w-20 border-b font-mono font-bold ml-1"> <span class="text-xs text-walnut-500 font-bold">c.c.</span></div>
                 <div class="bg-white p-2.5 rounded-xl border">時間: <div class="exec-time-field inline-block ml-1 align-middle" data-exec-id="inputUrineTime" data-exec-default="00"></div></div>
                 <div class="bg-white p-2.5 rounded-xl border">顏色: <select id="selectUrineColor" class="bg-transparent ml-1 font-bold"><option value="" disabled selected>請選擇</option><option value="深黃">深黃</option><option value="黃">黃</option><option value="淡黃">淡黃</option></select></div>
                 <div class="bg-white p-2.5 rounded-xl border">沈澱物: <select id="selectUrineSed" class="bg-transparent ml-1 font-bold"><option value="" disabled selected>請選擇</option><option value="無">無</option><option value="少">少</option><option value="多">多</option></select></div>
@@ -980,7 +980,7 @@
                     <span class="text-xs text-walnut-500 font-bold">顏色</span>
                     <input type="text" id="inputDrainGastricColor" placeholder="例如: 黃" class="w-20 border-b font-bold" disabled>
                     <span class="text-xs text-walnut-500 font-bold ml-1">量</span>
-                    <input type="number" id="inputDrainGastricAmt" placeholder="c.c." class="w-16 border-b font-mono font-bold" disabled>
+                    <input type="number" id="inputDrainGastricAmt" class="w-16 border-b font-mono font-bold" disabled>
                     <span class="text-xs text-walnut-400">c.c.</span>
                   </div>
                 </div>
@@ -990,7 +990,7 @@
                     <span class="text-xs text-walnut-500 font-bold">顏色</span>
                     <input type="text" id="inputDrainPtcdColor" placeholder="例如: 淡黃" class="w-20 border-b font-bold" disabled>
                     <span class="text-xs text-walnut-500 font-bold ml-1">量</span>
-                    <input type="number" id="inputDrainPtcdAmt" placeholder="c.c." class="w-16 border-b font-mono font-bold" disabled>
+                    <input type="number" id="inputDrainPtcdAmt" class="w-16 border-b font-mono font-bold" disabled>
                     <span class="text-xs text-walnut-400">c.c.</span>
                   </div>
                 </div>
@@ -1375,12 +1375,12 @@
                 <div class="bg-white p-2.5 rounded-xl border flex flex-wrap items-center gap-2">
                   <label class="font-bold flex items-center gap-1.5 cursor-pointer min-w-[92px]"><input type="checkbox" id="chkSymCough" onchange="onSymptomToggle()" class="w-3.5 h-3.5 accent-honey-600"> 咳嗽</label>
                   <span class="text-xs text-walnut-500 font-bold">次數</span>
-                  <input type="number" id="inputSymCoughCount" placeholder="次" class="w-16 border-b font-mono font-bold" disabled>
+                  <input type="number" id="inputSymCoughCount" class="w-16 border-b font-mono font-bold" disabled>
                 </div>
                 <div class="bg-white p-2.5 rounded-xl border flex flex-wrap items-center gap-2">
                   <label class="font-bold flex items-center gap-1.5 cursor-pointer min-w-[92px]"><input type="checkbox" id="chkSymSneeze" onchange="onSymptomToggle()" class="w-3.5 h-3.5 accent-honey-600"> 打噴嚏</label>
                   <span class="text-xs text-walnut-500 font-bold">次數</span>
-                  <input type="number" id="inputSymSneezeCount" placeholder="次" class="w-16 border-b font-mono font-bold" disabled>
+                  <input type="number" id="inputSymSneezeCount" class="w-16 border-b font-mono font-bold" disabled>
                 </div>
                 <div class="bg-white p-2.5 rounded-xl border flex flex-wrap items-center gap-2">
                   <label class="font-bold flex items-center gap-1.5 cursor-pointer min-w-[92px]"><input type="checkbox" id="chkSymPain" onchange="onSymptomToggle()" class="w-3.5 h-3.5 accent-honey-600"> 疼痛</label>
@@ -1399,12 +1399,12 @@
                 <div class="bg-white p-2.5 rounded-xl border flex flex-wrap items-center gap-2">
                   <label class="font-bold flex items-center gap-1.5 cursor-pointer min-w-[92px]"><input type="checkbox" id="chkSymNausea" onchange="onSymptomToggle()" class="w-3.5 h-3.5 accent-honey-600"> 噁心</label>
                   <span class="text-xs text-walnut-500 font-bold">次數</span>
-                  <input type="number" id="inputSymNauseaCount" placeholder="次" class="w-16 border-b font-mono font-bold" disabled>
+                  <input type="number" id="inputSymNauseaCount" class="w-16 border-b font-mono font-bold" disabled>
                 </div>
                 <div class="bg-white p-2.5 rounded-xl border flex flex-wrap items-center gap-2">
                   <label class="font-bold flex items-center gap-1.5 cursor-pointer min-w-[92px]"><input type="checkbox" id="chkSymVomit" onchange="onSymptomToggle()" class="w-3.5 h-3.5 accent-honey-600"> 嘔吐</label>
                   <span class="text-xs text-walnut-500 font-bold">次數</span>
-                  <input type="number" id="inputSymVomitCount" placeholder="次" class="w-16 border-b font-mono font-bold" disabled>
+                  <input type="number" id="inputSymVomitCount" class="w-16 border-b font-mono font-bold" disabled>
                 </div>
               </div>
               <!-- ＋其他：只屬於目前這個時段，不會加入任何全域症狀選項、也不會帶到下一個時段 -->

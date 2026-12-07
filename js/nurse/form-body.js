@@ -87,7 +87,7 @@ const SYMPTOM_FIELDS = [
     SYMPTOM_FIELDS.push({ key, id, label: opt.label, type });
     if (!grid) return;
     const inputs = type === "count"
-      ? `<span class="text-xs text-walnut-500 font-bold">次數</span><input type="number" id="input${id}Count" placeholder="次" class="w-16 border-b font-mono font-bold" disabled>`
+      ? `<span class="text-xs text-walnut-500 font-bold">次數</span><input type="number" id="input${id}Count" class="w-16 border-b font-mono font-bold" disabled>`
       : `<span class="text-xs text-walnut-500 font-bold">開始</span><input type="time" id="input${id}Start" class="border-b font-mono font-bold" disabled><span class="text-xs text-walnut-500 font-bold">結束</span><input type="time" id="input${id}End" class="border-b font-mono font-bold" disabled>`;
     grid.insertAdjacentHTML("beforeend", `
             <div class="bg-white p-2.5 rounded-xl border flex flex-wrap items-center gap-2">
