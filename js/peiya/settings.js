@@ -271,8 +271,8 @@ const CARE_ITEMS_FOR_CATEGORY = [
   ["edema", "🦶 四肢水腫", "care"], ["chest", "🫁 胸腔治療", "care"], ["symptoms", "🤒 症狀", "symptoms"], ["note", "📝 備註（其他）", "note"]
 ];
 const CATEGORY_CHOICES = [
-  ["meds", "💊 給藥"], ["intake", "🥛 水跟牛奶"], ["vitals", "❤️ 生命徵象"], ["output", "🚽 排泄引流"], ["sleep", "🛏️ 睡眠"],
-  ["mental", "🧠 精神狀態"], ["care", "🧼 身體日常"], ["note", "📝 備註"], ["none", "只在「全部照護項目」"]
+  ["intake", "🥛 水跟牛奶"], ["meds", "💊 給藥"], ["vitals", "❤️ 生命徵象"], ["output", "🚽 排泄引流"],
+  ["care", "🧼 身體日常"], ["mental", "🧠 精神狀態"], ["sleep", "🛏️ 睡眠"], ["note", "📝 備註"], ["none", "只在「全部照護項目」"]
 ];
 // 照護項目要歸在哪個分類，可以在這裡改
 function renderCategoryEditor() {
