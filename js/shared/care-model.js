@@ -92,14 +92,141 @@
     return `剩 ${d.daysLeft} 天`;
   }
 
-  // ---------- 生命徵象／攝取排出（近幾天） ----------
-  const H = () => (DB().chartData && DB().chartData.history30d) || {};
-  const win = (arr, n, offset) => { const a = arr || []; return a.slice(Math.max(0, a.length - n - offset), a.length - offset); };
-  function ioRows(n, offset) { const mt = DB().monthlyTable || []; return mt.slice(Math.max(0, mt.length - n - (offset || 0)), mt.length - (offset || 0)); }
+  // ======================================================================
+  // 每日數值：所有圖表、表格、風險評估共用同一份
+  //   CareMasterDB.daily["2026-12-07"] = { bt, pulse, resp, spo2, bpSystolic, bpDiastolic, sugar, insulin,
+  //                                        water, milk, ivf, u, s, drain }
+  //   生命徵象＝當天平均（胰島素＝當天總量）；進出量＝當天加總；沒有紀錄＝null（不補 0、不造假）
+  //   今天一律即時從每小時紀錄算（護理師剛存的馬上反映）
+  //   CareMasterDB.dailyFrom：目前已經載入到哪一天；選更早的區間時 ensureRange 會去資料庫補抓
+  // ======================================================================
+  const V_KEYS = ["bt", "pulse", "resp", "spo2", "bpSystolic", "bpDiastolic", "sugar", "insulin"];
+  const IO_KEYS = ["water", "milk", "ivf", "u", "s", "drain"];
+  const toNum = v => { const n = parseFloat(String(v == null ? "" : v).replace(/[^0-9.\-]/g, "")); return isNaN(n) ? null : n; };
+  const pureNum = v => { const t = String(v == null ? "" : v).trim(); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
+  const filled = v => v != null && String(v).trim() !== "";
+
+  // 一筆每小時紀錄 → 進出量（存資料庫和今天的統計都用這一套規則）
+  const IO_ITEMS = {
+    water: r => [["water", pureNum(r.water && r.water.actual)]],
+    milk: r => {
+      const m = r.milk || {};
+      let v = pureNum(m.actual);
+      if (v === null && (pureNum(m.actualDM) !== null || pureNum(m.actualLowRes) !== null)) v = (pureNum(m.actualDM) || 0) + (pureNum(m.actualLowRes) || 0);
+      return [["milk", v]];
+    },
+    iv: r => [["ivf", toNum(r.iv && r.iv.ml)]],
+    urine: r => [["urine", toNum(r.urine && r.urine.amount)]],
+    stool: r => {
+      const st = r.stool || {};
+      const m = String(st.amount || "").match(/(\d+(?:\.\d+)?)\s*(g|c\.?c\.?|ml)/i);
+      const main = m ? Number(m[1]) : pureNum(st.amount);
+      return [["stool", main], ["stool", st.anal && st.anal.checked ? toNum(st.anal.amount) : null]];
+    },
+    drain: r => {
+      const d = r.drainage || {};
+      return [["drain_ptcd", pureNum(d.amount)],
+        ["drain_gastric", d.gastric && d.gastric.checked ? toNum(d.gastric.amount) : null],
+        ["drain_ptcd", d.ptcd && d.ptcd.checked ? toNum(d.ptcd.amount) : null]];
+    }
+  };
+  // 資料庫 intake_output 的 kind → 每日欄位
+  function ioField(kind) {
+    if (kind === "water") return "water";
+    if (kind === "milk" || kind === "tube_feed") return "milk";
+    if (kind === "ivf") return "ivf";
+    if (kind === "urine") return "u";
+    if (kind === "stool") return "s";
+    if (String(kind).indexOf("drain") === 0) return "drain";
+    return null;
+  }
+  // 一天多筆量測怎麼合成一個數：胰島素加總；體溫平均到小數 1 位；其他平均取整數
+  function dailyValue(k, a) {
+    const sum = a.reduce((x, y) => x + y, 0);
+    if (k === "insulin") return Math.round(sum * 10) / 10;
+    const m = sum / a.length;
+    return k === "bt" ? Math.round(m * 10) / 10 : Math.round(m);
+  }
+  const blankDay = () => { const o = {}; V_KEYS.concat(IO_KEYS).forEach(k => o[k] = null); return o; };
+
+  // 今天：從每小時紀錄算
+  function todayStats() {
+    const out = blankDay(), vals = {};
+    V_KEYS.forEach(k => vals[k] = []);
+    const recs = DB().hourlyRecords || {};
+    const addIo = (f, v) => { if (v == null || v < 0) return; out[f] = (out[f] || 0) + v; };
+    for (let i = 0; i < 24; i++) {
+      const r = recs[pad(i)];
+      if (!r) continue;
+      const v = r.vitals || {};
+      if (filled(v.execTime) || [v.bt, v.hr, v.rr, v.spo2, v.bp].some(filled)) {
+        const bp = String(v.bp || "").split("/");
+        [["bt", v.bt], ["pulse", v.hr], ["resp", v.rr], ["spo2", v.spo2], ["bpSystolic", bp[0]], ["bpDiastolic", bp[1]]]
+          .forEach(([k, x]) => { const n = toNum(x); if (n != null) vals[k].push(n); });
+      }
+      const g = r.glucose || {};
+      const sg = toNum(g.sugar); if (sg != null) vals.sugar.push(sg);
+      const ins = toNum(g.insulin); if (ins != null) vals.insulin.push(ins);
+      Object.keys(IO_ITEMS).forEach(item => IO_ITEMS[item](r).forEach(([kind, n]) => addIo(ioField(kind), n)));
+    }
+    V_KEYS.forEach(k => {
+      const a = vals[k];
+      if (!a.length) return;
+      out[k] = dailyValue(k, a);
+    });
+    return out;
+  }
+
+  // 示範資料的引流只寫在歷史紀錄文字裡（「50 c.c.」），從文字取數字
+  function drainFromHistory(ds) {
+    let sum = 0, any = false;
+    ((DB().historyByDate || {})[ds] || []).filter(e => e.itemKey === "drain")
+      .forEach(e => String(e.content || "").replace(/(\d+(?:\.\d+)?)\s*c\.c\./g, (m, n) => { sum += Number(n); any = true; return m; }));
+    return any ? sum : null;
+  }
+
+  // 某一天的數值（沒有紀錄＝null）
+  function dayStats(ds) {
+    if (ds === ymd(new Date())) return todayStats();
+    const d = (DB().daily || {})[ds];
+    const out = Object.assign(blankDay(), d || {});
+    if (out.drain == null) out.drain = drainFromHistory(ds);
+    return out;
+  }
+  const hasVitals = d => V_KEYS.some(k => d[k] != null);
+  const hasIO = d => IO_KEYS.some(k => d[k] != null && d[k] > 0);
   const intakeOf = r => (r.water || 0) + (r.milk || 0) + (r.ivf || 0);
   const outputOf = r => (r.u || 0) + (r.s || 0) + (r.drain || 0);
-  // 有紀錄的天才算（整天沒紀錄不當成 0）
-  const recorded = r => intakeOf(r) + outputOf(r) > 0;
+  const recorded = r => hasIO(r);
+
+  // 起迄日期（含）每一天一筆：[{ date, label, ...數值 }]，由舊到新
+  function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function range(start, end) {
+    const out = [];
+    let cur = parseYmd(start); const last = parseYmd(end);
+    if (!cur || !last) return out;
+    let guard = 0;
+    while (cur <= last && guard++ < 1200) {
+      const ds = ymd(cur);
+      out.push(Object.assign({ date: ds, label: `${cur.getMonth() + 1}/${pad(cur.getDate())}` }, dayStats(ds)));
+      cur = addDays(cur, 1);
+    }
+    return out;
+  }
+  // 近 n 天（含今天），offset = 往前移幾天
+  function lastDays(n, offset) {
+    const end = addDays(todayDate(), -(offset || 0));
+    return range(ymd(addDays(end, -(n - 1))), ymd(end));
+  }
+  // 選的區間比目前載入的還早：登入模式去資料庫補抓；示範模式就只有示範資料
+  async function ensureRange(start) {
+    const from = DB().dailyFrom;
+    if (!start || (from && start >= from)) return false;
+    if (window.Cloud && typeof Cloud.loadHistoryRange === "function" && loggedIn()) {
+      try { await Cloud.loadHistoryRange(start); return true; } catch (e) { console.warn("[range] 補抓失敗", e); }
+    }
+    return false;
+  }
 
   function openWounds() { return (DB().wounds || []).filter(w => w.status !== "已癒合"); }
   function currentTubes() { return (DB().disposals || []).filter(d => ["尿管", "鼻胃管", "造口", "PICC"].includes(d.name)); }
@@ -108,15 +235,16 @@
   // offset = 1 代表往前一天的資料視窗，用來算「較昨日」
   function risks(offset) {
     offset = offset || 0;
-    const h = H();
+    const d7 = lastDays(7, offset), d3 = d7.slice(-3);
+    const col = k => d7.map(d => d[k]);
     const hasCatheter = (DB().disposals || []).some(d => d.name === "尿管");
     const wounds = openWounds();
-    const sugarAvg = avg(win(h.sugar, 7, offset));
-    const sysAvg = avg(win(h.bpSystolic, 7, offset));
-    const pulseAvg = avg(win(h.pulse, 7, offset));
-    const io3 = ioRows(3, offset).filter(recorded);
+    const sugarAvg = avg(col("sugar"));
+    const sysAvg = avg(col("bpSystolic"));
+    const pulseAvg = avg(col("pulse"));
+    const io3 = d3.filter(recorded);
     const inAvg = avg(io3.map(intakeOf)), outAvg = avg(io3.map(outputOf));
-    const milk7 = ioRows(7, offset).filter(recorded);
+    const milk7 = d7.filter(recorded);
     const milkAvg = avg(milk7.map(r => r.milk || 0));
     const lv = p => p >= 75 ? "高" : p >= 55 ? "中高" : p >= 35 ? "中" : "低";
     const out = [];
@@ -162,25 +290,122 @@
     return out;
   }
 
-  // ---------- 近 7 天生理數據：每格顯示這 7 天內最新的一筆 ----------
-  function vitalTiles() {
-    const h = H(), mt7 = ioRows(7, 0);
-    const v = (a) => { const x = lastNum((a || []).slice(-7)); return x == null ? "—" : x; };
-    const io = (k) => { const x = lastNum(mt7.filter(recorded).map(r => r[k])); return x == null ? "—" : x; };
-    return { h, mt7, v, io };
+  // ======================================================================
+  // 時間區間選擇器：每張圖、每個表都用同一個
+  //   CareModel.rangePicker("容器 id", { presets: ["day","7","30","90","180","custom"], value: "7",
+  //                                      arrows: true, tone: "honey" | "plum", onChange: r => {...} })
+  //   r = { key, start, end, days, offset }；選到還沒載入的日期會先去資料庫補抓再呼叫 onChange
+  //   每個選擇器記住上次選的區間（同一個分頁工作階段內）
+  // ======================================================================
+  const RANGE_LABEL = { day: "今日", "7": "7 天", "14": "14 天", "30": "30 天", "90": "3 個月", "180": "半年", "365": "1 年", custom: "自訂" };
+  function rangeBounds(key, offset, custom) {
+    offset = offset || 0;
+    if (key === "custom") {
+      if (!custom || !custom.start || !custom.end) return null;
+      const a = parseYmd(custom.start), b = parseYmd(custom.end);
+      const days = Math.round((b - a) / 86400000) + 1;
+      return { key, start: custom.start, end: custom.end, days, offset: 0 };
+    }
+    const days = key === "day" ? 1 : Number(key) || 7;
+    const end = addDays(todayDate(), -offset * days);
+    return { key, start: ymd(addDays(end, -(days - 1))), end: ymd(end), days, offset };
+  }
+  const fmtShort = ds => { const d = parseYmd(ds); return d ? `${d.getMonth() + 1}/${d.getDate()}` : ""; };
+  function rangeText(r) {
+    if (!r) return "請選擇起迄日期";
+    if (r.start === r.end) return `${r.start.replace(/-/g, "/")}${r.end === ymd(new Date()) ? "（今天）" : ""}`;
+    return `${r.start.replace(/-/g, "/")} ～ ${fmtShort(r.end)}`;
+  }
+  const pickers = {};
+  function rangePicker(id, opts) {
+    const box = typeof id === "string" ? $(id) : id;
+    if (!box) return null;
+    const key = typeof id === "string" ? id : (box.id || "range");
+    const o = Object.assign({ presets: ["day", "7", "30", "90", "180", "custom"], value: "7", arrows: true, tone: "honey" }, opts || {});
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem("range:" + key) || "null"); } catch (e) {}
+    const st = { key: (saved && o.presets.includes(saved.key)) ? saved.key : o.value, offset: 0,
+      custom: (saved && saved.custom) || { start: ymd(addDays(todayDate(), -29)), end: ymd(new Date()) } };
+    const on = o.tone === "plum" ? "bg-plum-600 text-white border-plum-600" : "bg-honey-600 text-white border-honey-600";
+    const off = "bg-white text-walnut-600 border-walnut-200 hover:border-walnut-400";
+    const todayStr = ymd(new Date());
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <div class="flex flex-wrap gap-1" data-r="btns">${o.presets.map(p => `<button type="button" data-k="${p}" class="px-2.5 py-1 rounded-lg border font-bold whitespace-nowrap transition-colors">${RANGE_LABEL[p] || p + " 天"}</button>`).join("")}</div>
+        ${o.arrows ? `<div class="flex items-center gap-1" data-r="nav">
+          <button type="button" data-nav="-1" class="w-7 h-7 rounded-lg border border-walnut-200 text-walnut-500 hover:border-walnut-400 font-bold" title="往前">‹</button>
+          <span data-r="label" class="font-mono font-bold text-walnut-700 min-w-[8.5rem] text-center"></span>
+          <button type="button" data-nav="1" class="w-7 h-7 rounded-lg border border-walnut-200 text-walnut-500 hover:border-walnut-400 font-bold" title="往後">›</button>
+        </div>` : `<span data-r="label" class="font-mono font-bold text-walnut-500"></span>`}
+        <span data-r="loading" class="hidden text-walnut-400">載入中…</span>
+      </div>
+      <div data-r="custom" class="hidden flex-wrap items-center gap-1.5 text-xs mt-1.5">
+        <input type="date" data-r="cs" max="${todayStr}" class="p-1 border border-walnut-300 rounded-lg font-mono">
+        <span class="text-walnut-400">～</span>
+        <input type="date" data-r="ce" max="${todayStr}" class="p-1 border border-walnut-300 rounded-lg font-mono">
+        <button type="button" data-r="apply" class="px-2.5 py-1 rounded-lg ${on} border font-bold">套用</button>
+        <span data-r="err" class="text-red-600 font-bold"></span>
+      </div>`;
+    const q = sel => box.querySelector(`[data-r="${sel}"]`);
+    let seq = 0;
+    async function fire() {
+      const r = rangeBounds(st.key, st.offset, st.custom);
+      box.querySelectorAll("[data-k]").forEach(b => { b.className = `px-2.5 py-1 rounded-lg border font-bold whitespace-nowrap transition-colors ${b.dataset.k === st.key ? on : off}`; });
+      q("custom").classList.toggle("hidden", st.key !== "custom");
+      q("custom").classList.toggle("flex", st.key === "custom");
+      const nav = q("nav"); if (nav) nav.classList.toggle("invisible", st.key === "custom");
+      q("label").textContent = rangeText(r);
+      q("cs").value = st.custom.start; q("ce").value = st.custom.end;
+      try { sessionStorage.setItem("range:" + key, JSON.stringify({ key: st.key, custom: st.custom })); } catch (e) {}
+      if (!r) return;
+      const my = ++seq;
+      q("loading").classList.remove("hidden");
+      await ensureRange(r.start);
+      q("loading").classList.add("hidden");
+      if (my !== seq) return;
+      try { o.onChange && o.onChange(r); } catch (e) { console.error(e); }
+    }
+    box.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => { st.key = b.dataset.k; st.offset = 0; fire(); }));
+    box.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
+      const next = st.offset - Number(b.dataset.nav);
+      if (next < 0) { if (typeof window.showToast === "function") showToast("已經是最新的資料"); return; }
+      st.offset = next; fire();
+    }));
+    q("apply").addEventListener("click", () => {
+      const a = q("cs").value, b = q("ce").value;
+      const err = q("err");
+      if (!a || !b) { err.textContent = "請選開始和結束日期"; return; }
+      if (a > b) { err.textContent = "開始日期不能晚於結束日期"; return; }
+      if (b > todayStr) { err.textContent = "結束日期不能超過今天"; return; }
+      if ((parseYmd(b) - parseYmd(a)) / 86400000 > 1100) { err.textContent = "一次最多看 3 年"; return; }
+      err.textContent = ""; st.custom = { start: a, end: b }; fire();
+    });
+    const ctl = { get: () => rangeBounds(st.key, st.offset, st.custom), refresh: fire };
+    pickers[key] = ctl;
+    fire();
+    return ctl;
   }
 
-  // ---------- 血糖摘要（AI 分頁）：沒資料時不顯示 -Infinity ----------
-  function glucoseSummary() {
-    const cd = DB().chartData || {};
-    const s = (cd.sugar || []).filter(x => typeof x === "number");
-    const ins = (cd.insulin || []).filter(x => typeof x === "number");
-    if (!s.length) return { has: false, insulin: ins.reduce((a, b) => a + b, 0) };
-    const hours = (cd.hours || []);
-    const maxIdx = (cd.sugar || []).indexOf(Math.max(...s));
-    return { has: true, max: Math.max(...s), min: Math.min(...s), avg: Math.round(s.reduce((a, b) => a + b, 0) / s.length),
+  // ---------- 血糖摘要：沒資料時不顯示 -Infinity ----------
+  //   不給區間＝今天每小時；給區間 { start, end } ＝區間內每天的平均
+  function glucoseSummary(r) {
+    let s = [], at = [], insulin = 0;
+    const today = ymd(new Date());
+    if (!r || (r.key === "day" && r.end === today)) {
+      const cd = DB().chartData || {};
+      (cd.sugar || []).forEach((x, i) => { if (typeof x === "number") { s.push(x); at.push((cd.hours || [])[i] || ""); } });
+      insulin = (cd.insulin || []).filter(x => typeof x === "number").reduce((a, b) => a + b, 0);
+    } else {
+      range(r.start, r.end).forEach(d => {
+        if (typeof d.sugar === "number") { s.push(d.sugar); at.push(d.label); }
+        if (typeof d.insulin === "number") insulin += d.insulin;
+      });
+    }
+    if (!s.length) return { has: false, insulin };
+    const max = Math.max(...s);
+    return { has: true, max, min: Math.min(...s), avg: Math.round(s.reduce((a, b) => a + b, 0) / s.length),
       count: s.length, high: s.filter(x => x >= 140).length, low: s.filter(x => x <= 70).length,
-      maxAt: hours[maxIdx] || "", insulin: ins.reduce((a, b) => a + b, 0) };
+      maxAt: at[s.indexOf(max)] || "", insulin };
   }
 
   // ======================================================================
@@ -328,7 +553,9 @@
     ymd, parseYmd, fmtDay, fmtDateTime, esc, avg, lastNum,
     SLOT_KEYS, slotKeyByHour, onDutyNurse, onDutyNow, scheduledNurses, me, meTitle, loggedIn, supervisorName,
     calcNext, refreshDisposals, daysText, openWounds, currentTubes,
-    risks, decisionNode, keyAlerts, vitalTiles, glucoseSummary, latestDecision,
+    risks, decisionNode, keyAlerts, glucoseSummary, latestDecision,
+    V_KEYS, IO_KEYS, IO_ITEMS, dailyValue, ioField, toNum, pureNum, dayStats, todayStats, range, lastDays, ensureRange, addDays, todayDate,
+    hasVitals, hasIO, intakeOf, outputOf, rangePicker, rangeBounds,
     renderDashboardCommon, bindNames, renderProfile, renderValues, renderFamily, renderDecisionNode
   };
 })();

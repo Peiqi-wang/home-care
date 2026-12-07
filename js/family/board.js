@@ -19,18 +19,6 @@ function getTodayDateStr() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-// 最近 n 天的日期
-function pastDates(n) {
-  const today = new Date();
-  const list = [];
-  for (let i = n - 1; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
-    list.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
-  }
-  return list;
-}
-
 // 今天的資料在 hourlyRecords（即時，只算真的有存檔、execTime 有值的），
 // 過去的資料在 historyByDate（示範歷史種子）；統一整理成 { sleep, activity } 天數統計
 function getMentalCounts(dateStr) {
@@ -102,27 +90,11 @@ function renderFamilyView() {
   else sleepText = "有休息，但時間不算長，居家護理師會持續留意";
   document.getElementById("sleepText").innerText = sleepText;
 
-  const recentDays = pastDates(6); // 含今天，最近 6 天
-  const chartLabels = recentDays.map(d => {
-    const parts = d.split("-");
-    return d === getTodayDateStr() ? "今天" : `${Number(parts[1])}/${parts[2]}`;
+  if (!window.__sleepPicker) window.__sleepPicker = CareModel.rangePicker("sleepRangePicker", {
+    presets: ["7", "14", "30", "90", "custom"], value: "7", tone: "plum",
+    onChange: r => { sleepRange = r; renderSleepChart(); }
   });
-  const chartData = recentDays.map(d => getMentalCounts(d).sleep);
-  new Chart(document.getElementById("sleepChart").getContext("2d"), {
-    type: "bar",
-    data: {
-      labels: chartLabels,
-      datasets: [{ label: "休息次數", data: chartData, backgroundColor: "#B269A2", borderRadius: 6, maxBarThickness: 28 }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        x: { grid: { display: false }, ticks: { font: { size: chartFont(10) } } },
-        y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: chartFont(10) } }, grid: { color: "#F5F2EE" }, title: { display: true, text: "次數", font: { size: chartFont(10) } } }
-      }
-    }
-  });
+  else renderSleepChart();
 
   // ── 精神與食慾：一段話帶過 ──
   let moodText;
@@ -133,3 +105,27 @@ function renderFamilyView() {
 }
 
 document.addEventListener("DOMContentLoaded", renderFamilyView);
+
+// 休息次數長條圖：可選時間區間
+let sleepRange = null, sleepChartInstance = null;
+function renderSleepChart() {
+  if (!sleepRange || !window.Chart) return;
+  const today = getTodayDateStr();
+  const days = CareModel.range(sleepRange.start, sleepRange.end);
+  if (sleepChartInstance) { sleepChartInstance.destroy(); sleepChartInstance = null; }
+  sleepChartInstance = new Chart(document.getElementById("sleepChart").getContext("2d"), {
+    type: "bar",
+    data: {
+      labels: days.map(d => d.date === today ? "今天" : d.label),
+      datasets: [{ label: "休息次數", data: days.map(d => getMentalCounts(d.date).sleep), backgroundColor: "#B269A2", borderRadius: 6, maxBarThickness: 28 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: chartFont(10) }, autoSkip: true, maxRotation: 0 } },
+        y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: chartFont(10) } }, grid: { color: "#F5F2EE" }, title: { display: true, text: "次數", font: { size: chartFont(10) } } }
+      }
+    }
+  });
+}

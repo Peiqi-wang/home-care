@@ -315,11 +315,11 @@
     });
     DB.historyByDate = historyByDate;
 
-    // ---- 生命徵象：今天（每小時）＋ 近 30 天每日代表值 ----
+    // ---- 生命徵象：今天每小時（「今日」圖表用）；每日數值（所有圖表、表格共用） ----
     buildChartData(vitals);
-
-    // ---- 每日 I/O 總表（近 30 天，最後一筆＝今天） ----
-    buildMonthlyTable(io);
+    DB.daily = {};
+    mergeDaily(vitals, io);
+    DB.dailyFrom = ymd(new Date(since30));
 
     // ---- 後台設定、照護指引 ----
     const conf = (cfg && cfg.config) || {};
@@ -411,45 +411,73 @@
         return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 10) / 10;
       });
     });
-    // 近 30 天：每日平均（胰島素為當日總量）
-    const byDay = {};
-    vitals.forEach(v => { const ds = ymd(new Date(v.measured_at)); (byDay[ds] = byDay[ds] || []).push(v); });
-    const h30 = {};
-    Object.keys(keys).forEach(k => { h30[k] = []; });
-    for (let i = 29; i >= 0; i--) {
-      const d = new Date(); d.setDate(d.getDate() - i);
-      const rows = byDay[ymd(d)] || [];
-      Object.keys(keys).forEach(k => {
-        const vals = rows.map(v => v[keys[k]]).filter(x => x !== null && x !== undefined).map(Number);
-        if (!vals.length) { h30[k].push(k === "insulin" ? (rows.length ? 0 : null) : null); return; }
-        const sum = vals.reduce((a, b) => a + b, 0);
-        h30[k].push(k === "insulin" ? sum : (k === "bt" ? Math.round(sum / vals.length * 10) / 10 : Math.round(sum / vals.length)));
-      });
-    }
-    cd.history30d = h30;
   }
 
-  // 用進出量紀錄組出每月總表
-  function buildMonthlyTable(io) {
-    const byDay = {};
-    io.forEach(r => {
-      const ds = ymd(new Date(r.occurred_at));
-      const row = byDay[ds] = byDay[ds] || { water: 0, milk: 0, ivf: 0, u: 0, s: 0, drain: 0 };
-      const a = Number(r.amount_ml) || 0;
-      if (r.kind === "water") row.water += a;
-      else if (r.kind === "milk" || r.kind === "tube_feed") row.milk += a;
-      else if (r.kind === "ivf") row.ivf += a;
-      else if (r.kind === "urine") row.u += a;
-      else if (r.kind === "stool") row.s += a;
-      else if (r.kind.indexOf("drain") === 0) row.drain += a;
+  // 量測紀錄＋進出量紀錄 → 每日數值（CareMasterDB.daily；今天不放，CareModel 從每小時紀錄即時算）
+  //   生命徵象＝當天平均（胰島素＝當天總量）；進出量＝當天加總
+  function mergeDaily(vitals, io) {
+    const DB = CareMasterDB, today = todayStr();
+    const vkeys = { bt: "bt", pulse: "hr", resp: "rr", spo2: "spo2", bpSystolic: "sbp", bpDiastolic: "dbp", sugar: "glucose", insulin: "insulin_units" };
+    const days = {};
+    const day = ds => days[ds] = days[ds] || { v: {}, io: {} };
+    (vitals || []).forEach(v => {
+      const ds = ymd(new Date(v.measured_at));
+      if (ds === today) return;
+      const d = day(ds);
+      Object.keys(vkeys).forEach(k => { const x = v[vkeys[k]]; if (x !== null && x !== undefined) (d.v[k] = d.v[k] || []).push(Number(x)); });
     });
-    const rows = [];
-    for (let i = 29; i >= 0; i--) {
-      const d = new Date(); d.setDate(d.getDate() - i);
-      const r = byDay[ymd(d)] || { water: 0, milk: 0, ivf: 0, u: 0, s: 0, drain: 0 };
-      rows.push(Object.assign({ date: `${d.getMonth() + 1}/${pad(d.getDate())}` }, r));
+    (io || []).forEach(r => {
+      const ds = ymd(new Date(r.occurred_at));
+      if (ds === today) return;
+      const f = CareModel.ioField(r.kind);
+      if (!f) return;
+      const d = day(ds);
+      d.io[f] = (d.io[f] || 0) + (Number(r.amount_ml) || 0);
+    });
+    Object.keys(days).forEach(ds => {
+      const d = days[ds], out = {};
+      Object.keys(vkeys).forEach(k => {
+        const a = d.v[k];
+        if (!a || !a.length) { out[k] = null; return; }
+        out[k] = CareModel.dailyValue(k, a);
+      });
+      CareModel.IO_KEYS.forEach(k => { out[k] = d.io[k] === undefined ? null : d.io[k]; });
+      DB.daily[ds] = out;
+    });
+  }
+
+  // 圖表選了比目前載入更早的區間：補抓那一段的量測、進出量、照護紀錄
+  // 家屬帳號看不到原始紀錄，改呼叫 family_daily 統計
+  async function loadHistoryRange(start) {
+    const DB = CareMasterDB, sb = Cloud.sb, pid = PID();
+    const from = DB.dailyFrom || todayStr();
+    if (start >= from) return;
+    const startIso = new Date(`${start}T00:00:00`).toISOString(), endIso = new Date(`${from}T00:00:00`).toISOString();
+    if (PAGE === "family.html") {
+      const days = Math.round((Date.now() - new Date(`${start}T00:00:00`)) / 864e5) + 1;
+      const rows = await soft(sb.rpc("family_daily", { pid, days }));
+      (rows || []).forEach(r => { DB.familyDaily[r.day] = { sleep: r.sleep, activity: r.activity, foodMl: Number(r.food_ml) || 0 }; });
+      DB.dailyFrom = start;
+      return;
     }
-    CareMasterDB.monthlyTable = rows;
+    const [vitals, io, careRows] = await Promise.all([
+      q(sb.from("vitals").select("measured_at, bt, hr, rr, spo2, sbp, dbp, glucose, insulin_units")
+        .eq("patient_id", pid).is("voided_at", null).gte("measured_at", startIso).lt("measured_at", endIso).order("measured_at")),
+      q(sb.from("intake_output").select("occurred_at, kind, amount_ml")
+        .eq("patient_id", pid).is("voided_at", null).gte("occurred_at", startIso).lt("occurred_at", endIso)),
+      q(sb.from("care_records").select("item_key, performed_at, data")
+        .eq("patient_id", pid).is("voided_at", null).gte("performed_at", startIso).lt("performed_at", endIso).order("created_at"))
+    ]);
+    mergeDaily(vitals, io);
+    const fresh = new Set();   // 這一段的日期先清空再放（避免和第一次載入重疊的那天重複）
+    careRows.forEach(r => {
+      const ds = ymd(new Date(r.performed_at));
+      if (!fresh.has(ds)) { fresh.add(ds); DB.historyByDate[ds] = []; }
+      (r.data && r.data.history || []).forEach(ev => {
+        (DB.historyByDate[ds] = DB.historyByDate[ds] || []).push(Object.assign({}, ev, { date: ds }));
+      });
+    });
+    DB.dailyFrom = start;
   }
 
   // 資料庫的待辦轉成頁面用的格式
@@ -621,29 +649,8 @@
     await q(upd);
   }
 
-  const IO_ITEMS = {
-    water: r => [["water", pureNum(r.water && r.water.actual)]],
-    milk: r => {
-      const m = r.milk || {};
-      let v = pureNum(m.actual);
-      if (v === null && (pureNum(m.actualDM) !== null || pureNum(m.actualLowRes) !== null)) v = (pureNum(m.actualDM) || 0) + (pureNum(m.actualLowRes) || 0);
-      return [["milk", v]];
-    },
-    iv: r => [["ivf", num(r.iv && r.iv.ml)]],
-    urine: r => [["urine", num(r.urine && r.urine.amount)]],
-    stool: r => {
-      const s = r.stool || {};
-      const m = String(s.amount || "").match(/(\d+(?:\.\d+)?)\s*(g|c\.?c\.?|ml)/i);
-      const main = m ? Number(m[1]) : pureNum(s.amount);
-      return [["stool", main], ["stool", s.anal && s.anal.checked ? num(s.anal.amount) : null]];
-    },
-    drain: r => {
-      const d = r.drainage || {};
-      return [["drain_ptcd", pureNum(d.amount)],
-        ["drain_gastric", d.gastric && d.gastric.checked ? num(d.gastric.amount) : null],
-        ["drain_ptcd", d.ptcd && d.ptcd.checked ? num(d.ptcd.amount) : null]];
-    }
-  };
+  // 一筆紀錄怎麼換成進出量，規則在 CareModel.IO_ITEMS（今天的統計也用同一套）
+  const IO_ITEMS = new Proxy({}, { get: (t, k) => window.CareModel.IO_ITEMS[k] });
 
   // 水、牛奶、尿量這些存到進出量表
   async function persistIO(at, itemKey, rec) {
@@ -656,18 +663,6 @@
       .eq("patient_id", PID()).eq("occurred_at", at).eq("detail->>item", itemKey).is("voided_at", null);
     if (ids.length) upd = upd.not("id", "in", `(${ids.join(",")})`);
     await q(upd);
-    await refreshTodayIO();
-  }
-
-  // 重新算今天的進出量合計
-  async function refreshTodayIO() {
-    const rows = await q(Cloud.sb.from("intake_output").select("occurred_at, kind, amount_ml")
-      .eq("patient_id", PID()).is("voided_at", null).gte("occurred_at", dayStartIso(0)).lt("occurred_at", dayStartIso(1)));
-    const keep = CareMasterDB.monthlyTable, last = keep[keep.length - 1];
-    buildMonthlyTable(rows);
-    const fresh = CareMasterDB.monthlyTable[CareMasterDB.monthlyTable.length - 1];
-    CareMasterDB.monthlyTable = keep;
-    Object.assign(last, fresh);
   }
 
   // ---- 待辦／任務 ----
@@ -1181,6 +1176,7 @@
     const rows = await soft(Cloud.sb.rpc("family_daily", { pid: p.id, days: 7 }));
     CareMasterDB.familyDaily = {};
     (rows || []).forEach(r => { CareMasterDB.familyDaily[r.day] = { sleep: r.sleep, activity: r.activity, foodMl: Number(r.food_ml) || 0 }; });
+    CareMasterDB.dailyFrom = ymd(new Date(Date.now() - 6 * 864e5));
   }
 
   /* ======================================================================
@@ -1224,6 +1220,8 @@
     try { const ok = await guarded(label, fn); if (ok) await loadProfile(); return ok; }
     catch (e) { console.error(e); toast(`⚠️ 雲端未儲存：${translateErr(e.message || String(e))}`); return false; }
   }
+  Cloud.loadHistoryRange = loadHistoryRange;
+
   Cloud.profile = {
     updatePatient: (f) => profileWrite("病人資料", () => q(Cloud.sb.from("patients").update({
       care_level: f.careLevel || null, next_visit_at: f.nextVisitAt || null,

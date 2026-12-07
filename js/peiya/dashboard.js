@@ -4,12 +4,11 @@
  * 風險分數是依管路、傷口、生命徵象、I/O 用規則算出來的「示意」值，不是醫療診斷。
  */
 
-// 每月總表只存原始數值（沒有日期／Intake／Total），這裡依公式算出最後一筆（＝今天）供 AI 提醒使用
+// 今天的 Intake／Output／Total（和總表、圖表同一份每日數值）供 AI 提醒使用
 function peiyaLastMonthlyRow() {
-  const row = CareMasterDB.monthlyTable[CareMasterDB.monthlyTable.length - 1];
-  if (!row) return null;
-  const intake = (row.water || 0) + (row.milk || 0) + (row.ivf || 0);
-  const output = (row.u || 0) + (row.s || 0) + (row.drain || 0);
+  const row = CareModel.dayStats(getTodayDateStr());
+  const intake = CareModel.intakeOf(row);
+  const output = CareModel.outputOf(row);
   const t = intake - output;
   const d = new Date();
   return { date: `${d.getMonth() + 1}/${d.getDate()}`, intake, output, total: t > 0 ? `+${t}` : String(t) };
