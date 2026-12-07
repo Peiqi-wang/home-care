@@ -11,7 +11,33 @@ const CareMasterDB_todayStr = (() => {
 })();
 
 const CareMasterDB = {
-  patient: { name: "奶奶", bed: "VIP-01", supervisor: "培雅" },
+  // 病人資料（登入後由資料庫 patients 表載入，欄位一樣）
+  //   careLevel 照護等級、nextVisitAt 下一次返診、adSigned／adSignedOn 預立醫療決定書、preferences 照護偏好
+  patient: {
+    name: "奶奶", bed: "VIP-01", supervisor: "培雅", careLevel: "居家全日照護",
+    nextVisitAt: (() => { const d = new Date(); d.setDate(d.getDate() + 8); d.setHours(14, 0, 0, 0); return d.toISOString(); })(),
+    adSigned: true, adSignedOn: "2023-08-15",
+    preferences: ["希望以舒適照護為優先", "不希望長期插管或侵入性治療", "希望家人共同參與決策", "偏好居家照顧與熟悉環境", "重視清醒與生活品質"]
+  },
+  // 家屬帳號（登入後＝patient_members 裡角色是家屬的人）
+  familyMembers: [
+    { id: "fam1", name: "王大明", relation: "兒子", isPrimary: true },
+    { id: "fam2", name: "王小美", relation: "女兒", isPrimary: false },
+    { id: "fam3", name: "王伯伯", relation: "配偶", isPrimary: false },
+    { id: "fam4", name: "李美玲", relation: "媳婦", isPrimary: false }
+  ],
+  // 家屬回憶（family_memories）
+  familyMemories: [
+    { id: "mem1", relation: "兒子", body: "媽媽以前很怕侵入性治療。" },
+    { id: "mem2", relation: "女兒", body: "她常說希望最後能在家，不要在醫院插管。" },
+    { id: "mem3", relation: "配偶", body: "她重視尊嚴，不希望成為別人的負擔。" }
+  ],
+  // 照護決策紀錄（care_decisions）；readBy＝看過的家屬 id（care_decision_reads）
+  careDecisions: [
+    { id: "dec1", decidedAt: (() => { const d = new Date(); d.setDate(d.getDate() - 1); d.setHours(10, 30, 0, 0); return d.toISOString(); })(),
+      topic: "是否啟動住院治療", result: "以舒適照護為優先，目前先以居家觀察與抗生素治療。", basis: "病人意願、醫師建議、家屬共識",
+      readBy: ["fam1", "fam2", "fam3"] }
+  ],
 
   // 1-1. 【實際班別】每日 2 位護理師輪班（正式確認之排班規則）
   //      白班：08:00 ～ 20:00
@@ -366,7 +392,9 @@ const CareMasterDB = {
         operator: ""
       },
       // 睡眠：獨立紀錄（起迄時間＋狀態複選），與精神活動分開
-      sleep: { startTime: "", endTime: "", states: [], other: "", execTime: "", operator: "" },
+      sleep: (["00", "01", "02", "03", "04", "12", "22", "23"].includes(h) && Number(h) <= new Date().getHours()
+        ? { startTime: `${h}:00`, endTime: `${h}:50`, states: [Number(h) % 3 ? "熟睡" : "淺眠"], other: "", execTime: `${h}:55`, operator: (Number(h) < 8 ? "林護理師" : (Number(h) < 20 ? "陳雅婷" : "陳護理師")) }
+        : { startTime: "", endTime: "", states: [], other: "", execTime: "", operator: "" }),
       // 症狀：六項固定症狀＋該時段專屬的自訂症狀（custom 只屬於這個 hourlyRecords[h]，不是全域選項）
       symptoms: {
         cough: { checked: false, count: null },

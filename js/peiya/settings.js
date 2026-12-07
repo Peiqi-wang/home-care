@@ -250,6 +250,146 @@ function toggleDefaultMedWeekday(i, d) {
   showToast(`【${m.name}】${m.weekdays.length ? "只在星期" + m.weekdays.map(x => WEEKDAY_LABELS[x]).join("、") : "每天"}給藥`);
 }
 
+// ---- 病人資料與照護意願（兩邊首頁共用的資料；登入後存資料庫，示範模式只改這次畫面） ----
+let pfPrefsDraft = null;   // 照護偏好編輯中的暫存，按「儲存病人資料」才寫入
+const toLocalInput = (iso) => { if (!iso) return ""; const d = new Date(iso); if (isNaN(d)) return ""; const p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+const fromLocalInput = (v) => v ? new Date(v).toISOString() : "";
+// 存完重畫：設定頁、兩邊首頁
+function afterProfileChange(msg) {
+  renderProfileEditor(true);
+  if (typeof renderPeiyaDashboard === "function") renderPeiyaDashboard();
+  if (msg) showToast(msg);
+}
+async function profileSave(cloudCall, localApply, msg) {
+  if (window.Cloud && Cloud.profile) {
+    const ok = await cloudCall(Cloud.profile);
+    if (ok) afterProfileChange(msg);
+    return ok;
+  }
+  localApply();
+  afterProfileChange(msg + "（示範模式，重新整理後會還原）");
+  return true;
+}
+
+function renderProfileEditor(resetDraft) {
+  if (!document.getElementById("profileEditorCard")) return;
+  const p = CareMasterDB.patient || {};
+  const val = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
+  val("pfCareLevel", p.careLevel || "");
+  val("pfNextVisit", toLocalInput(p.nextVisitAt));
+  const ad = document.getElementById("pfAdSigned");
+  if (ad) ad.checked = !!p.adSigned;
+  val("pfAdSignedOn", p.adSignedOn || "");
+  const adOn = document.getElementById("pfAdSignedOn");
+  if (adOn) adOn.disabled = !p.adSigned;
+  if (resetDraft || !pfPrefsDraft) pfPrefsDraft = (p.preferences || []).slice();
+  renderProfilePrefs();
+
+  const members = CareMasterDB.familyMembers || [];
+  document.getElementById("pfMemberList").innerHTML = members.length ? members.map(m => `
+    <div class="flex flex-wrap items-center gap-2 p-2 rounded-xl bg-walnut-50 border border-walnut-100">
+      <span class="font-bold text-walnut-800 min-w-[5rem]">${pEsc(m.name || "家屬")}</span>
+      <input type="text" value="${pEsc(m.relation)}" placeholder="關係（例如：兒子）" class="w-32 min-w-0 p-1.5 border border-walnut-200 rounded-lg bg-white"
+        onchange="saveProfileMember('${pEsc(m.id)}', this.value, null)">
+      <label class="flex items-center gap-1 font-bold text-walnut-600"><input type="radio" name="pfPrimary" ${m.isPrimary ? "checked" : ""} class="accent-plum-600"
+        onchange="saveProfileMember('${pEsc(m.id)}', null, true)"> 主要聯絡人</label>
+    </div>`).join("") : `<p class="text-walnut-400">還沒有家屬帳號。家屬註冊後，到 Supabase 把角色設成 family 並加到病人底下，就會出現在這裡。</p>`;
+
+  const mem = CareMasterDB.familyMemories || [];
+  document.getElementById("pfMemoryList").innerHTML = mem.length ? mem.map(m => `
+    <div class="flex items-start gap-2 p-2 rounded-xl bg-walnut-50 border border-walnut-100">
+      <span class="font-bold text-walnut-600 flex-shrink-0">${pEsc(m.relation || "家屬")}</span>
+      <span class="flex-1 min-w-0 text-walnut-700">${pEsc(m.body)}</span>
+      <button type="button" onclick="deleteProfileMemory('${pEsc(m.id)}')" class="text-red-500 font-bold flex-shrink-0" aria-label="刪除">✕</button>
+    </div>`).join("") : `<p class="text-walnut-400">還沒有家屬回憶</p>`;
+
+  const dec = (CareMasterDB.careDecisions || []).slice().sort((a, b) => String(b.decidedAt).localeCompare(String(a.decidedAt)));
+  document.getElementById("pfDecisionList").innerHTML = dec.length ? dec.map(d => `
+    <div class="flex items-start gap-2 p-2 rounded-xl bg-walnut-50 border border-walnut-100">
+      <div class="flex-1 min-w-0 space-y-0.5">
+        <p class="font-bold text-walnut-800">${pEsc(CareModel.fmtDateTime(d.decidedAt))}・${pEsc(d.topic)}</p>
+        ${d.result ? `<p class="text-walnut-600">結果：${pEsc(d.result)}</p>` : ""}${d.basis ? `<p class="text-walnut-500">依據：${pEsc(d.basis)}</p>` : ""}
+      </div>
+      <button type="button" onclick="deleteProfileDecision('${pEsc(d.id)}')" class="text-red-500 font-bold flex-shrink-0" aria-label="刪除">✕</button>
+    </div>`).join("") : `<p class="text-walnut-400">還沒有決策紀錄</p>`;
+  if (!document.getElementById("pfDecAt").value) document.getElementById("pfDecAt").value = toLocalInput(new Date().toISOString());
+}
+function renderProfilePrefs() {
+  const box = document.getElementById("pfPrefList");
+  if (!box) return;
+  box.innerHTML = (pfPrefsDraft || []).length ? pfPrefsDraft.map((t, i) => `
+    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">${pEsc(t)}
+      <button type="button" onclick="removeProfilePref(${i})" class="text-emerald-600 hover:text-red-500" aria-label="移除">✕</button></span>`).join("")
+    : `<span class="text-walnut-400">還沒有照護偏好</span>`;
+}
+function addProfilePref() {
+  const el = document.getElementById("pfNewPref");
+  const v = el.value.trim();
+  if (!v) return;
+  pfPrefsDraft.push(v); el.value = "";
+  renderProfilePrefs();
+  showToast("已加入，按「儲存病人資料」才會存起來");
+}
+function removeProfilePref(i) { pfPrefsDraft.splice(i, 1); renderProfilePrefs(); }
+function saveProfileBasics() {
+  const f = {
+    careLevel: document.getElementById("pfCareLevel").value.trim(),
+    nextVisitAt: fromLocalInput(document.getElementById("pfNextVisit").value),
+    adSigned: document.getElementById("pfAdSigned").checked,
+    adSignedOn: document.getElementById("pfAdSignedOn").value,
+    preferences: (pfPrefsDraft || []).slice()
+  };
+  if (f.adSigned && !f.adSignedOn) { showToast("請選擇預立醫療決定書的簽署日期"); return; }
+  profileSave(c => c.updatePatient(f), () => Object.assign(CareMasterDB.patient, f, { adSignedOn: f.adSigned ? f.adSignedOn : "" }), "已儲存病人資料");
+}
+function saveProfileMember(id, relation, isPrimary) {
+  const m = (CareMasterDB.familyMembers || []).find(x => x.id === id);
+  if (!m) return;
+  const f = { relation: relation === null ? m.relation : relation.trim(), isPrimary: isPrimary === null ? m.isPrimary : true };
+  profileSave(c => c.updateMember(id, f), () => {
+    if (f.isPrimary) CareMasterDB.familyMembers.forEach(x => { x.isPrimary = x.id === id; });
+    m.relation = f.relation;
+  }, "已更新家庭成員");
+}
+function addProfileMemory() {
+  const relation = document.getElementById("pfMemRelation").value.trim();
+  const body = document.getElementById("pfMemBody").value.trim();
+  if (!body) { showToast("請輸入回憶內容"); return; }
+  profileSave(c => c.addMemory({ relation, body }), () => {
+    (CareMasterDB.familyMemories = CareMasterDB.familyMemories || []).push({ id: "mem" + Date.now(), relation, body });
+  }, "已新增家屬回憶").then(ok => { if (ok) { document.getElementById("pfMemRelation").value = ""; document.getElementById("pfMemBody").value = ""; } });
+}
+function deleteProfileMemory(id) {
+  showAppModal({
+    icon: "🗑️", tone: "red", title: "刪除這則家屬回憶？", body: "刪除後兩邊首頁都不會再顯示。",
+    confirmLabel: "刪除", cancelLabel: "取消",
+    onConfirm: () => profileSave(c => c.deleteMemory(id), () => {
+      CareMasterDB.familyMemories = (CareMasterDB.familyMemories || []).filter(m => m.id !== id);
+    }, "已刪除家屬回憶")
+  });
+}
+function addProfileDecision() {
+  const d = {
+    decidedAt: fromLocalInput(document.getElementById("pfDecAt").value) || new Date().toISOString(),
+    topic: document.getElementById("pfDecTopic").value.trim(),
+    result: document.getElementById("pfDecResult").value.trim(),
+    basis: document.getElementById("pfDecBasis").value.trim()
+  };
+  if (!d.topic) { showToast("請輸入議題"); return; }
+  profileSave(c => c.addDecision(d), () => {
+    (CareMasterDB.careDecisions = CareMasterDB.careDecisions || []).push(Object.assign({ id: "dec" + Date.now(), readBy: [] }, d));
+  }, "已新增決策紀錄").then(ok => { if (ok) ["pfDecTopic", "pfDecResult", "pfDecBasis"].forEach(id => { document.getElementById(id).value = ""; }); });
+}
+function deleteProfileDecision(id) {
+  showAppModal({
+    icon: "🗑️", tone: "red", title: "刪除這筆決策紀錄？", body: "家屬的已讀紀錄也會一起刪除。",
+    confirmLabel: "刪除", cancelLabel: "取消",
+    onConfirm: () => profileSave(c => c.deleteDecision(id), () => {
+      CareMasterDB.careDecisions = (CareMasterDB.careDecisions || []).filter(x => x.id !== id);
+    }, "已刪除決策紀錄")
+  });
+}
+
 // ---- 牛奶備註：顯示在護理師頁的牛奶卡片上 ----
 function renderMilkNoteInput() {
   const el = document.getElementById("milkNoteInput");
@@ -260,48 +400,6 @@ function saveMilkNote() {
   if (!el) return;
   CareMasterDB.milkNote = el.value.trim();
   saveSharedConfig(CareMasterDB.milkNote ? "已儲存牛奶備註，護理師頁會顯示" : "已清除牛奶備註");
-}
-
-// ---- 照護項目歸類 ----
-const CARE_ITEMS_FOR_CATEGORY = [
-  ["water", "💧 水", "intake"], ["milk", "🥛 牛奶", "intake"], ["iv", "💉 IV 點滴", "intake"], ["meds", "💊 藥物／INHL", "meds"],
-  ["sugar", "🩸 血糖／胰島素", "sugar"], ["vitals", "❤️ 生命徵象", "vitals"], ["urine", "🚽 排尿", "output"], ["stool", "💩 排便與排氣", "output"],
-  ["drain", "🧪 引流", "output"], ["turn", "🔄 翻身", "care"], ["clean", "🧼 身體清潔", "care"], ["wounds", "🩹 傷口換藥", "care"],
-  ["mental", "🧠 精神活動", "mental"], ["sleep", "🛏️ 睡眠", "sleep"], ["belly", "👐 按摩", "care"], ["procMassage", "🤲 處置按摩", "care"],
-  ["edema", "🦶 四肢水腫", "care"], ["chest", "🫁 胸腔治療", "care"], ["symptoms", "🤒 症狀", "symptoms"], ["note", "📝 備註（其他）", "note"]
-];
-const CATEGORY_CHOICES = [
-  ["intake", "🥛 水跟牛奶"], ["meds", "💊 給藥"], ["vitals", "❤️ 生命徵象"], ["output", "🚽 排泄引流"],
-  ["care", "🧼 身體日常"], ["mental", "🧠 精神狀態"], ["sleep", "🛏️ 睡眠"], ["note", "📝 備註"], ["none", "只在「全部照護項目」"]
-];
-// 照護項目要歸在哪個分類，可以在這裡改
-function renderCategoryEditor() {
-  const box = document.getElementById("categoryEditGrid");
-  if (!box) return;
-  const ov = CareMasterDB.itemCategoryOverrides || {};
-  const buttonCats = CATEGORY_CHOICES.map(c => c[0]);
-  box.innerHTML = CARE_ITEMS_FOR_CATEGORY.map(([key, label, def]) => {
-    const cur = ov[key] || (buttonCats.includes(def) ? def : "none");
-    return `<label class="flex items-center justify-between gap-2 p-2 rounded-xl border border-walnut-200 bg-walnut-50/60">
-      <span class="font-bold text-walnut-700 min-w-0">${label}</span>
-      <select data-cat-key="${key}" class="min-w-0 max-w-[60%] text-xs p-1 border border-walnut-200 rounded-lg bg-white font-bold">
-        ${CATEGORY_CHOICES.map(([v, t]) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`).join("")}
-      </select>
-    </label>`;
-  }).join("");
-}
-// 存分類設定
-function saveItemCategories() {
-  const out = {};
-  document.querySelectorAll("#categoryEditGrid select[data-cat-key]").forEach(sel => { out[sel.dataset.catKey] = sel.value; });
-  CareMasterDB.itemCategoryOverrides = out;
-  saveSharedConfig("已儲存照護項目歸類，護理師頁面重新整理後生效");
-}
-// 分類恢復預設
-function resetItemCategories() {
-  CareMasterDB.itemCategoryOverrides = {};
-  saveSharedConfig("已恢復預設歸類");
-  renderCategoryEditor();
 }
 
 // 設定相關的分頁第一次打開時跑這個
@@ -319,7 +417,12 @@ function initSettingsTabs() {
   renderPeiyaMedList();
   renderDefaultMedTimes();
   renderMilkNoteInput();
-  renderCategoryEditor();
+  renderProfileEditor();
+  initPeiyaAssignForm();
+  const modeNote = document.getElementById("settingsModeNote");
+  if (modeNote) modeNote.textContent = CareModel.loggedIn()
+    ? "這裡的設定存在資料庫，護理師頁會即時更新。"
+    : "這裡的設定會同步到護理師頁面。目前是示範模式，設定只存在這台裝置的瀏覽器。";
   renderOverviewVitals();
 }
 

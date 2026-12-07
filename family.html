@@ -13,6 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/shared/demo-data.js"></script>
   <script src="js/shared/cloud-sync.js"></script>
+  <script src="js/shared/care-model.js"></script>
 
   <script src="js/family/tailwind-theme.js"></script>
   <link rel="stylesheet" href="css/family.css">
@@ -54,6 +55,12 @@
     <div class="bg-white rounded-3xl p-6 warm-card border border-honey-100 fade-in delay-2">
       <p class="text-xs font-bold text-honey-700 mb-2">🙂 精神與食慾</p>
       <p class="text-sm leading-relaxed text-walnut-700" id="moodText">—</p>
+    </div>
+
+    <!-- 最新照護決策：打開這頁就記成「已讀」，護理師頁、培雅頁的家庭成員會看到 -->
+    <div class="bg-white rounded-3xl p-6 warm-card border border-blue-100 fade-in delay-2 hidden" id="familyDecisionCard">
+      <p class="text-xs font-bold text-blue-700 mb-2">📋 最新照護決策</p>
+      <div class="text-sm leading-relaxed text-walnut-700 space-y-1" id="familyDecisionBox"></div>
     </div>
 
     <p class="text-center text-xs text-walnut-400 pt-2">資料由居家護理團隊每日更新・如有任何疑問歡迎隨時聯繫居家護理師</p>

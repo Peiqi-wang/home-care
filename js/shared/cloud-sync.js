@@ -84,6 +84,7 @@
       // 家屬頁只看不改，不用自動存檔和即時同步
       queued.forEach(fn => { try { fn.call(document, new Event("DOMContentLoaded")); } catch (e) { console.error(e); } });
       document.documentElement.classList.remove("cloud-loading");
+      subscribeProfile();
       return;
     }
     installPageHooks();
@@ -95,6 +96,7 @@
     setInterval(tick, 1000);
     origAdd("visibilitychange", () => { if (document.visibilityState === "hidden") tick(); });
     subscribeRealtime();
+    if (!IS_FRAME) subscribeProfile();
     if (!IS_FRAME) setPill("ok", `雲端同步中・${Cloud.me.display_name}`);
   }
 
@@ -354,6 +356,9 @@
 
     // ---- 固定處置（換管） ----
     buildDisposals(tubes);
+
+    // ---- 病人資料、照護意願、家屬、決策紀錄 ----
+    await loadProfile();
 
     // 排班、採購、聊天室、傷口…（在下面「其他功能」那一段）
     await loadExtras();
@@ -1172,10 +1177,93 @@
   async function loadFamily() {
     const p = Cloud.patient;
     CareMasterDB.patient = Object.assign({}, CareMasterDB.patient, { name: p.name });
+    await loadProfile();
     const rows = await soft(Cloud.sb.rpc("family_daily", { pid: p.id, days: 7 }));
     CareMasterDB.familyDaily = {};
     (rows || []).forEach(r => { CareMasterDB.familyDaily[r.day] = { sleep: r.sleep, activity: r.activity, foodMl: Number(r.food_ml) || 0 }; });
   }
+
+  /* ======================================================================
+     病人資料、照護意願、家屬、決策紀錄（005 跑過才有；沒跑就顯示「尚未填寫」）
+     首頁兩邊、培雅後台、家屬頁都讀 CareMasterDB 這幾個欄位
+     ====================================================================== */
+  function applyPatientRow(p) {
+    Cloud.patient = Object.assign(Cloud.patient || {}, p);
+    CareMasterDB.patient = Object.assign({}, CareMasterDB.patient, {
+      name: p.name, bed: p.bed_no || "",
+      careLevel: p.care_level || "", nextVisitAt: p.next_visit_at || "",
+      adSigned: !!p.ad_signed, adSignedOn: p.ad_signed_on || "",
+      preferences: Array.isArray(p.care_preferences) ? p.care_preferences : []
+    });
+  }
+  async function loadProfile() {
+    const sb = Cloud.sb, pid = PID(), DB = CareMasterDB;
+    const [pat, members, memories, decisions] = await Promise.all([
+      soft(sb.from("patients").select("*").eq("id", pid).maybeSingle()),
+      soft(sb.from("patient_members").select("user_id, relation, is_primary_contact, profiles(id, display_name, role)").eq("patient_id", pid)),
+      soft(sb.from("family_memories").select("id, relation, body, created_at").eq("patient_id", pid).order("created_at")),
+      soft(sb.from("care_decisions").select("id, decided_at, topic, result, basis").eq("patient_id", pid).order("decided_at", { ascending: false }).limit(20))
+    ]);
+    has.profile = memories !== null;
+    applyPatientRow(pat || Cloud.patient);
+    DB.familyMembers = (members || []).filter(m => m.profiles && m.profiles.role === "family").map(m => ({
+      id: m.user_id, name: m.profiles.display_name, relation: m.relation || "", isPrimary: !!m.is_primary_contact
+    }));
+    DB.familyMemories = (memories || []).map(m => ({ id: m.id, relation: m.relation || "", body: m.body, at: m.created_at }));
+    const reads = decisions && decisions.length
+      ? (await soft(sb.from("care_decision_reads").select("decision_id, user_id").in("decision_id", decisions.map(d => d.id)))) || []
+      : [];
+    DB.careDecisions = (decisions || []).map(d => ({
+      id: d.id, decidedAt: d.decided_at, topic: d.topic, result: d.result || "", basis: d.basis || "",
+      readBy: reads.filter(r => r.decision_id === d.id).map(r => r.user_id)
+    }));
+  }
+  // 寫入：成功回傳 true；005 還沒跑就提醒
+  async function profileWrite(label, fn) {
+    if (!has.profile) { toast("⚠️ 資料庫還沒更新（請先執行 005-patient-profile.sql），這項設定暫時無法儲存"); return false; }
+    try { const ok = await guarded(label, fn); if (ok) await loadProfile(); return ok; }
+    catch (e) { console.error(e); toast(`⚠️ 雲端未儲存：${translateErr(e.message || String(e))}`); return false; }
+  }
+  Cloud.profile = {
+    updatePatient: (f) => profileWrite("病人資料", () => q(Cloud.sb.from("patients").update({
+      care_level: f.careLevel || null, next_visit_at: f.nextVisitAt || null,
+      ad_signed: !!f.adSigned, ad_signed_on: f.adSigned && f.adSignedOn ? f.adSignedOn : null,
+      care_preferences: f.preferences || []
+    }).eq("id", PID()))),
+    addMemory: (m) => profileWrite("家屬回憶", () => q(Cloud.sb.from("family_memories").insert({ patient_id: PID(), relation: m.relation || "", body: m.body }))),
+    deleteMemory: (id) => profileWrite("家屬回憶", () => q(Cloud.sb.from("family_memories").delete().eq("id", id))),
+    addDecision: (d) => profileWrite("決策紀錄", () => q(Cloud.sb.from("care_decisions").insert({
+      patient_id: PID(), decided_at: d.decidedAt || new Date().toISOString(), topic: d.topic, result: d.result || "", basis: d.basis || "" }))),
+    deleteDecision: (id) => profileWrite("決策紀錄", () => q(Cloud.sb.from("care_decisions").delete().eq("id", id))),
+    updateMember: (userId, f) => profileWrite("家庭成員", async () => {
+      if (f.isPrimary) await q(Cloud.sb.from("patient_members").update({ is_primary_contact: false }).eq("patient_id", PID()).neq("user_id", userId));
+      await q(Cloud.sb.from("patient_members").update({ relation: f.relation || null, is_primary_contact: !!f.isPrimary }).eq("patient_id", PID()).eq("user_id", userId));
+    }),
+    // 家屬頁打開最新決策＝已讀（重複記錄會被略過）
+    markRead: async (decisionId) => {
+      if (!has.profile || !decisionId) return;
+      try { await q(Cloud.sb.from("care_decision_reads").upsert({ decision_id: decisionId, user_id: Cloud.me.id }, { onConflict: "decision_id,user_id", ignoreDuplicates: true })); }
+      catch (e) { console.warn("[cloud] 已讀未記錄：", e.message); }
+    },
+    reload: loadProfile
+  };
+  // 別人改了病人資料／家屬／決策 → 重抓這一塊再重畫
+  function subscribeProfile() {
+    const pid = PID();
+    const ch = Cloud.sb.channel(`profile-${pid}-${PAGE}-${Math.random().toString(36).slice(2, 7)}`);
+    const changed = () => {
+      clearTimeout(profileTimer);
+      profileTimer = setTimeout(async () => {
+        try { await loadProfile(); callAll(["renderDashboard", "renderPeiyaDashboard", "renderProfileEditor", "renderFamilyDecision"]); } catch (e) { console.error(e); }
+      }, 600);
+    };
+    ch.on("postgres_changes", { event: "*", schema: "public", table: "patients", filter: `id=eq.${pid}` }, changed);
+    ["patient_members", "family_memories", "care_decisions"].forEach(t =>
+      ch.on("postgres_changes", { event: "*", schema: "public", table: t, filter: `patient_id=eq.${pid}` }, changed));
+    ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "care_decision_reads" }, changed);
+    ch.subscribe();
+  }
+  let profileTimer = null;
 
   /* ======================================================================
      頁面掛鉤
@@ -1217,7 +1305,7 @@
     // 存檔後立刻寫入雲端（不用等下一秒的自動比對）
     ["saveSingleItem", "saveHandoverNote", "toggleTodayTask", "addTaskFromAdmin", "addTodayTaskAdmin", "saveSharedConfig",
       "sendChatMessage", "sendPeiyaChatMessage", "addShoppingItem", "toggleShoppingItem", "saveScheduleForDate", "addStaffAdmin",
-      "toggleStaffActive", "addNewWound", "onWoundStatusChange", "savePeiyaSupplementNote", "addAiTrainingRule", "submitHourAssignmentFromAdmin"].forEach(name => {
+      "toggleStaffActive", "addNewWound", "onWoundStatusChange", "savePeiyaSupplementNote", "addAiTrainingRule", "submitPeiyaAssignment", "applyQuickAdjust", "cancelHourAssignment"].forEach(name => {
       const fn = window[name];
       if (typeof fn !== "function") return;
       window[name] = function () { const r = fn.apply(this, arguments); setTimeout(tick, 0); return r; };
@@ -1306,6 +1394,10 @@
           takeExtraSnapshots();
           syncStaffSlotsToPage();
           callAll(["renderShopping", "renderWoundsList", "syncStaffSlotUI", "renderTodayTasks", "refreshReminderBadge", "renderDisposals"]);
+          if (table === "hour_assignments" && typeof window.applyNewHourAssignments === "function") {
+            window.applyNewHourAssignments();   // 培雅剛指定今天的內容 → 套到時段，下一秒存回去並標成已套用
+            markAppliedAssignments();
+          }
         } else {
           const [cfg, guides] = await Promise.all([
             q(Cloud.sb.from("patient_config").select("config").eq("patient_id", PID()).maybeSingle()),

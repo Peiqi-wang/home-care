@@ -62,7 +62,9 @@ function loadHourData(h) {
   updateWaterSummary(rec.water);
 
   // 牛奶（常規內容 DM 40／D+ 150；固定時段 05／11／14／17／23 由 demo-data.js 的 isRegular 判定）
-  if (rec.milk.isRegular) {
+  if (parseFloat(rec.milk.peiyaAssigned) > 0) {
+    document.getElementById("milkPlanBadge").innerText = `培雅指定: ${rec.milk.peiyaAssigned} c.c.${rec.milk.peiyaAssignedAt ? `（${rec.milk.peiyaAssignedAt} 指定）` : ""}`;
+  } else if (rec.milk.isRegular) {
     document.getElementById("milkPlanBadge").innerText = `常規: DM ${rec.milk.planDM} c.c. + D+ ${rec.milk.planLowRes} c.c.`;
   } else {
     document.getElementById("milkPlanBadge").innerText = `此時段非固定灌食時段（常規內容: DM ${rec.milk.planDM} c.c. + D+ ${rec.milk.planLowRes} c.c.）`;

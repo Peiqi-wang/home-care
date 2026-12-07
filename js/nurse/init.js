@@ -24,10 +24,10 @@ function refreshOverviewStats() {
 // 培雅在「指定測量／攝取數值」選了不是今天的日期時，會先存進 CareMasterDB.pendingHourAssignments 排隊，
 // 等 nurse.html 開啟、系統日期正好走到那一天時，這裡把它們真的寫進當天的 hourlyRecords，並從排隊清單移除
 function applyPendingHourAssignmentsForToday() {
-  if (!CareMasterDB.pendingHourAssignments || CareMasterDB.pendingHourAssignments.length === 0) return;
+  if (!CareMasterDB.pendingHourAssignments || CareMasterDB.pendingHourAssignments.length === 0) return false;
   const todayStr = getTodayDateStr();
   const dueList = CareMasterDB.pendingHourAssignments.filter(p => p.date === todayStr);
-  if (dueList.length === 0) return;
+  if (dueList.length === 0) return false;
   dueList.forEach(p => {
     const rec = CareMasterDB.hourlyRecords[p.hour];
     if (!rec) return;
@@ -35,13 +35,29 @@ function applyPendingHourAssignmentsForToday() {
       rec.water.peiyaAssigned = Number(p.value) || p.value;
       rec.water.peiyaAssignedAt = p.assignedAt;
     } else if (p.type === "milk") {
-      rec.milk.peiyaAssigned = p.value;
+      rec.milk.peiyaAssigned = Number(p.value) || p.value;
       rec.milk.peiyaAssignedAt = p.assignedAt;
+    } else if (p.type === "iv" && rec.iv) {
+      rec.iv.peiyaAssigned = p.value;
+      rec.iv.peiyaAssignedAt = p.assignedAt;
+    } else if (p.type === "meds" && rec.meds) {
+      rec.meds.peiyaAssigned = p.value;
+      rec.meds.peiyaAssignedAt = p.assignedAt;
     } else {
-      rec.peiyaNotice = rec.peiyaNotice ? `${rec.peiyaNotice}\n${p.hour}:00 ${p.value}` : `${p.hour}:00 ${p.value}`;
+      const line = `${p.hour}:00 ${p.value}`;
+      if (!String(rec.peiyaNotice || "").split("\n").includes(line)) rec.peiyaNotice = rec.peiyaNotice ? `${rec.peiyaNotice}\n${line}` : line;
     }
   });
   CareMasterDB.pendingHourAssignments = CareMasterDB.pendingHourAssignments.filter(p => p.date !== todayStr);
+  return true;
+}
+// 培雅在別的裝置剛指定了今天的內容（即時同步收到）→ 套用並重畫
+function applyNewHourAssignments() {
+  if (!applyPendingHourAssignmentsForToday()) return;
+  if (typeof renderTimeline === "function") renderTimeline();
+  if (typeof activeHour !== "undefined" && typeof loadHourData === "function") loadHourData(activeHour);
+  if (typeof refreshReminderBadge === "function") refreshReminderBadge();
+  showToast("培雅指定了新的照護內容，已加到對應時段");
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -51,7 +67,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const backBtn = document.getElementById("backToPeiyaBtn");
     if (backBtn) backBtn.classList.remove("hidden");
   }
-  applyItemCategoryOverrides(); // 0914 會議：培雅後台自行歸類的照護項目分類
   initAdminAssignPanel();       // 從培雅端進來（?admin=1）才顯示「培雅指定任務」面板
   reseedMonthlyTableDates(); // 每月總表：先依「今天」即時回填日期欄，再渲染任何畫面
   refreshDisposalDates(); // 固定處置：先依 lastDate + cycleDays + 今天重新計算，再渲染任何畫面
@@ -96,11 +111,3 @@ document.addEventListener("DOMContentLoaded", () => {
   setInterval(syncStaffSlotUI, 60000);
 });
 
-// 培雅後台的「照護項目歸類」：只改卡片的 data-category，分類按鈕的篩選邏輯完全沿用
-function applyItemCategoryOverrides() {
-  const map = CareMasterDB.itemCategoryOverrides || {};
-  Object.keys(map).forEach(key => {
-    const card = document.querySelector(`.card-item[data-item-key="${key}"]`);
-    if (card && map[key]) card.setAttribute("data-category", map[key]);
-  });
-}

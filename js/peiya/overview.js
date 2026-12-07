@@ -5,12 +5,7 @@
  */
 
 // 剩餘天數顯示文字：避免直接顯示負數（例如「剩 -1 天」），已逾期改用「已逾期 X 天」，當天到期則顯示「今天到期」
-function disposalDaysText(d) {
-  if (typeof d.daysLeft !== "number" || isNaN(d.daysLeft)) return "—";
-  if (d.daysLeft < 0) return `已逾期 ${-d.daysLeft} 天`;
-  if (d.daysLeft === 0) return "今天到期";
-  return `剩 ${d.daysLeft} 天`;
-}
+function disposalDaysText(d) { return CareModel.daysText(d); }
 
 /* ------------------------------------------------------------
    總覽統計
@@ -41,12 +36,13 @@ function renderShiftStatus() {
     return `
     <div class="flex items-center justify-between p-2.5 rounded-xl ${isCurrent ? 'bg-plum-50 border border-plum-200' : 'bg-walnut-50 border border-walnut-100'}">
       <span class="font-mono font-bold ${isCurrent ? 'text-plum-700' : 'text-walnut-500'}">${s.label}</span>
-      <span class="font-bold ${isCurrent ? 'text-plum-800' : 'text-walnut-600'}">${s.nurse}${isCurrent ? ' ・值班中' : ''}</span>
+      <span class="font-bold ${isCurrent ? 'text-plum-800' : 'text-walnut-600'}">${CareModel.onDutyNurse(k)}${isCurrent ? ' ・值班中' : ''}</span>
     </div>`;
   }).join('');
-  document.getElementById("currentNurseLabel").innerText = getNurseForNow();
+  // 「值班中」看排班表（登入後 getNurseForNow 會變成登入的人，不能拿來顯示值班）
+  document.getElementById("currentNurseLabel").innerText = CareModel.onDutyNow();
   document.getElementById("patientNameLabel").innerText = CareMasterDB.patient.name;
-  document.getElementById("chatNurseNameLabel").innerText = getNurseForNow();
+  document.getElementById("chatNurseNameLabel").innerText = CareModel.onDutyNow();
 }
 
 // 總覽頁全部重畫
