@@ -68,7 +68,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (backBtn) backBtn.classList.remove("hidden");
   }
   initAdminAssignPanel();       // 從培雅端進來（?admin=1）才顯示「培雅指定任務」面板
-  reseedMonthlyTableDates(); // 每月總表：先依「今天」即時回填日期欄，再渲染任何畫面
   refreshDisposalDates(); // 固定處置：先依 lastDate + cycleDays + 今天重新計算，再渲染任何畫面
   applyPendingHourAssignmentsForToday(); // 培雅指定給「今天」的測量／攝取數值排隊項目，先套用進今天的紀錄
   syncStaffSlotUI(); // 先依 CareMasterDB.staffSlots 同步三個人員時段，再渲染其餘畫面

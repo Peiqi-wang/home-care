@@ -1,12 +1,12 @@
 /* 護理師端｜匯出返診報告
  *
- * 選好時間區間（本日／本週／本月）後，開一個新分頁產生給醫師看的摘要報告，
+ * 選好起迄日期（預設帶入總表目前的區間）後，開一個新分頁產生給醫師看的摘要報告，
  * 裡面有生命徵象圖表、體液平衡表、用藥與傷口狀況，可以直接列印或存成 PDF。
  */
 
 // 醫院端資料匯出：產生一份精簡的醫師摘要報表（開新分頁，可直接列印/另存 PDF）
 // 匯出前先選時間區間：本日／本週／本月，選好才真正產生報表
-function openExportRangeModal() {
+function openExportRangeModal(preset) {
   document.getElementById("appModalWrap").innerHTML = `
     <div class="fixed inset-0 z-[70] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-walnut-900/40 backdrop-blur-[2px]" id="exportRangeOverlay">
       <div class="w-full max-w-sm bg-white rounded-2xl warm-card-lg overflow-hidden fade-anim">
@@ -18,11 +18,11 @@ function openExportRangeModal() {
           <p class="text-xs text-walnut-600">請選擇報表要呈現的時間區間：</p>
           <div>
             <span class="text-xs text-walnut-500 font-bold block">開始日期</span>
-            <input type="date" id="exportRangeStart" class="w-full mt-1 p-2 border border-walnut-300 rounded-xl font-mono text-sm focus:outline-none">
+            <input type="date" id="exportRangeStart" value="${preset ? preset.start : ""}" max="${getTodayDateStr()}" class="w-full mt-1 p-2 border border-walnut-300 rounded-xl font-mono text-sm focus:outline-none">
           </div>
           <div>
             <span class="text-xs text-walnut-500 font-bold block">結束日期</span>
-            <input type="date" id="exportRangeEnd" class="w-full mt-1 p-2 border border-walnut-300 rounded-xl font-mono text-sm focus:outline-none">
+            <input type="date" id="exportRangeEnd" value="${preset ? preset.end : ""}" max="${getTodayDateStr()}" class="w-full mt-1 p-2 border border-walnut-300 rounded-xl font-mono text-sm focus:outline-none">
           </div>
           <p id="exportRangeHint" class="text-xs text-red-600 font-bold"></p>
           <button onclick="submitExportRange()" class="w-full bg-honey-600 hover:bg-honey-700 text-white text-xs font-bold py-2.5 rounded-xl transition-all">匯出報表</button>
@@ -40,7 +40,7 @@ function closeExportRangeModal() {
 }
 
 // 匯出前的日期檢查：兩個欄位都必填，且開始日期不可晚於結束日期；未通過就不產生報表
-function submitExportRange() {
+async function submitExportRange() {
   const startEl = document.getElementById("exportRangeStart");
   const endEl = document.getElementById("exportRangeEnd");
   const hint = document.getElementById("exportRangeHint");
@@ -57,8 +57,11 @@ function submitExportRange() {
     return;
   }
   if (hint) hint.innerText = "";
+  // 先開分頁（瀏覽器只允許在點擊當下開新視窗），資料補抓完再寫進去
+  const win = window.open("", "_blank");
   closeExportRangeModal();
-  exportDoctorReport(start, end);
+  await CareModel.ensureRange(start);
+  exportDoctorReport(start, end, win);
 }
 
 // 在畫面外用一張暫時的 canvas 依指定時間區間畫圖、輸出成圖片，畫完就銷毀
@@ -92,7 +95,7 @@ function renderOffscreenChart(kind, d) {
 }
 
 // 依使用者選擇的起迄日期產生報表（不再使用本日／本週／本月的固定天數）
-function exportDoctorReport(startDate, endDate) {
+function exportDoctorReport(startDate, endDate, win) {
   if (!startDate || !endDate) { showToast('請選擇開始與結束日期'); return; }
   const rangeLabel = `${startDate} ～ ${endDate}`;
   const p = CareMasterDB.patient;
@@ -107,10 +110,7 @@ function exportDoctorReport(startDate, endDate) {
   const val = (arr, suffix = '') => hasData && arr[lastIdx] !== null && arr[lastIdx] !== undefined ? `${arr[lastIdx]}${suffix}` : '—';
 
   // 體液平衡表：依實際日期篩選每月總表的列，不再用固定天數 slice
-  const recentRows = CareMasterDB.monthlyTable.filter(r => {
-    const ds = getMonthlyRowDateStr(r);
-    return ds && ds >= startDate && ds <= endDate;
-  });
+  const recentRows = CareModel.range(startDate, endDate).filter(CareModel.hasIO).map(r => Object.assign({}, r, { date: r.label }));
 
   // 報表是 HTML，文字要先轉義
   const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -178,7 +178,7 @@ ${recentRows.length
   <div class="no-print"><button onclick="window.print()">列印 / 另存為 PDF</button></div>
 </body></html>`;
 
-  const reportWindow = window.open('', '_blank');
+  const reportWindow = win || window.open('', '_blank');
   if (!reportWindow) { showToast('瀏覽器封鎖了新視窗，請允許彈出視窗後再試一次'); return; }
   reportWindow.document.open();
   reportWindow.document.write(html);

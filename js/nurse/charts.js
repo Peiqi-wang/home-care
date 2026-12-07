@@ -1,175 +1,51 @@
 /* 護理師端｜數據圖表
  *
  * 生命徵象圖（體溫藍、心率紅、呼吸黑，退燒藥用星星標記）、血糖＆胰島素、血氧、舒張壓，
- * 時間區間可選今日／一週／一個月／三個月／半年／自訂。下方是藥物使用頻率圖。
+ * 時間區間用共用的區間選擇器（今日／7 天／30 天／3 個月／半年／1 年／自訂，可往前往後翻）。下方是藥物使用頻率圖。
  */
 
-const CHART_RANGE_KEYS = ['day', 'week', 'month', 'quarter', 'half', 'custom'];
-const CHART_RANGE_DAYS = { day: 1, week: 7, month: 30, quarter: 90, half: 180 };
-
-// 圖表用的小工具：日期轉字串、字串轉日期、加減天數、轉數字
-const chartDateToStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// 圖表用的小工具：日期轉字串、字串轉日期
+const chartDateToStr = (d) => CareModel.ymd(d);
 const chartParseDate = (str) => new Date(String(str) + "T00:00:00");
-const chartAddDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const chartNum = (v) => { const n = parseFloat(v); return isNaN(n) ? null : n; };
 
-// 取某一天的「每日代表值」：今天直接讀 hourlyRecords，其餘日期讀既有 historyByDate，
-// 同一天有多筆時取當日最後一筆實際紀錄；沒有紀錄一律為 null（不補值、不造假）
-function extractDayMetrics(dateStr) {
-  const out = { bt: null, pulse: null, resp: null, sugar: null, spo2: null, bpSystolic: null, bpDiastolic: null, insulin: null };
-  if (dateStr === getTodayDateStr()) {
-    for (let i = 0; i < 24; i++) {
-      const r = CareMasterDB.hourlyRecords[i.toString().padStart(2, "0")];
-      if (!r) continue;
-      if (r.vitals && hasVal(r.vitals.execTime)) {
-        if (hasVal(r.vitals.bt)) out.bt = chartNum(r.vitals.bt);
-        if (hasVal(r.vitals.hr)) out.pulse = chartNum(r.vitals.hr);
-        if (hasVal(r.vitals.rr)) out.resp = chartNum(r.vitals.rr);
-        if (hasVal(r.vitals.spo2)) out.spo2 = chartNum(r.vitals.spo2);
-        if (hasVal(r.vitals.bp)) {
-          const parts = String(r.vitals.bp).split("/");
-          out.bpSystolic = chartNum(parts[0]);
-          out.bpDiastolic = chartNum(parts[1]);
-        }
-      }
-      if (r.glucose && hasVal(r.glucose.execTime)) {
-        if (hasVal(r.glucose.sugar)) out.sugar = chartNum(r.glucose.sugar);
-        if (hasVal(r.glucose.insulin)) out.insulin = chartNum(r.glucose.insulin);
-      }
-    }
-    return out;
-  }
-  (CareMasterDB.historyByDate[dateStr] || []).forEach(e => {
-    const c = String(e.content || "");
-    if (e.itemKey === "vitals") {
-      let m = c.match(/BT\s*([\d.]+)/); if (m) out.bt = chartNum(m[1]);
-      m = c.match(/HR\s*([\d.]+)/); if (m) out.pulse = chartNum(m[1]);
-      m = c.match(/RR\s*([\d.]+)/); if (m) out.resp = chartNum(m[1]);
-      m = c.match(/SpO[₂2]\s*([\d.]+)/); if (m) out.spo2 = chartNum(m[1]);
-      m = c.match(/BP\s*([\d.]+)\s*\/\s*([\d.]+)/);
-      if (m) { out.bpSystolic = chartNum(m[1]); out.bpDiastolic = chartNum(m[2]); }
-    } else if (e.itemKey === "sugar") {
-      let m = c.match(/血糖\s*([\d.]+)/); if (m) out.sugar = chartNum(m[1]);
-      m = c.match(/胰島素\s*([\d.]+)\s*U/i); if (m) out.insulin = chartNum(m[1]);
-    }
-  });
-  return out;
-}
+// 目前選的時間區間（共用的區間選擇器給的 { key, start, end, days }）
+let chartRange = null;
 
-// 依實際日期＋實際紀錄組出長區間資料；完全沒有紀錄的日期不會進入圖表（不硬拉長 history30d）
+// 起迄日期內「有量測紀錄」的每一天（每日代表值＝當天平均，胰島素＝當天總量）；沒紀錄的日期不畫、不補值
 function buildHistorySeries(startStr, endStr) {
-  const keys = ["bt", "pulse", "resp", "sugar", "spo2", "bpSystolic", "bpDiastolic", "insulin"];
+  const keys = CareModel.V_KEYS;
   const res = { labels: [], dates: [] };
   keys.forEach(k => res[k] = []);
   if (!startStr || !endStr) return res;
-  let cur = chartParseDate(startStr);
-  const end = chartParseDate(endStr);
-  let guard = 0;
-  while (cur <= end && guard++ < 800) {
-    const ds = chartDateToStr(cur);
-    const m = extractDayMetrics(ds);
-    if (keys.some(k => m[k] !== null && m[k] !== undefined)) {
-      res.dates.push(ds);
-      res.labels.push(`${cur.getMonth() + 1}/${String(cur.getDate()).padStart(2, "0")}`);
-      keys.forEach(k => res[k].push(m[k]));
-    }
-    cur = chartAddDays(cur, 1);
-  }
+  CareModel.range(startStr, endStr).filter(CareModel.hasVitals).forEach(d => {
+    res.dates.push(d.date); res.labels.push(d.label);
+    keys.forEach(k => res[k].push(d[k]));
+  });
   return res;
 }
 
-// 目前時間區間的起迄日期（供藥物頻率圖與長區間圖共用同一套日期邏輯）
-function getRangeDateBounds(range) {
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  if (range === "custom") {
-    if (!customRangeStartStr || !customRangeEndStr) return null;
-    return { start: customRangeStartStr, end: customRangeEndStr };
-  }
-  const n = CHART_RANGE_DAYS[range] || 30;
-  return { start: chartDateToStr(chartAddDays(today, -(n - 1))), end: chartDateToStr(today) };
-}
-
-// 依目前選擇的時間區間，組出對應的標籤／日期與各項數值陣列
-//   day            → 今天的每小時細部數據（CareMasterDB.chartData 原本的欄位）
-//   week / month   → 近 7／30 天的每日代表值（既有 history30d）
-//   quarter / half / custom → 依實際日期＋實際紀錄（historyByDate + 今天的 hourlyRecords）組成
-function getChartRangeData(range) {
+// 「今日」看每小時；其他區間看每日代表值
+function getChartRangeData(r) {
+  if (!r) return buildHistorySeries(null, null);
   const cd = CareMasterDB.chartData;
-  if (range === "day") {
-    const today = getTodayDateStr();
+  if (r.key === "day" && r.end === getTodayDateStr()) {
     return {
-      labels: cd.hours, dates: cd.hours.map(() => today),
+      labels: cd.hours, dates: cd.hours.map(() => r.end),
       bt: cd.bt, pulse: cd.pulse, resp: cd.resp,
       sugar: cd.sugar, spo2: cd.spo2, bpSystolic: cd.bpSystolic, bpDiastolic: cd.bpDiastolic, insulin: cd.insulin
     };
   }
-  if (range === "week" || range === "month") {
-    const days = range === "week" ? 7 : 30;
-    const h = cd.history30d;
-    const startIdx = h.bt.length - days;
-    const slice = (arr) => arr.slice(startIdx);
-    const today = new Date();
-    const labels = [], dates = [];
-    for (let i = days - 1; i >= 0; i--) {
-      const d = new Date(today);
-      d.setDate(d.getDate() - i);
-      labels.push(`${d.getMonth() + 1}/${d.getDate().toString().padStart(2, "0")}`);
-      dates.push(chartDateToStr(d));
-    }
-    return {
-      labels, dates,
-      bt: slice(h.bt), pulse: slice(h.pulse), resp: slice(h.resp),
-      sugar: slice(h.sugar), spo2: slice(h.spo2),
-      bpSystolic: slice(h.bpSystolic), bpDiastolic: slice(h.bpDiastolic), insulin: slice(h.insulin)
-    };
-  }
-  const bounds = getRangeDateBounds(range);
-  if (!bounds) return buildHistorySeries(null, null);
-  return buildHistorySeries(bounds.start, bounds.end);
-}
-
-// 切換時間區間頁籤：更新按鈕選取樣式，重新畫圖
-function switchChartRange(range) {
-  activeChartRange = range;
-  CHART_RANGE_KEYS.forEach(r => {
-    const btn = document.getElementById(`chartRange-${r}`);
-    if (!btn) return;
-    btn.className = r === range
-      ? "flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-honey-600 text-white font-bold warm-card text-xs"
-      : "flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors text-xs";
-  });
-  const box = document.getElementById("customRangeBox");
-  if (box) { box.classList.toggle("hidden", range !== "custom"); box.classList.toggle("flex", range === "custom"); }
-  const hint = document.getElementById("customRangeHint");
-  if (hint) hint.innerText = (range === "custom" && (!customRangeStartStr || !customRangeEndStr))
-    ? "請選擇開始與結束日期後按套用" : "";
-  renderCharts();
-}
-
-// 自訂區間：開始日期不可晚於結束日期；未通過檢查就不繪圖
-function applyCustomChartRange() {
-  const startEl = document.getElementById("customRangeStart");
-  const endEl = document.getElementById("customRangeEnd");
-  const hint = document.getElementById("customRangeHint");
-  const st = startEl ? startEl.value : "";
-  const en = endEl ? endEl.value : "";
-  if (!st || !en) { if (hint) hint.innerText = "請選擇開始與結束日期"; return; }
-  if (chartParseDate(st) > chartParseDate(en)) {
-    if (hint) hint.innerText = "開始日期不可晚於結束日期";
-    showToast("開始日期不可晚於結束日期");
-    return;
-  }
-  if (hint) hint.innerText = "";
-  customRangeStartStr = st;
-  customRangeEndStr = en;
-  activeChartRange = "custom";
-  renderCharts();
+  return buildHistorySeries(r.start, r.end);
 }
 
 // 圖表頁第一次打開時跑這個
 function initCharts() {
   refreshMedNameSelectors();
-  renderCharts();
+  CareModel.rangePicker("chartRangePicker", {
+    presets: ["day", "7", "30", "90", "180", "365", "custom"], value: "day",
+    onChange: r => { chartRange = r; renderCharts(); }
+  });
 }
 
 // ===== 藥物紀錄：只使用「實際出現過的藥物名稱」，不新增任何藥物類別欄位 =====
@@ -234,7 +110,8 @@ const toggleChartEmpty = (id, isEmpty) => {
 // 把所有圖表重新畫一遍
 function renderCharts() {
   refreshMedNameSelectors();
-  const d = getChartRangeData(activeChartRange);
+  const d = getChartRangeData(chartRange);
+  const hourly = !!(chartRange && chartRange.key === "day" && chartRange.end === getTodayDateStr());
   const isEmpty = !d.labels || d.labels.length === 0;
   ["vitalsChartEmpty", "glucoseInsulinChartEmpty", "spo2ChartEmpty", "diastolicChartEmpty"]
     .forEach(id => toggleChartEmpty(id, isEmpty));
@@ -259,7 +136,7 @@ function renderCharts() {
     if (bt === null || bt === undefined) return null;
     const hit = medEvents.some(ev => {
       if (ev.name !== feverMedName) return false;
-      if (activeChartRange === "day") return ev.date === d.dates[i] && String(ev.time).slice(0, 2) === String(lb).slice(0, 2);
+      if (hourly) return ev.date === d.dates[i] && String(ev.time).slice(0, 2) === String(lb).slice(0, 2);
       return ev.date === d.dates[i];
     });
     return hit ? bt : null;
@@ -323,7 +200,7 @@ function renderMedFreqChart() {
   if (medFreqChartInstance) { medFreqChartInstance.destroy(); medFreqChartInstance = null; }
   const sel = document.getElementById("medFreqSelect");
   const name = sel ? sel.value : "";
-  const bounds = getRangeDateBounds(activeChartRange);
+  const bounds = chartRange;
   const events = name && bounds
     ? collectMedicationEvents().filter(e => e.name === name && e.date >= bounds.start && e.date <= bounds.end)
     : [];

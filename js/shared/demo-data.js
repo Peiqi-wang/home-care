@@ -552,7 +552,7 @@ CareMasterDB.aiTrainingRules = [
 
 /* ==========================================================================
  * 19. 歷史照護紀錄種子資料（historyByDate）
- *     為「過去 30 天」（不含今天，今天一律由 hourlyRecords 即時同步）
+ *     為「過去 180 天」（不含今天，今天一律由 hourlyRecords 即時同步）
  *     產生具備完整欄位（date/time/type/category/content/operator/source/itemKey）
  *     的示範歷史紀錄，讓培雅端的日曆／每日摘要／時間軸一開啟就能看到真實資料，
  *     不必等待護理師實際輸入使用日期字串作種子的可重現亂數，同一天結果一致
@@ -571,7 +571,7 @@ CareMasterDB.aiTrainingRules = [
   // 日期字串
   const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-  for (let offset = -30; offset <= -1; offset++) {
+  for (let offset = -180; offset <= -1; offset++) {
     const d = new Date(today);
     d.setDate(d.getDate() + offset);
     const dateStr = fmt(d);
@@ -732,3 +732,32 @@ CareMasterDB.phoneButtonHtml = function (name, phone) {
   }
   return `<button type="button" class="${cls} bg-walnut-50 text-walnut-300" title="尚未設定電話" aria-label="尚未設定電話" onclick="showToast('尚未設定電話（電話由培雅在「排班」頁填寫）')"><i data-lucide="phone-off" class="w-4 h-4"></i></button>`;
 };
+
+/* ==========================================================================
+ * 每日數值（CareMasterDB.daily）：圖表、表格、風險評估共用的唯一來源
+ *   近 30 天用上面 history30d／monthlyTable 的示範數字；
+ *   更早到半年前用同一組數字循環加一點變化，讓「3 個月」「半年」也看得到東西
+ *   今天不放這裡：一律由 CareModel 從每小時紀錄即時算
+ * ========================================================================== */
+(function seedDaily() {
+  const h = CareMasterDB.chartData.history30d, mt = CareMasterDB.monthlyTable;
+  const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const n = h.bt.length;
+  const daily = {};
+  let earliest = null;
+  for (let back = 1; back <= 180; back++) {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - back);
+    const idx = ((n - 1 - back) % n + n) % n;
+    const cycle = back <= n - 1 ? 0 : 1;               // 0＝近 30 天（原數字），1＝更早（循環加變化）
+    const wob = (v, amp, dp) => v == null ? null : (cycle === 0 ? v : Number((v + Math.sin(back * 1.7 + amp) * amp).toFixed(dp || 0)));
+    const io = mt[idx] || {};
+    daily[fmt(d)] = {
+      bt: wob(h.bt[idx], 0.2, 1), pulse: wob(h.pulse[idx], 4), resp: wob(h.resp[idx], 1), spo2: Math.min(100, wob(h.spo2[idx], 1)),
+      bpSystolic: wob(h.bpSystolic[idx], 6), bpDiastolic: wob(h.bpDiastolic[idx], 4), sugar: wob(h.sugar[idx], 10), insulin: h.insulin[idx],
+      water: wob(io.water, 30), milk: wob(io.milk, 20), ivf: wob(io.ivf, 80), u: wob(io.u, 60), s: wob(io.s, 20), drain: null
+    };
+    earliest = fmt(d);
+  }
+  CareMasterDB.daily = daily;
+  CareMasterDB.dailyFrom = earliest;
+})();

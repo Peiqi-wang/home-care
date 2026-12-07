@@ -200,7 +200,7 @@ function generateAiResponse(question) {
       if (g.high || g.low) parts.push(`其中 ${g.high ? `${g.high} 筆 ≥ 140` : ""}${g.high && g.low ? "、" : ""}${g.low ? `${g.low} 筆 ≤ 70` : ""}，建議依醫囑持續追蹤。`);
     }
   } else if (question.includes("水分") || (question.includes("水") && !question.includes("水腫"))) {
-    const days = (CareMasterDB.monthlyTable || []).slice(-7).filter(r => (r.water || 0) + (r.milk || 0) + (r.ivf || 0) + (r.u || 0) + (r.s || 0) > 0);
+    const days = CareModel.lastDays(7).filter(CareModel.hasIO).map(r => Object.assign({}, r, { date: r.label }));
     if (!days.length) parts.push("近 7 天沒有攝取紀錄。");
     else {
       const water = days.map(r => r.water || 0);

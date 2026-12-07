@@ -99,35 +99,55 @@ function renderRiskCards(containerId, limit) {
 function renderRiskAlerts() { renderRiskCards("riskAlertContainer"); }
 function renderRiskPreview() { if (document.getElementById("overviewRiskList")) renderRiskCards("overviewRiskList", 2); }
 
-// 血糖分析圖
+// 血糖分析：可選時間區間；「今日」看每小時，其他區間看每天平均
+let glucoseRange = null, glucoseChartInstance = null;
 function renderGlucoseAnalysis() {
-  const cd = CareMasterDB.chartData;
-  new Chart(document.getElementById("glucoseChart").getContext("2d"), {
+  if (!glucoseRange) {
+    if (!window.__gluPicker) window.__gluPicker = CareModel.rangePicker("glucoseRangePicker", {
+      presets: ["day", "7", "30", "90", "180", "custom"], value: "day",
+      onChange: r => { glucoseRange = r; renderGlucoseAnalysis(); }
+    });
+    return;
+  }
+  const r = glucoseRange;
+  const hourly = r.key === "day" && r.end === getTodayDateStr();
+  let labels, sugar, insulin;
+  if (hourly) {
+    const cd = CareMasterDB.chartData;
+    labels = cd.hours; sugar = cd.sugar; insulin = cd.insulin;
+  } else {
+    const days = CareModel.range(r.start, r.end);
+    labels = days.map(d => d.label); sugar = days.map(d => d.sugar); insulin = days.map(d => d.insulin);
+  }
+  if (glucoseChartInstance) { glucoseChartInstance.destroy(); glucoseChartInstance = null; }
+  glucoseChartInstance = new Chart(document.getElementById("glucoseChart").getContext("2d"), {
     type: 'line',
-    data: { labels: cd.hours, datasets: [
-      { label: '血糖 GLU-AC', data: cd.sugar, borderColor: '#9C5768', backgroundColor: 'rgba(156,87,104,.12)', fill: true, tension: 0.3, yAxisID: 'y' },
-      { label: '胰島素 (U)', data: cd.insulin, borderColor: '#B5563F', tension: 0.3, yAxisID: 'y1' }
+    data: { labels, datasets: [
+      { label: hourly ? '血糖 GLU-AC' : '血糖（每日平均）', data: sugar, borderColor: '#9C5768', backgroundColor: 'rgba(156,87,104,.12)', fill: true, tension: 0.3, spanGaps: true, pointRadius: labels.length > 31 ? 0 : 3, yAxisID: 'y' },
+      { label: hourly ? '胰島素 (U)' : '胰島素（每日總量 U）', data: insulin, borderColor: '#B5563F', tension: 0.3, spanGaps: true, pointRadius: labels.length > 31 ? 0 : 3, yAxisID: 'y1' }
     ]},
     options: {
       responsive: true, maintainAspectRatio: false,
       scales: { y: { position: 'left' }, y1: { position: 'right', grid: { drawOnChartArea: false } } }
     }
   });
-  const g = CareModel.glucoseSummary();
+  const g = CareModel.glucoseSummary(r);
   const box = document.getElementById("glucoseAnalysisBox");
+  const title = hourly ? "今日數據摘要" : "區間數據摘要";
+  const unitWord = hourly ? "筆" : "天";
   if (!g.has) {
-    box.innerHTML = `<p class="font-bold text-walnut-800 mb-1.5">今日數據摘要</p><p>今天還沒有血糖紀錄。</p>
+    box.innerHTML = `<p class="font-bold text-walnut-800 mb-1.5">${title}</p><p>${hourly ? "今天還沒有血糖紀錄。" : "這段期間沒有血糖紀錄。"}</p>
       <p class="mt-1">胰島素累積施打：<b>${g.insulin} U</b></p>`;
     return;
   }
-  // AI 觀察：只描述今天實際的數字，不推測沒記錄的事
+  // AI 觀察：只描述實際的數字，不推測沒記錄的事
   const obs = [];
-  if (g.low) obs.push(`有 ${g.low} 筆 ≤ 70 mg/dL，請留意低血糖`);
-  if (g.high) obs.push(`有 ${g.high} 筆 ≥ 140 mg/dL，最高 ${g.max} mg/dL${g.maxAt ? `（${g.maxAt}）` : ""}`);
-  if (!obs.length) obs.push("今天的數值都在 70～140 mg/dL 之間");
+  if (g.low) obs.push(`有 ${g.low} ${unitWord} ≤ 70 mg/dL，請留意低血糖`);
+  if (g.high) obs.push(`有 ${g.high} ${unitWord} ≥ 140 mg/dL，最高 ${g.max} mg/dL${g.maxAt ? `（${g.maxAt}）` : ""}`);
+  if (!obs.length) obs.push(`${hourly ? "今天的數值" : "每日平均"}都在 70～140 mg/dL 之間`);
   box.innerHTML = `
-    <p class="font-bold text-walnut-800 mb-1.5">今日數據摘要（共 ${g.count} 筆）</p>
+    <p class="font-bold text-walnut-800 mb-1.5">${title}（${hourly ? `共 ${g.count} 筆` : `${g.count} 天有紀錄，數值為每日平均`}）</p>
     <p>血糖：最高 <b class="text-red-600">${g.max}</b>／最低 <b class="text-honey-700">${g.min}</b>／平均 <b>${g.avg}</b></p>
-    <p class="mt-1">胰島素累積施打：<b>${g.insulin} U</b></p>
+    <p class="mt-1">胰島素累積施打：<b>${Math.round(g.insulin * 10) / 10} U</b></p>
     <p class="mt-2 pt-2 border-t border-walnut-200 text-walnut-500">AI 觀察：${obs.join("；")}。建議持續依既有醫囑追蹤，不提供劑量建議。</p>`;
 }
