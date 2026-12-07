@@ -657,11 +657,12 @@ CareMasterDB.ivPresetOptions = ["白蛋白", "抗生素"];
 CareMasterDB.peiyaMedications = [];
 CareMasterDB.extraSymptomOptions = [];
 CareMasterDB.itemCategoryOverrides = {};
+CareMasterDB.milkNote = "灌食前先反抽，DM 用溫水化開";   // 培雅寫給護理師的牛奶備註
 CareMasterDB.supervisorPhone = "0912-000-000";   // 培雅（照護主管）的電話，照護團隊撥號用
 
 const CareShared = {
   KEY: "homecare_shared_config_v1",
-  FIELDS: ["houseworks", "ivPresetOptions", "peiyaMedications", "extraSymptomOptions", "itemCategoryOverrides", "supervisorPhone"],
+  FIELDS: ["houseworks", "ivPresetOptions", "peiyaMedications", "extraSymptomOptions", "itemCategoryOverrides", "supervisorPhone", "milkNote"],
   load() {
     try {
       const saved = JSON.parse(localStorage.getItem(this.KEY) || "{}");

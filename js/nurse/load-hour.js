@@ -79,6 +79,7 @@ function loadHourData(h) {
   document.getElementById("milkExecTime").value = rec.milk.execTime || `${h}:15`;
   syncMilkSameAsPlanUI(rec);   // 依已儲存的 actualDM／actualLowRes 決定勾選狀態，不覆蓋既有紀錄
   updateMilkSummary(rec.milk);
+  renderMilkPeiyaNote();
 
   // 藥物清單＋備註
   renderMedsListForHour(h);
@@ -249,4 +250,13 @@ function loadHourData(h) {
   syncExecTimePickers(h);
 
   lucide.createIcons();
+}
+
+// 培雅在後台寫的牛奶備註，顯示在牛奶卡片標題下
+function renderMilkPeiyaNote() {
+  const el = document.getElementById("milkPeiyaNote");
+  if (!el) return;
+  const note = String(CareMasterDB.milkNote || "").trim();
+  el.textContent = note ? `培雅備註：${note}` : "";
+  el.classList.toggle("hidden", !note);
 }

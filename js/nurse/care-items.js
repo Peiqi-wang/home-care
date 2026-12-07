@@ -110,10 +110,11 @@ function renderHourCareItems(hour) {
 const CATEGORY_HEADING = {
   full:   "📋 全部照護項目",
   meds:   "💊 給藥",
+  intake: "🥛 水跟牛奶",
   vitals: "❤️ 生命徵象",
   output: "🚽 排泄引流 (尿/便/引流)",
   sleep:  "🛏️ 睡眠",
-  mental: "🧠 精神活動",
+  mental: "🧠 精神狀態",
   care:   "🧼 身體日常 (翻身/清潔/傷口/胸腔)",
   note:   "📝 備註"
 };
@@ -151,7 +152,7 @@ function updateSectionHeading() {
 // 6-4. 類別過濾：「目前需執行」只看時段，其餘頁籤（全部照護項目／各分類）直接列出符合的項目，不再多包一層收合區塊
 function filterCategory(cat) {
   activeCategory = cat;
-  ['all', 'full', 'meds', 'vitals', 'output', 'sleep', 'mental', 'care', 'note'].forEach(c => {
+  ['all', 'full', 'meds', 'intake', 'vitals', 'output', 'sleep', 'mental', 'care', 'note'].forEach(c => {
     const btn = document.getElementById(`cat-${c}`);
     if (!btn) return;
     if (c === cat) {
