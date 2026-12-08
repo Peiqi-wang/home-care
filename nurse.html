@@ -23,7 +23,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/shared/demo-data.js"></script>
+  <script src="js/shared/offline-queue.js"></script>
   <script src="js/shared/cloud-sync.js"></script>
+  <script src="js/shared/push.js"></script>
   <script src="js/shared/care-model.js"></script>
 
   <script src="js/shared/tailwind-theme.js"></script>
@@ -116,6 +118,11 @@
         </div>
       </div>
 
+      <!-- 手機通知：iPhone／iPad 加到主畫面後，App 關著也會在通知列跳出（聊天、異常、臨時指定、到點提醒） -->
+      <button type="button" data-push-btn onclick="PushSetup.enable()" class="relative w-10 h-10 rounded-2xl bg-white border border-honey-200 flex items-center justify-center text-walnut-600 hover:bg-honey-50 warm-card transition-all" title="開啟手機通知" aria-label="手機通知">
+        <i data-lucide="bell-ring" class="w-[18px] h-[18px]"></i>
+        <span data-push-dot class="absolute w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-white" style="top:-2px;right:-2px"></span>
+      </button>
       <!-- 測試用：模擬培雅傳一則訊息進來，一次驗證未讀紅點＋裝置通知中心有沒有正常跳出 -->
       <button onclick="testDeviceNotification()" class="hidden sm:flex w-10 h-10 rounded-2xl bg-white border border-honey-200 flex items-center justify-center text-walnut-600 hover:bg-honey-50 warm-card transition-all" title="測試通知（模擬培雅傳訊息進來）">
         <i data-lucide="flask-conical" class="w-[18px] h-[18px]"></i>

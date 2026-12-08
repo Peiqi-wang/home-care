@@ -26,14 +26,23 @@ const sb = window.supabase && window.supabase.createClient(SB_URL, SB_KEY, { aut
 async function routeByRole(userId) {
   const { data: prof, error } = await sb.from("profiles").select("role, display_name").eq("id", userId).maybeSingle();
   if (error) throw error;
-  if (!prof || prof.role === "pending") {
+  const { data: eff } = await sb.rpc("my_role");
+  if (!prof || prof.role === "pending" || eff === "pending") {
     await sb.auth.signOut();
-    throw new Error("帳號尚未開通，請管理者幫你開通");
+    throw new Error("帳號尚未開通或已停用，請聯絡培雅");
   }
   show(`歡迎，${prof.display_name}！正在進入…`, "ok");
   const home = { admin: "peiya.html", nurse: "nurse.html", family: "family.html" }[prof.role] || "nurse.html";
   const allowedNext = prof.role === "admin" ? ["peiya.html", "nurse.html"] : prof.role === "nurse" ? ["nurse.html"] : [];
   location.replace(next && allowedNext.includes(next) ? next : home);
+}
+
+// 已經登入過（例如從手機主畫面的圖示打開）就直接帶到對應的頁面
+if (sb && !next) {
+  sb.auth.getSession().then(async ({ data }) => {
+    if (!data.session) return;
+    try { await routeByRole(data.session.user.id); } catch (err) { show(err.message || String(err), "err"); }
+  });
 }
 
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -46,7 +55,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   btn.disabled = true; btn.textContent = "登入中…";
   try {
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(/Invalid login/i.test(error.message) ? "Email 或密碼錯誤" : /not confirmed/i.test(error.message) ? "這個帳號還沒完成 Email 驗證" : error.message);
+    if (error) throw new Error(/Invalid login/i.test(error.message) ? "Email 或密碼錯誤" : /not confirmed/i.test(error.message) ? "這個帳號還沒完成 Email 驗證" : /banned/i.test(error.message) ? "這個帳號已停用（離職），如需復職請聯絡培雅" : error.message);
     await routeByRole(data.user.id);
   } catch (err) {
     show(err.message || String(err), "err");
