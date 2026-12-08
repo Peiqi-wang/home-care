@@ -444,6 +444,19 @@
       </ul>` : ""}`;
   }
 
+  // 「和培雅／值班護理師討論」：打開聊天室，把決策節點的內容先帶進輸入框（自己可以改完再送出）
+  function discussDecision(px) {
+    const nurse = px === "dash";
+    const drawer = $(nurse ? "chatDrawer" : "peiyaChatDrawer");
+    const toggle = window[nurse ? "toggleChatDrawer" : "togglePeiyaChatDrawer"];
+    if (drawer && drawer.classList.contains("hidden") && typeof toggle === "function") toggle();
+    const input = $(nurse ? "chatInput" : "peiyaChatInput");
+    if (!input) return;
+    const n = decisionNode();
+    if (n.active && !input.value.trim()) input.value = `【決策討論】${n.reason}請問接下來要怎麼安排？`;
+    input.focus();
+  }
+
   function renderValues(px) {
     const p = DB().patient || {};
     const prefs = p.preferences || [];
@@ -556,6 +569,6 @@
     risks, decisionNode, keyAlerts, glucoseSummary, latestDecision,
     V_KEYS, IO_KEYS, IO_ITEMS, dailyValue, ioField, toNum, pureNum, dayStats, todayStats, range, lastDays, ensureRange, addDays, todayDate,
     hasVitals, hasIO, intakeOf, outputOf, rangePicker, rangeBounds,
-    renderDashboardCommon, bindNames, renderProfile, renderValues, renderFamily, renderDecisionNode
+    renderDashboardCommon, bindNames, renderProfile, renderValues, renderFamily, renderDecisionNode, discussDecision
   };
 })();
