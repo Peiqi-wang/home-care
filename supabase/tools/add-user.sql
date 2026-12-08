@@ -22,5 +22,11 @@ begin
   on conflict (id) do update set display_name = excluded.display_name, role = excluded.role;
   insert into public.patient_members (patient_id, user_id) values (pid, uid)
   on conflict (patient_id, user_id) do nothing;
+  -- 護理師同時放進人員名單（姓名從帳號來，排班選得到）
+  if user_role = 'nurse' then
+    insert into public.staff_roster (patient_id, profile_id)
+    select pid, uid where not exists (
+      select 1 from public.staff_roster where patient_id = pid and profile_id = uid and removed_at is null);
+  end if;
   raise notice '已將 % 設為 %，並指派給 %', user_name, user_role, patient_name;
 end $$;

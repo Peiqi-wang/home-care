@@ -213,7 +213,6 @@ const CareMasterDB = {
   //       每一次培雅調整都往陣列後面累加，永遠不覆蓋前一次的調整；
   //       聊天訊息（chatMessages）只負責對話，正式的調整來源是這個陣列
   //       欄位：{ timestamp, date, targetTime, type, itemKey, content, previousValue, newValue, adjustedBy }
-  peiyaAdjustmentHistory: [],
 
   // 15. 歷史照護紀錄（第 37 項）以 YYYY-MM-DD 為索引，方便未來直接改成後端查詢
   //     { "2026-08-31": [ { date, time, type, category, content, operator, source, itemKey } ] }
@@ -679,18 +678,16 @@ CareMasterDB.aiTrainingRules = [
      ivPresetOptions     IV 點滴選項（護理師端公版只有「其他」，其餘由培雅新增，例如白蛋白、抗生素）
      peiyaMedications    培雅設定的藥物與給藥時間 { name, freq, hours[], addedByPeiya:true }
      extraSymptomOptions 培雅新增的症狀項目 { key, label, type:"count"|"time" }
-     itemCategoryOverrides 照護項目歸類 { itemKey: category }
    ========================================================================== */
 CareMasterDB.ivPresetOptions = ["白蛋白", "抗生素"];
 CareMasterDB.peiyaMedications = [];
 CareMasterDB.extraSymptomOptions = [];
-CareMasterDB.itemCategoryOverrides = {};
 CareMasterDB.milkNote = "灌食前先反抽，DM 用溫水化開";   // 培雅寫給護理師的牛奶備註
 CareMasterDB.supervisorPhone = "0912-000-000";   // 培雅（照護主管）的電話，照護團隊撥號用
 
 const CareShared = {
   KEY: "homecare_shared_config_v1",
-  FIELDS: ["houseworks", "ivPresetOptions", "peiyaMedications", "extraSymptomOptions", "itemCategoryOverrides", "supervisorPhone", "milkNote"],
+  FIELDS: ["houseworks", "ivPresetOptions", "peiyaMedications", "extraSymptomOptions", "supervisorPhone", "milkNote"],
   load() {
     try {
       const saved = JSON.parse(localStorage.getItem(this.KEY) || "{}");
