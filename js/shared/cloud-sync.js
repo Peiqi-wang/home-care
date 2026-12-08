@@ -98,6 +98,9 @@
     setInterval(tick, 1000);
     origAdd("visibilitychange", () => { if (document.visibilityState === "hidden") tick(); });
     subscribeRealtime();
+    window.addEventListener("online", () => { flushOffline(); tick(); });
+    window.addEventListener("offline", () => setPill("err", "沒有網路：照護紀錄會先存在這台裝置，有網路自動送出"));
+    if (offlineCount()) scheduleOfflineFlush();
     if (!IS_FRAME) subscribeProfile();
     if (!IS_FRAME) setPill("ok", `雲端同步中・${Cloud.me.display_name}`);
   }
@@ -110,10 +113,12 @@
       const prof = await q(Cloud.sb.from("profiles").select("id, display_name, role").eq("id", uid).maybeSingle());
       if (!prof) return goLogin("找不到帳號資料");
       Cloud.me = prof;
-      if (prof.role === "pending") return goLogin("帳號尚未開通，請管理者指定角色");
+      if (prof.role === "pending" || await isDisabled()) return goLogin("帳號尚未開通或已停用，請聯絡培雅");
       if (PAGE === "peiya.html" && prof.role !== "admin") { location.replace("nurse.html"); return; }
       if (PAGE === "nurse.html" && prof.role === "family") { location.replace("family.html"); return; }
 
+      // 上次沒網路時暫存在這台裝置的紀錄，先送出去，等一下載入的資料才會包含它們
+      if (offlineCount()) await flushOffline();
       const pats = await q(Cloud.sb.from("patients").select("*").is("archived_at", null).order("created_at").limit(1));
       if (!pats.length) throw new Error("目前沒有可存取的病人資料（請管理者先建立病人資料，或把你指派給病人）");
       Cloud.patient = pats[0];
@@ -125,6 +130,15 @@
       Cloud.lastError = e;
       await domReady;
       document.documentElement.classList.remove("cloud-loading");
+      if (OfflineQueue.isNetworkError(e)) {
+        // 沒有網路：告訴使用者還有幾筆沒送，網路一回來就自動重新整理（重新整理時會先補送）
+        const n = OfflineQueue.list(Cloud.me && Cloud.me.id).length;
+        document.body.innerHTML = `<div style="max-width:520px;margin:15vh auto;padding:24px;font:15px/1.7 system-ui,sans-serif;color:#5B4636">
+          <h2 style="font-size:18px;font-weight:800;margin-bottom:8px">目前沒有網路</h2>
+          <p>${n ? `這台裝置還有 <b>${n}</b> 筆照護紀錄沒送出，資料都還在，` : ""}連上網路後會自動重新整理${n ? "並送出" : ""}。</p></div>`;
+        window.addEventListener("online", () => location.reload());
+        return;
+      }
       document.body.innerHTML = `<div style="max-width:520px;margin:15vh auto;padding:24px;font:15px/1.7 system-ui,sans-serif;color:#5B4636">
         <h2 style="font-size:18px;font-weight:800;margin-bottom:8px">無法載入雲端資料</h2>
         <p>${esc(e.message || e)}</p>
@@ -162,6 +176,19 @@
   // 只接受純數字；時間轉成幾點幾分
   function pureNum(v) { const s = String(v == null ? "" : v).trim(); return /^\d+(\.\d+)?$/.test(s) ? Number(s) : null; }
   function localHm(iso) { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+
+  // 這個帳號是不是被培雅改成離職了（資料庫說是 pending 就是不能用）
+  async function isDisabled() {
+    const { data, error } = await Cloud.sb.rpc("my_role");
+    return !error && data === "pending";
+  }
+  // 存檔被拒絕時看看是不是已經離職，是的話登出
+  async function kickIfDisabled() {
+    if (!(await isDisabled())) return false;
+    try { await Cloud.sb.auth.signOut(); } catch (e) {}
+    goLogin("這個帳號已停用（離職），如需復職請聯絡培雅");
+    return true;
+  }
 
   // 沒登入或登入過期，送回登入頁
   function goLogin(msg) {
@@ -614,9 +641,14 @@
     setPill("saving", "儲存中…");
     try { await fn(); setPill("ok", `已儲存到雲端・${label}`); return true; }
     catch (e) {
+      if (e.offline) {
+        setPill("err", `沒有網路，已先存在這台裝置（${offlineCount()} 筆），有網路會自動送出`);
+        return true;
+      }
       const msg = e.message || String(e);
       // 資料庫拒絕（例如數值超出合理範圍）→ 不再重試，直接提醒
       if (/violates|invalid input|check constraint|permission denied|row-level security|超出合理範圍/i.test(msg)) {
+        if (/row-level security|permission denied/i.test(msg) && await kickIfDisabled()) return false;
         setPill("err", `雲端拒絕儲存（${label}）：${translateErr(msg)}`);
         toast(`⚠️ 雲端未儲存：${translateErr(msg)}`);
         return true;
@@ -660,8 +692,51 @@
       if (v && typeof v === "object" && !Array.isArray(v)) delete v.operator;
       data.rec[f] = v;
     });
-    await q(Cloud.sb.rpc("save_care_record", { p_patient: PID(), p_item: itemKey, p_at: slotIso(dateStr, hh), p_data: data }));
+    const args = { p_patient: PID(), p_item: itemKey, p_at: slotIso(dateStr, hh), p_data: data };
+    // 先在這台裝置留一份，送成功才刪；沒網路就留著等一下自動補送
+    const qid = `${Cloud.me.id}|${args.p_patient}|${itemKey}|${args.p_at}`;
+    OfflineQueue.put(qid, { user: Cloud.me.id, label: `${hh}:00 ${itemLabel(itemKey)}`, args });
+    try {
+      await q(Cloud.sb.rpc("save_care_record", args));
+    } catch (e) {
+      if (OfflineQueue.isNetworkError(e)) { scheduleOfflineFlush(); throw Object.assign(new Error("offline"), { offline: true }); }
+      OfflineQueue.remove(qid);
+      throw e;
+    }
+    OfflineQueue.remove(qid);
   }
+
+  // 把這台裝置暫存的紀錄送上雲端（載入時、恢復網路時、每 30 秒）
+  let flushing = null, flushTimer = null;
+  function offlineCount() { return Cloud.me ? OfflineQueue.list(Cloud.me.id).length : 0; }
+  function scheduleOfflineFlush() {
+    if (!flushTimer) flushTimer = setInterval(() => { if (offlineCount()) flushOffline(); else { clearInterval(flushTimer); flushTimer = null; } }, 30000);
+  }
+  async function flushOffline() {
+    if (flushing) return flushing;
+    flushing = (async () => {
+      let sent = 0;
+      for (const item of OfflineQueue.list(Cloud.me.id)) {
+        try {
+          await q(Cloud.sb.rpc("save_care_record", item.args));
+          OfflineQueue.remove(item.id); sent++;
+        } catch (e) {
+          if (OfflineQueue.isNetworkError(e)) break;
+          OfflineQueue.remove(item.id);
+          toast(`⚠️ 暫存的紀錄（${item.label || "照護紀錄"}）雲端沒有收下：${translateErr(e.message || String(e))}`);
+        }
+      }
+      const left = offlineCount();
+      if (sent && released) {
+        setPill(left ? "err" : "ok", left ? `已補送 ${sent} 筆，還有 ${left} 筆等網路` : `恢復連線，已補送 ${sent} 筆暫存紀錄`);
+        if (!left) toast(`✅ 已補送 ${sent} 筆暫存在這台裝置的紀錄`);
+      }
+      if (left) scheduleOfflineFlush();
+      return sent;
+    })();
+    try { return await flushing; } finally { flushing = null; }
+  }
+  Cloud.flushOffline = flushOffline;
 
   // ---- 待辦／任務 ----
   const taskIdMap = {};   // 本地 id → 資料庫 uuid
@@ -837,8 +912,9 @@
       DB.staffProfiles = live.filter(r => r.role === "nurse").map(r => ({
         id: r.id, dbId: r.id, profileId: r.profile_id || null, name: rosterById[r.id].displayName, phone: r.phone || "", active: r.active
       }));
+      // 被培雅刪掉的人（名單上有已移除的那一筆）不要自動補回來，不然又能登入
       (Cloud.nurseMembers || []).forEach(m => {
-        if (!DB.staffProfiles.some(p => p.profileId === m.id)) DB.staffProfiles.push({ id: "st-" + m.id, profileId: m.id, name: m.display_name, phone: "", active: true });
+        if (!roster.some(r => r.profile_id === m.id)) DB.staffProfiles.push({ id: "st-" + m.id, profileId: m.id, name: m.display_name, phone: "", active: true });
       });
       DB.staffList = DB.staffProfiles.map(p => p.name);
     }
@@ -897,6 +973,8 @@
         if (row && Array.isArray(row.items)) DB[OPTION_LISTS[key]] = row.items;
         else if (key !== "ointments") DB[OPTION_LISTS[key]] = [];
       });
+      const plan = opts.find(o => o.list_key === "regularPlan");
+      if (plan && plan.items && !Array.isArray(plan.items)) applyRegularPlan(plan.items);
     }
 
     // ---- 傷口與每次塗藥紀錄（新的在前面） ----
@@ -1066,6 +1144,26 @@
     return old ? old.id : null;
   }
 
+  // 常規水量、牛奶時段以資料庫為準（option_lists 的 regularPlan；到點推播也讀這一份）
+  function applyRegularPlan(plan) {
+    const water = plan.water || {}, milk = Array.isArray(plan.milk) ? plan.milk : [];
+    Object.keys(CareMasterDB.hourlyRecords).forEach(h => {
+      const rec = CareMasterDB.hourlyRecords[h];
+      if (rec.water) rec.water.plan = Number(water[h]) > 0 ? Number(water[h]) : null;
+      if (rec.milk) {
+        rec.milk.isRegular = milk.includes(h);
+        if (plan.milkDM != null) rec.milk.planDM = plan.milkDM;
+        if (plan.milkLowRes != null) rec.milk.planLowRes = plan.milkLowRes;
+      }
+    });
+  }
+
+  // 以前刪掉、有登入帳號的人，用名字找回帳號
+  function removedProfileByName(name) {
+    const r = Object.values(rosterById).find(x => x.removed_at && x.profile_id && x.role === "nurse" && x.displayName === name);
+    return r ? r.profile_id : null;
+  }
+
   // ---- 人員名單（管理者）：新的新增、改的更新、刪掉的標記移除 ----
   async function syncRoster() {
     const list = CareMasterDB.staffProfiles || [];
@@ -1077,6 +1175,8 @@
       const ok = await guarded(`人員【${p.name}】`, async () => {
         // 有帳號的人只存「是哪個帳號」，姓名從帳號來
         const row = { active: !!p.active, sort_order: i, phone: (p.phone || "").trim() || null };
+        // 重新加回以前刪掉的人：用名字找回他的帳號，他就能再登入
+        if (!p.profileId && !p.dbId) p.profileId = removedProfileByName(p.name);
         if (!p.profileId) row.name = p.name;
         if (p.dbId) await q(Cloud.sb.from("staff_roster").update(row).eq("id", p.dbId));
         else {

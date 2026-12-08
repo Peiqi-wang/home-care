@@ -38,9 +38,12 @@ begin
 
   insert into public.patient_members (patient_id, user_id) values (pid, admin_id);
 
-  -- ---------- 選項清單（IV 選項；症狀選項、藥膏清單一開始是空的） ----------
+  -- ---------- 選項清單（IV 選項、常規水量和牛奶；症狀選項、藥膏清單一開始是空的） ----------
   insert into public.option_lists (patient_id, list_key, items, updated_by) values
-    (pid, 'ivPresets', jsonb_build_array('白蛋白', '抗生素'), admin_id);
+    (pid, 'ivPresets', jsonb_build_array('白蛋白', '抗生素'), admin_id),
+    -- 常規水量（哪個整點喝多少）、牛奶灌食時段和每次的量
+    (pid, 'regularPlan', '{"water": {"05": 60, "09": 250, "11": 60, "14": 60, "17": 60, "21": 250, "23": 60},
+      "milk": ["05", "11", "14", "17", "23"], "milkDM": 40, "milkLowRes": 150}'::jsonb, admin_id);
 
   -- ---------- 家屬回憶、照護決策 ----------
   insert into public.family_memories (patient_id, relation, body, created_by) values

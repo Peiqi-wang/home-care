@@ -2,6 +2,11 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="安心居家照護">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <script src="js/shared/font-size.js"></script>
   <title>安心居家照護 · 培雅管理端</title>
@@ -13,7 +18,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/shared/demo-data.js"></script>
+  <script src="js/shared/offline-queue.js"></script>
   <script src="js/shared/cloud-sync.js"></script>
+  <script src="js/shared/push.js"></script>
   <script src="js/shared/care-model.js"></script>
 
   <script src="js/shared/tailwind-theme.js"></script>
@@ -61,6 +68,11 @@
         <!-- 字級大小：標準／大／特大，每按一次換一級 -->
         <button type="button" data-font-size-btn onclick="cycleFontSize()" class="font-size-btn h-10 px-3 rounded-2xl bg-white border border-plum-200 text-walnut-700 hover:bg-plum-50 warm-card transition-all text-xs" title="字級大小"></button>
 
+        <!-- 手機通知：iPhone／iPad 加到主畫面後，App 關著也會在通知列跳出（聊天、異常、臨時指定、到點提醒） -->
+        <button type="button" data-push-btn onclick="PushSetup.enable()" class="relative w-10 h-10 rounded-2xl bg-white border border-plum-200 flex items-center justify-center text-walnut-600 hover:bg-plum-50 warm-card transition-all" title="開啟手機通知" aria-label="手機通知">
+          <i data-lucide="bell-ring" class="w-[18px] h-[18px]"></i>
+          <span data-push-dot class="absolute w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-white" style="top:-2px;right:-2px"></span>
+        </button>
         <!-- 通知中心鈴鐺 -->
         <div class="relative">
           <button onclick="toggleBellPanel()" class="relative w-10 h-10 rounded-2xl bg-white border border-plum-200 flex items-center justify-center text-walnut-600 hover:bg-plum-50 active:scale-90 active:bg-plum-100 warm-card transition-all" title="通知中心">

@@ -39,7 +39,7 @@ function renderStaffRoster() {
     <div class="p-2.5 rounded-xl border ${p.active ? 'bg-white border-walnut-200' : 'bg-walnut-50 border-walnut-200 opacity-60'} text-xs flex items-center gap-2.5 transition-colors">
       <span class="w-8 h-8 rounded-full ${pal.bg} ${pal.text} flex items-center justify-center font-bold text-xs flex-shrink-0">${escapeStaffText(p.name.slice(0, 1))}</span>
       <div class="flex-1 min-w-0">
-        <p class="font-bold text-walnut-800 truncate">${escapeStaffText(p.name)}</p>
+        <p class="font-bold text-walnut-800 truncate">${escapeStaffText(p.name)}${staffLoginBadge(p)}</p>
         <label class="flex items-center gap-1 mt-1 text-walnut-500">
           <i data-lucide="phone" class="w-3.5 h-3.5 flex-shrink-0"></i>
           <input type="tel" inputmode="tel" autocomplete="off" value="${escapeStaffText(p.phone || '')}" placeholder="電話（選填）" aria-label="${escapeStaffText(p.name)} 的電話"
@@ -48,7 +48,7 @@ function renderStaffRoster() {
         </label>
       </div>
       <div class="flex items-center gap-1.5 flex-shrink-0">
-        <button onclick="toggleStaffActive('${p.id}')" class="text-xs font-bold px-2.5 py-1 rounded-full transition-colors ${p.active ? 'bg-honey-100 text-honey-700 hover:bg-honey-200' : 'bg-walnut-200 text-walnut-500 hover:bg-walnut-300'}">${p.active ? '在職' : '停用'}</button>
+        <button onclick="toggleStaffActive('${p.id}')" title="${p.active ? '按一下改成離職' : '按一下改回在職'}" class="text-xs font-bold px-2.5 py-1 rounded-full transition-colors ${p.active ? 'bg-honey-100 text-honey-700 hover:bg-honey-200' : 'bg-walnut-200 text-walnut-500 hover:bg-walnut-300'}">${p.active ? '在職' : '離職'}</button>
         <button onclick="deleteStaffAdmin('${p.id}')" class="text-walnut-300 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-lg transition-colors" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
       </div>
     </div>`;
@@ -57,6 +57,14 @@ function renderStaffRoster() {
   if (sp && document.activeElement !== sp) sp.value = CareMasterDB.supervisorPhone || "";
   document.getElementById("staffRosterCount").innerText = `共 ${list.filter(p => p.active).length} 位在職`;
   safeCreateIcons();
+}
+
+// 有登入帳號的人，標出現在能不能登入
+function staffLoginBadge(p) {
+  if (!p.profileId) return "";
+  return p.active
+    ? ' <span class="ml-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full align-middle">可登入</span>'
+    : ' <span class="ml-1 text-[10px] font-bold text-walnut-500 bg-walnut-200 px-1.5 py-0.5 rounded-full align-middle">已無法登入</span>';
 }
 
 // 名單上的文字放進畫面前先轉義
@@ -98,13 +106,14 @@ function setSupervisorPhone(value) {
   showToast(CareMasterDB.supervisorPhone ? "已更新培雅的電話" : "已清除培雅的電話");
 }
 
-// 停用／啟用某位人員
+// 在職／離職切換：離職的人登不進來，改回在職就能再登入
 function toggleStaffActive(id) {
   const p = CareMasterDB.staffProfiles.find(x => x.id === id);
   if (!p) return;
   p.active = !p.active;
   renderStaffRoster();
-  showToast(`已${p.active ? '啟用' : '停用'}【${p.name}】`);
+  const login = p.profileId ? (p.active ? "，可以再登入了" : "，他已無法登入") : "";
+  showToast(`【${p.name}】已改為${p.active ? '在職' : '離職'}${login}`);
 }
 
 // 刪掉某位人員，先跳確認
@@ -113,7 +122,7 @@ function deleteStaffAdmin(id) {
   if (!p) return;
   showAppModal({
     icon: '🗑️', tone: 'red', title: `確定刪除人員？`,
-    body: `【${p.name}】刪除後將自人員名單移除（過去排班紀錄仍會保留姓名）。`,
+    body: `【${p.name}】刪除後將自人員名單移除${p.profileId ? "，也不能再登入" : ""}（過去排班和照護紀錄仍會保留姓名）。之後想復職，用同一個名字重新新增即可。`,
     confirmLabel: '確定刪除', cancelLabel: '取消',
     onConfirm: () => {
       CareMasterDB.staffProfiles = CareMasterDB.staffProfiles.filter(x => x.id !== id);

@@ -1,14 +1,22 @@
 {
   "name": "安心居家照護",
   "short_name": "安心居家照護",
-  "description": "居家照護管理平台 - 護理師端",
-  "start_url": "./nurse.html",
+  "description": "居家照護管理平台",
+  "start_url": "./login.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F1F8FD",
   "theme_color": "#3B7CA8",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
