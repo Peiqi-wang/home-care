@@ -147,7 +147,9 @@ function initPeiyaReminderEngine() {
 
 // 獨立示範：模擬護理師於數秒後發出緊急通知，展示「不論目前在哪一頁都會跳出提醒框」
 // 這與上面的持續提醒引擎是分開的兩件事：這裡純粹是情境示範，可日後直接移除。
+// 登入後不跑（不然這則假訊息會被當成真的聊天訊息存進資料庫）
 function simulateIncomingNurseMessageDemo() {
+  if (window.Cloud && Cloud.enabled) return;
   setTimeout(() => {
     simulateIncomingNurseMessage("培雅，奶奶剛剛量測血氧偏低（94%），請問是否需要立即處理？");
     checkPeiyaReminders();

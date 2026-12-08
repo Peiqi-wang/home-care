@@ -38,14 +38,12 @@ begin
 
   insert into public.patient_members (patient_id, user_id) values (pid, admin_id);
 
-  -- ---------- 後台設定（原本存在瀏覽器 localStorage 的 CareShared） ----------
-  insert into public.patient_config (patient_id, config) values (pid, jsonb_build_object(
-    'ivPresetOptions', jsonb_build_array('白蛋白', '抗生素'),
-    'extraSymptomOptions', '[]'::jsonb,
-    'itemCategoryOverrides', '{}'::jsonb));
+  -- ---------- 選項清單（IV 選項；症狀選項、藥膏清單一開始是空的） ----------
+  insert into public.option_lists (patient_id, list_key, items, updated_by) values
+    (pid, 'ivPresets', jsonb_build_array('白蛋白', '抗生素'), admin_id);
 
   -- ---------- 家屬回憶、照護決策 ----------
-  insert into public.family_memories (patient_id, relation, body, written_by) values
+  insert into public.family_memories (patient_id, relation, body, created_by) values
     (pid, '兒子', '媽媽以前很怕侵入性治療。', admin_id),
     (pid, '女兒', '她常說希望最後能在家，不要在醫院插管。', admin_id),
     (pid, '配偶', '她重視尊嚴，不希望成為別人的負擔。', admin_id);
@@ -86,50 +84,56 @@ begin
     (pid, '薦椎處', current_date - 30, admin_id),
     (pid, '左足跟', current_date - 30, admin_id);
 
-  -- ---------- 7 天的生命徵象與 I/O（數值與網站上的假資料相近） ----------
+  -- ---------- 7 天的照護紀錄（生命徵象、血糖、進出量、翻身；圖表和統計都從這裡算） ----------
   for d in select generate_series(current_date - 6, current_date, interval '1 day')::date loop
     i := i + 1;
     foreach h in array array[6, 12, 18, 22] loop
-      insert into public.vitals (patient_id, measured_at, bt, hr, rr, spo2, sbp, dbp, glucose, insulin_units, recorded_by)
-      values (pid, (d + make_time(h, 0, 0)) at time zone tz,
-              36.0 + ((i * 7 + h) % 6) / 10.0,
-              68 + (i * 3 + h) % 10,
-              18 + (i + h) % 4,
-              96 + (i + h) % 4,
-              100 + (i * 5 + h) % 15,
-              80 + (i * 3 + h) % 12,
-              case when h in (6, 18) then 120 + (i * 11 + h) % 40 end,
-              case when h = 6 and i % 2 = 0 then 2 end,
-              admin_id);
+      insert into public.care_records (patient_id, item_key, performed_at, data, created_by)
+      values (pid, 'vitals', (d + make_time(h, 0, 0)) at time zone tz, jsonb_build_object('rec', jsonb_build_object('vitals', jsonb_build_object(
+        'bt',   case when d = current_date - 3 and h = 18 then '38.4' else round(36.0 + ((i * 7 + h) % 6) / 10.0, 1)::text end,   -- 某天發燒（圖表示範）
+        'hr',   (68 + (i * 3 + h) % 10)::text,
+        'rr',   (18 + (i + h) % 4)::text,
+        'spo2', (96 + (i + h) % 4)::text,
+        'bp',   (100 + (i * 5 + h) % 15)::text || '/' || (80 + (i * 3 + h) % 12)::text,
+        'execTime', lpad(h::text, 2, '0') || ':00'))), admin_id);
+      if h in (6, 18) then
+        insert into public.care_records (patient_id, item_key, performed_at, data, created_by)
+        values (pid, 'sugar', (d + make_time(h, 0, 0)) at time zone tz, jsonb_build_object('rec', jsonb_build_object('glucose', jsonb_strip_nulls(jsonb_build_object(
+          'sugar', (120 + (i * 11 + h) % 40)::text,
+          'insulin', case when h = 6 and i % 2 = 0 then '2' end,
+          'execTime', lpad(h::text, 2, '0') || ':00')))), admin_id);
+      end if;
     end loop;
 
-    insert into public.intake_output (patient_id, occurred_at, kind, amount_ml, recorded_by) values
-      (pid, (d + time '08:00') at time zone tz, 'water', 300 + (i * 37) % 100, admin_id),
-      (pid, (d + time '12:00') at time zone tz, 'milk',  250, admin_id),
-      (pid, (d + time '16:00') at time zone tz, 'water', 250 + (i * 23) % 80, admin_id),
-      (pid, (d + time '20:00') at time zone tz, 'milk',  250, admin_id),
-      (pid, (d + time '10:00') at time zone tz, 'ivf',   100 + (i % 3) * 50, admin_id),
-      (pid, (d + time '07:00') at time zone tz, 'urine', 450 + (i * 41) % 150, admin_id),
-      (pid, (d + time '15:00') at time zone tz, 'urine', 400 + (i * 29) % 120, admin_id),
-      (pid, (d + time '23:00') at time zone tz, 'urine', 300 + (i * 17) % 100, admin_id);
+    insert into public.care_records (patient_id, item_key, performed_at, data, created_by)
+    select pid, x.item, (d + x.t) at time zone tz, jsonb_build_object('rec', jsonb_build_object(x.field,
+             jsonb_build_object(x.amount_key, x.amount::text, 'execTime', to_char(x.t, 'HH24:MI')) || x.extra)), admin_id
+    from (values
+      ('water', time '08:00', 'water',    'actual', 300 + (i * 37) % 100, '{}'::jsonb),
+      ('milk',  time '12:00', 'milk',     'actual', 250, '{}'),
+      ('water', time '16:00', 'water',    'actual', 250 + (i * 23) % 80, '{}'),
+      ('milk',  time '20:00', 'milk',     'actual', 250, '{}'),
+      ('iv',    time '10:00', 'iv',       'ml',     100 + (i % 3) * 50, '{"custom": "生理食鹽水"}'),
+      ('urine', time '07:00', 'urine',    'amount', 450 + (i * 41) % 150, '{"color": "淡黃", "sediment": "無"}'),
+      ('urine', time '15:00', 'urine',    'amount', 400 + (i * 29) % 120, '{"color": "淡黃", "sediment": "無"}'),
+      ('urine', time '23:00', 'urine',    'amount', 300 + (i * 17) % 100, '{"color": "淡黃", "sediment": "無"}')
+    ) x(item, t, field, amount_key, amount, extra);
     if i % 2 = 1 then
-      insert into public.intake_output (patient_id, occurred_at, kind, amount_ml, detail, recorded_by)
-      values (pid, (d + time '09:30') at time zone tz, 'stool', 150, '{"性狀": "軟便"}', admin_id);
+      insert into public.care_records (patient_id, item_key, performed_at, data, created_by)
+      values (pid, 'stool', (d + time '09:30') at time zone tz,
+              '{"rec": {"stool": {"amount": "150", "nature": "軟", "execTime": "09:30"}}}', admin_id);
     end if;
 
-    -- 照護項目示範：翻身每 2 小時
-    insert into public.care_records (patient_id, item_key, performed_at, data, recorded_by)
+    -- 翻身每 2 小時
+    insert into public.care_records (patient_id, item_key, performed_at, data, created_by)
     select pid, 'turn', (d + make_time(hh, 0, 0)) at time zone tz,
-           jsonb_build_object('position', (array['左側臥', '平躺', '右側臥'])[1 + (hh / 2) % 3]), admin_id
+           jsonb_build_object('rec', jsonb_build_object('turn', jsonb_build_object(
+             'position', (array['左', '平', '右'])[1 + (hh / 2) % 3], 'execTime', lpad(hh::text, 2, '0') || ':00'))), admin_id
     from generate_series(0, 22, 2) hh;
   end loop;
 
-  -- 某天發燒（圖表示範）
-  update public.vitals set bt = 38.4
-  where patient_id = pid and measured_at = ((current_date - 3) + time '18:00') at time zone tz;
-
   -- ---------- 交班、任務 ----------
-  insert into public.handover_notes (patient_id, shift_label, note_date, special_note, written_by) values
+  insert into public.handover_notes (patient_id, shift_label, note_date, special_note, created_by) values
     (pid, '08-20', current_date, '下午 15:00 預計安排下床坐輪椅 30 分鐘，請接班同仁留意抽血 CBC 檢驗值與補水', admin_id);
 
   insert into public.tasks (patient_id, title, detail, due_at, created_by) values

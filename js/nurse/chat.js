@@ -5,7 +5,7 @@
 
 function renderChatMessages() {
   document.getElementById("chatMsgContainer").innerHTML = CareMasterDB.chatMessages.map(m => {
-    // 培雅調整通知：在聊天室中「顯示」，但正式資料來源是 peiyaAdjustmentHistory
+    // 系統通知（置中顯示）
     if (m.sender === 'system') {
       return `<div class="flex justify-center">
         <div class="px-2.5 py-1 rounded-full bg-plum-50 border border-plum-100 text-xs text-plum-700 font-bold">${m.time} ${m.text}</div>

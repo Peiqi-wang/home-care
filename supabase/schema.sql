@@ -11,7 +11,9 @@
 --        nurse（護理師）      ＝只能讀寫自己被指派的病人
 --        family（家屬）       ＝只能看家屬頁：病人姓名，和每天睡眠、活動、飲食的次數統計
 --        pending（新註冊）    ＝什麼都看不到，等管理者指定角色
---   4. 生命徵象、I/O、給藥用固定欄位（方便畫圖與統計）；其他照護項目用 jsonb（新增項目不必改表）
+--   4. 每小時照護紀錄（care_records，jsonb）是唯一來源；生命徵象（vitals）、進出量（intake_output）
+--      是從照護紀錄即時算出來的檢視表，不另外存一份
+--   5. 同一個意思只存一個地方：姓名由帳號／人員名單提供，可以算出來的不另存
 -- =====================================================================
 
 create extension if not exists pgcrypto;
@@ -51,7 +53,8 @@ create table if not exists public.patients (
   care_preferences    text[] not null default '{}',     -- 病人價值與照護偏好
   archived_at         timestamptz,          -- 結案（不刪除）
   created_at          timestamptz not null default now(),
-  updated_at          timestamptz not null default now()
+  updated_at          timestamptz not null default now(),
+  constraint patients_ad_signed_on_check check (ad_signed or ad_signed_on is null)   -- 沒簽就不會有簽署日期
 );
 
 -- 誰可以看哪位病人
@@ -64,6 +67,8 @@ create table if not exists public.patient_members (
   primary key (patient_id, user_id)
 );
 create index if not exists patient_members_user_idx on public.patient_members(user_id);
+-- 主要聯絡人每位病人最多一位
+create unique index if not exists patient_members_one_primary_uq on public.patient_members(patient_id) where is_primary_contact;
 
 -- =====================================================================
 -- 2. 權限判斷函式（security definer：避免 RLS 互相遞迴）
@@ -129,8 +134,7 @@ create trigger profiles_guard_role before update on public.profiles
 create table if not exists public.shifts (
   id          uuid primary key default gen_random_uuid(),
   patient_id  uuid not null references public.patients(id) on delete cascade,
-  label       text,                         -- 例：大夜 00-08
-  starts_at   timestamptz not null,
+  starts_at   timestamptz not null,           -- 時段（大夜／白班／小夜）由開始時間算
   ends_at     timestamptz not null,
   created_by  uuid default auth.uid() references public.profiles(id),
   created_at  timestamptz not null default now(),
@@ -143,47 +147,7 @@ create index if not exists shifts_patient_time_idx on public.shifts(patient_id, 
 -- 4. 臨床紀錄（皆可作廢、不可刪除）
 -- =====================================================================
 
--- 4-1 生命徵象（每次量測一列；沒量的欄位留空）
-create table if not exists public.vitals (
-  id             bigint generated always as identity primary key,
-  patient_id     uuid not null references public.patients(id) on delete cascade,
-  measured_at    timestamptz not null default now(),
-  bt             numeric(4,1) check (bt between 30 and 45),          -- 體溫 °C
-  hr             smallint     check (hr between 20 and 250),         -- 心率
-  rr             smallint     check (rr between 4 and 80),           -- 呼吸
-  spo2           smallint     check (spo2 between 50 and 100),       -- 血氧 %
-  sbp            smallint     check (sbp between 40 and 300),        -- 收縮壓
-  dbp            smallint     check (dbp between 20 and 200),        -- 舒張壓
-  glucose        smallint     check (glucose between 10 and 800),    -- 血糖 mg/dL
-  insulin_units  numeric(5,1) check (insulin_units between 0 and 200),
-  note           text,
-  recorded_by    uuid not null default auth.uid() references public.profiles(id),
-  created_at     timestamptz not null default now(),
-  updated_at     timestamptz not null default now(),
-  voided_at      timestamptz,
-  void_reason    text,
-  check (voided_at is null or void_reason is not null)
-);
-create index if not exists vitals_patient_time_idx on public.vitals(patient_id, measured_at desc);
-
--- 4-2 攝入／排出
-create table if not exists public.intake_output (
-  id           bigint generated always as identity primary key,
-  patient_id   uuid not null references public.patients(id) on delete cascade,
-  occurred_at  timestamptz not null default now(),
-  kind         text not null check (kind in (
-                 'water', 'milk', 'ivf', 'tube_feed', 'other_in',              -- 攝入
-                 'urine', 'stool', 'drain_gastric', 'drain_ptcd', 'vomit', 'other_out')),  -- 排出
-  amount_ml    numeric(7,1) not null check (amount_ml >= 0),
-  detail       jsonb not null default '{}',  -- 例：尿液顏色、糞便性狀、是否挖肛
-  recorded_by  uuid not null default auth.uid() references public.profiles(id),
-  created_at   timestamptz not null default now(),
-  updated_at   timestamptz not null default now(),
-  voided_at    timestamptz,
-  void_reason  text,
-  check (voided_at is null or void_reason is not null)
-);
-create index if not exists io_patient_time_idx on public.intake_output(patient_id, occurred_at desc);
+-- 4-1 生命徵象、4-2 進出量：從照護紀錄算出來的檢視表，放在 4-4 照護紀錄後面
 
 -- 4-3 藥物醫囑（醫師開立或培雅新增）
 create table if not exists public.medication_orders (
@@ -211,7 +175,7 @@ create table if not exists public.care_records (
   item_key      text not null,
   performed_at  timestamptz not null default now(),
   data          jsonb not null default '{}',
-  recorded_by   uuid not null default auth.uid() references public.profiles(id),
+  created_by    uuid not null default auth.uid() references public.profiles(id),
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now(),
   voided_at     timestamptz,
@@ -220,6 +184,134 @@ create table if not exists public.care_records (
 );
 create index if not exists care_records_patient_time_idx on public.care_records(patient_id, performed_at desc);
 create index if not exists care_records_item_idx on public.care_records(patient_id, item_key, performed_at desc);
+-- 同一時段、同一項目只能有一筆有效紀錄（改內容＝作廢舊的、新增新的，用 save_care_record 一次完成）
+create unique index if not exists care_records_active_slot_uq
+  on public.care_records(patient_id, item_key, performed_at) where voided_at is null;
+
+-- 4-1／4-2 生命徵象、進出量：從照護紀錄即時算出來（檢視表；權限跟著照護紀錄走）
+--   規則和網站 CareModel.IO_ITEMS 一樣：「36.5」「98%」「120 c.c.」這類文字取數字
+-- 去掉數字以外的字再取開頭的數字（網站的 toNum）
+create or replace function public.care_num(v text) returns numeric
+language sql immutable as $$
+  select ((regexp_match(regexp_replace(coalesce(v, ''), '[^0-9.\-]', '', 'g'), '^-?\d*\.?\d+'))[1])::numeric
+$$;
+-- 只接受純數字（網站的 pureNum）
+create or replace function public.care_pure_num(v text) returns numeric
+language sql immutable as $$
+  select case when btrim(coalesce(v, '')) ~ '^\d+(\.\d+)?$' then btrim(v)::numeric end
+$$;
+
+create or replace view public.vitals with (security_invoker = on) as
+select c.id as care_record_id, c.patient_id, c.performed_at as measured_at,
+       x.bt, x.hr, x.rr, x.spo2, x.sbp, x.dbp, x.glucose, x.insulin_units, c.created_by
+from public.care_records c
+cross join lateral (
+  select
+    case when c.item_key = 'vitals' then public.care_num(c.data->'rec'->'vitals'->>'bt') end as bt,
+    case when c.item_key = 'vitals' then public.care_num(c.data->'rec'->'vitals'->>'hr') end as hr,
+    case when c.item_key = 'vitals' then public.care_num(c.data->'rec'->'vitals'->>'rr') end as rr,
+    case when c.item_key = 'vitals' then public.care_num(c.data->'rec'->'vitals'->>'spo2') end as spo2,
+    case when c.item_key = 'vitals' then public.care_num(split_part(c.data->'rec'->'vitals'->>'bp', '/', 1)) end as sbp,
+    case when c.item_key = 'vitals' then public.care_num(split_part(c.data->'rec'->'vitals'->>'bp', '/', 2)) end as dbp,
+    case when c.item_key = 'sugar' then public.care_num(c.data->'rec'->'glucose'->>'sugar') end as glucose,
+    case when c.item_key = 'sugar' then public.care_num(c.data->'rec'->'glucose'->>'insulin') end as insulin_units
+) x
+where c.voided_at is null and c.item_key in ('vitals', 'sugar')
+  and num_nonnulls(x.bt, x.hr, x.rr, x.spo2, x.sbp, x.dbp, x.glucose, x.insulin_units) > 0;
+
+create or replace view public.intake_output with (security_invoker = on) as
+select c.id as care_record_id, c.patient_id, c.performed_at as occurred_at, x.kind, x.amount_ml, c.created_by
+from public.care_records c
+cross join lateral (select c.data->'rec' as r) rr
+cross join lateral (
+  select 'water'::text as kind, public.care_pure_num(rr.r->'water'->>'actual') as amount_ml where c.item_key = 'water'
+  union all
+  select 'milk', coalesce(public.care_pure_num(rr.r->'milk'->>'actual'),
+    case when public.care_pure_num(rr.r->'milk'->>'actualDM') is not null or public.care_pure_num(rr.r->'milk'->>'actualLowRes') is not null
+         then coalesce(public.care_pure_num(rr.r->'milk'->>'actualDM'), 0) + coalesce(public.care_pure_num(rr.r->'milk'->>'actualLowRes'), 0) end)
+  where c.item_key = 'milk'
+  union all
+  select 'ivf', public.care_num(rr.r->'iv'->>'ml') where c.item_key = 'iv'
+  union all
+  select 'urine', public.care_num(rr.r->'urine'->>'amount') where c.item_key = 'urine'
+  union all
+  select 'stool', coalesce((regexp_match(rr.r->'stool'->>'amount', '(\d+(?:\.\d+)?)\s*(?:g|c\.?c\.?|ml)', 'i'))[1]::numeric,
+                           public.care_pure_num(rr.r->'stool'->>'amount'))
+  where c.item_key = 'stool'
+  union all
+  select 'stool', public.care_num(rr.r->'stool'->'anal'->>'amount')
+  where c.item_key = 'stool' and rr.r->'stool'->'anal'->>'checked' = 'true'
+  union all
+  select 'drain_ptcd', public.care_pure_num(rr.r->'drainage'->>'amount') where c.item_key = 'drain'
+  union all
+  select 'drain_gastric', public.care_num(rr.r->'drainage'->'gastric'->>'amount')
+  where c.item_key = 'drain' and rr.r->'drainage'->'gastric'->>'checked' = 'true'
+  union all
+  select 'drain_ptcd', public.care_num(rr.r->'drainage'->'ptcd'->>'amount')
+  where c.item_key = 'drain' and rr.r->'drainage'->'ptcd'->>'checked' = 'true'
+) x
+where c.voided_at is null and x.amount_ml is not null and x.amount_ml >= 0;
+
+grant select on public.vitals, public.intake_output to authenticated;
+
+-- 數值合理範圍：照護紀錄存檔時檢查（和網站存檔前的提醒一致）
+create or replace function public.check_care_values() returns trigger
+language plpgsql as $$
+declare
+  v jsonb := new.data->'rec'->'vitals';
+  g jsonb := new.data->'rec'->'glucose';
+  n numeric;
+  r record;
+begin
+  if new.item_key = 'vitals' and jsonb_typeof(v) = 'object' then
+    for r in select * from (values
+        ('體溫', public.care_num(v->>'bt'), 30, 45), ('心率', public.care_num(v->>'hr'), 20, 250),
+        ('呼吸', public.care_num(v->>'rr'), 4, 80), ('血氧', public.care_num(v->>'spo2'), 50, 100),
+        ('收縮壓', public.care_num(split_part(v->>'bp', '/', 1)), 40, 300),
+        ('舒張壓', public.care_num(split_part(v->>'bp', '/', 2)), 20, 200)) t(label, val, lo, hi)
+    loop
+      if r.val is not null and (r.val < r.lo or r.val > r.hi) then
+        raise exception '超出合理範圍：% %（%–%）', r.label, r.val, r.lo, r.hi using errcode = 'check_violation';
+      end if;
+    end loop;
+  elsif new.item_key = 'sugar' and jsonb_typeof(g) = 'object' then
+    n := public.care_num(g->>'sugar');
+    if n is not null and (n < 10 or n > 800) then
+      raise exception '超出合理範圍：血糖 %（10–800）', n using errcode = 'check_violation';
+    end if;
+    n := public.care_num(g->>'insulin');
+    if n is not null and (n < 0 or n > 200) then
+      raise exception '超出合理範圍：胰島素 %（0–200）', n using errcode = 'check_violation';
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists care_records_check_values on public.care_records;
+create trigger care_records_check_values before insert or update of data on public.care_records
+  for each row execute function public.check_care_values();
+
+-- 存檔用 save_care_record 一次完成「作廢舊的＋新增新的」（權限照一般規則：只能存自己被指派的病人）
+
+create or replace function public.save_care_record(p_patient uuid, p_item text, p_at timestamptz, p_data jsonb)
+returns bigint
+language plpgsql security invoker set search_path = public as $$
+declare new_id bigint;
+begin
+  for i in 1..3 loop
+    begin
+      update public.care_records set voided_at = now(), void_reason = '更新為新版本'
+      where patient_id = p_patient and item_key = p_item and performed_at = p_at and voided_at is null;
+      insert into public.care_records (patient_id, item_key, performed_at, data)
+      values (p_patient, p_item, p_at, coalesce(p_data, '{}'::jsonb))
+      returning id into new_id;
+      return new_id;
+    exception when unique_violation then
+      null;   -- 別人剛好同時存了同一格 → 再來一次
+    end;
+  end loop;
+  raise exception '同一時段同時有人在存檔，請稍後再試';
+end $$;
+
 
 -- 4-5 管路（到期自動算）
 create table if not exists public.tubes (
@@ -229,8 +321,7 @@ create table if not exists public.tubes (
   inserted_on           date not null,
   change_interval_days  smallint check (change_interval_days > 0),
   next_change_on        date generated always as (inserted_on + change_interval_days) stored,
-  removed_on            date,
-  cycle_label           text,                 -- 例：每 1 週
+  removed_on            date,                 -- 「每 1 週」這種文字由天數算
   verb                  text not null default '更換',  -- 洗頭＝執行
   note                  text,
   created_by            uuid default auth.uid() references public.profiles(id),
@@ -248,20 +339,24 @@ create table if not exists public.wounds (
   healed_on    date,
   created_by   uuid default auth.uid() references public.profiles(id),
   created_at   timestamptz not null default now(),
-  updated_at   timestamptz not null default now()
+  updated_at   timestamptz not null default now(),
+  constraint wounds_id_patient_uq unique (id, patient_id)
 );
 
 create table if not exists public.wound_assessments (
   id           bigint generated always as identity primary key,
-  wound_id     uuid not null references public.wounds(id) on delete cascade,
+  wound_id     uuid not null,
   patient_id   uuid not null references public.patients(id) on delete cascade,
   assessed_at  timestamptz not null default now(),
-  recorded_by  uuid not null default auth.uid() references public.profiles(id),
+  created_by   uuid not null default auth.uid() references public.profiles(id),
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now(),
   voided_at    timestamptz,
   void_reason  text,
-  check (voided_at is null or void_reason is not null)
+  check (voided_at is null or void_reason is not null),
+  -- 塗藥紀錄的病人一定是那個傷口的病人
+  constraint wound_assessments_wound_patient_fkey
+    foreign key (wound_id, patient_id) references public.wounds(id, patient_id) on delete cascade
 );
 create index if not exists wound_assess_idx on public.wound_assessments(wound_id, assessed_at desc);
 
@@ -274,7 +369,7 @@ create table if not exists public.handover_notes (
   shift_label   text,                       -- 例：00-08
   note_date     date,                       -- 交班屬於哪一天
   special_note  text,                       -- 護理師手寫的特殊事項
-  written_by    uuid not null default auth.uid() references public.profiles(id),
+  created_by    uuid not null default auth.uid() references public.profiles(id),
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
@@ -313,7 +408,7 @@ create table if not exists public.care_guides (
 
 create table if not exists public.patient_config (
   patient_id  uuid primary key references public.patients(id) on delete cascade,
-  config      jsonb not null default '{}',  -- ivPresetOptions、extraSymptomOptions、itemCategoryOverrides…
+  config      jsonb not null default '{}',  -- aiTrainingRules、milkNote（選項清單在 option_lists、藥物在 medication_orders）
   updated_by  uuid default auth.uid() references public.profiles(id),
   updated_at  timestamptz not null default now()
 );
@@ -356,7 +451,7 @@ do $$
 declare t text;
 begin
   foreach t in array array[
-    'profiles', 'patients', 'shifts', 'vitals', 'intake_output', 'medication_orders',
+    'profiles', 'patients', 'shifts', 'medication_orders',
     'care_records', 'tubes', 'wounds', 'wound_assessments',
     'handover_notes', 'tasks', 'care_guides', 'patient_config']
   loop
@@ -365,7 +460,7 @@ begin
   end loop;
 
   foreach t in array array[
-    'patients', 'patient_members', 'shifts', 'vitals', 'intake_output', 'medication_orders',
+    'patients', 'patient_members', 'shifts', 'medication_orders',
     'care_records', 'tubes', 'wounds', 'wound_assessments',
     'handover_notes', 'tasks', 'care_guides', 'patient_config']
   loop
@@ -387,7 +482,7 @@ end $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['vitals', 'intake_output', 'care_records', 'wound_assessments']
+  foreach t in array array['care_records', 'wound_assessments']
   loop
     execute format('drop trigger if exists %I_guard_voided on public.%I', t, t);
     execute format('create trigger %I_guard_voided before update on public.%I for each row execute function public.guard_voided()', t, t);
@@ -402,8 +497,6 @@ alter table public.profiles                    enable row level security;
 alter table public.patients                    enable row level security;
 alter table public.patient_members             enable row level security;
 alter table public.shifts                      enable row level security;
-alter table public.vitals                      enable row level security;
-alter table public.intake_output               enable row level security;
 alter table public.medication_orders           enable row level security;
 alter table public.care_records                enable row level security;
 alter table public.tubes                       enable row level security;
@@ -444,7 +537,7 @@ create policy members_write on public.patient_members for all to authenticated u
 do $$
 declare t text;
 begin
-  foreach t in array array['vitals', 'care_guides', 'handover_notes', 'shifts', 'intake_output', 'medication_orders',
+  foreach t in array array['care_guides', 'handover_notes', 'shifts', 'medication_orders',
                            'care_records', 'tubes', 'wounds', 'wound_assessments', 'tasks', 'patient_config']
   loop
     execute format('drop policy if exists %I_select on public.%I', t, t);
@@ -452,7 +545,7 @@ begin
   end loop;
 
   -- 醫護人員可新增、修改（不能刪除）
-  foreach t in array array['vitals', 'intake_output', 'care_records', 'wound_assessments',
+  foreach t in array array['care_records', 'wound_assessments',
                            'tubes', 'wounds', 'handover_notes', 'tasks', 'medication_orders']
   loop
     execute format('drop policy if exists %I_insert on public.%I', t, t);
@@ -469,14 +562,14 @@ begin
   end loop;
 end $$;
 
--- 紀錄者欄位不能冒名：新增時 recorded_by 必須是自己
+-- 紀錄者欄位不能冒名：新增時 created_by 必須是自己
 do $$
 declare t text;
 begin
-  foreach t in array array['vitals', 'intake_output', 'care_records', 'wound_assessments']
+  foreach t in array array['care_records', 'wound_assessments', 'handover_notes']
   loop
     execute format('drop policy if exists %I_own_signature on public.%I', t, t);
-    execute format('create policy %I_own_signature on public.%I as restrictive for insert to authenticated with check (recorded_by = auth.uid())', t, t);
+    execute format('create policy %I_own_signature on public.%I as restrictive for insert to authenticated with check (created_by = auth.uid())', t, t);
   end loop;
 end $$;
 
@@ -491,7 +584,7 @@ do $$
 declare t text;
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
-    foreach t in array array['vitals', 'intake_output', 'care_records',
+    foreach t in array array['care_records',
                              'tasks', 'handover_notes', 'patient_config']
     loop
       if not exists (select 1 from pg_publication_tables
@@ -524,20 +617,22 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- 排班：沿用 shifts，加上「排的是誰（姓名）」。人員不一定有帳號，所以存姓名
--- 同一位病人、同一個開始時間只會有一筆
+-- 排班：同一位病人、同一個開始時間只會有一筆（排的是誰：下面的 staff_id）
 -- ---------------------------------------------------------------------
-alter table public.shifts add column if not exists staff_name text;
 alter table public.shifts add column if not exists updated_by uuid references public.profiles(id);
 create unique index if not exists shifts_patient_start_uq on public.shifts(patient_id, starts_at);
 
 -- ---------------------------------------------------------------------
--- 護理人員名單（排班下拉選單用；不一定要有登入帳號）
+-- 人員名單（排班下拉選單、照護團隊電話用）
+--   有帳號的人連到帳號（profile_id，姓名由帳號提供）；沒有帳號的才填 name，兩者二選一
+--   role：nurse（護理人員）／supervisor（照護主管，也就是培雅；電話存這裡）
 -- ---------------------------------------------------------------------
 create table if not exists public.staff_roster (
   id          uuid primary key default gen_random_uuid(),
   patient_id  uuid not null references public.patients(id) on delete cascade,
-  name        text not null,
+  name        text,
+  profile_id  uuid references public.profiles(id) on delete cascade,
+  role        text not null default 'nurse',
   phone       text,                         -- 照護團隊「撥打電話」用
   active      boolean not null default true,
   sort_order  integer not null default 0,
@@ -548,6 +643,25 @@ create table if not exists public.staff_roster (
   updated_at  timestamptz not null default now()
 );
 create index if not exists staff_roster_patient_idx on public.staff_roster(patient_id) where removed_at is null;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'staff_roster_role_check') then
+    alter table public.staff_roster add constraint staff_roster_role_check check (role in ('nurse', 'supervisor'));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'staff_roster_name_or_profile_check') then
+    alter table public.staff_roster add constraint staff_roster_name_or_profile_check
+      check ((profile_id is null) <> (nullif(btrim(name), '') is null));
+  end if;
+end $$;
+-- 每個人只出現一次；照護主管只有一位
+create unique index if not exists staff_roster_name_uq on public.staff_roster(patient_id, lower(btrim(name)))
+  where removed_at is null and name is not null;
+create unique index if not exists staff_roster_profile_uq on public.staff_roster(patient_id, profile_id)
+  where removed_at is null and profile_id is not null;
+create unique index if not exists staff_roster_one_supervisor_uq on public.staff_roster(patient_id)
+  where removed_at is null and role = 'supervisor';
+
+-- 排班排的是名單上的哪一位（姓名從名單／帳號來）
+alter table public.shifts add column if not exists staff_id uuid references public.staff_roster(id) on delete set null;
 
 -- ---------------------------------------------------------------------
 -- 採購清單
@@ -558,26 +672,22 @@ create table if not exists public.shopping_items (
   item          text not null,
   start_on      date,
   end_on        date,
-  done          boolean not null default false,
-  done_at       timestamptz,
+  done_at       timestamptz,                -- 有完成時間＝已完成
   done_by       uuid references public.profiles(id),
-  added_by_name text,
   created_by    uuid default auth.uid() references public.profiles(id),
   updated_by    uuid references public.profiles(id),
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
-create index if not exists shopping_patient_idx on public.shopping_items(patient_id, done, end_on);
+create index if not exists shopping_patient_idx on public.shopping_items(patient_id, done_at, end_on);
 
 -- ---------------------------------------------------------------------
--- 聊天室（訊息只能新增，不能改、不能刪）
+-- 聊天室（訊息只能新增，不能改、不能刪；姓名、角色由帳號提供）
 -- ---------------------------------------------------------------------
 create table if not exists public.chat_messages (
   id           uuid primary key default gen_random_uuid(),
   patient_id   uuid not null references public.patients(id) on delete cascade,
-  sender_id    uuid not null default auth.uid() references public.profiles(id),
-  sender_name  text not null default '',
-  sender_role  text not null default 'nurse' check (sender_role in ('peiya', 'nurse', 'system')),
+  created_by   uuid not null default auth.uid() references public.profiles(id),
   body         text not null,
   created_at   timestamptz not null default now()
 );
@@ -590,11 +700,10 @@ create table if not exists public.hour_assignments (
   id           uuid primary key default gen_random_uuid(),
   patient_id   uuid not null references public.patients(id) on delete cascade,
   target_date  date not null,
-  hour         text not null,               -- "00"～"23"
-  kind         text not null,               -- water / milk / notice
-  kind_label   text,
+  hour         text not null constraint hour_assignments_hour_check check (hour ~ '^([01][0-9]|2[0-3])$'),   -- "00"～"23"
+  kind         text not null constraint hour_assignments_kind_check
+                 check (kind in ('water', 'milk', 'iv', 'meds', 'notice')),   -- 顯示文字由種類算
   value        text not null,
-  assigned_at  text,                        -- 指定當下的時間（畫面顯示用）
   applied_at   timestamptz,                 -- 已套用到當天的紀錄
   created_by   uuid default auth.uid() references public.profiles(id),
   updated_by   uuid references public.profiles(id),
@@ -604,22 +713,22 @@ create table if not exists public.hour_assignments (
 create index if not exists hour_assign_idx on public.hour_assignments(patient_id, target_date) where applied_at is null;
 
 -- ---------------------------------------------------------------------
--- 團隊筆記：培雅的補充資訊（kind = supplement）、培雅調整紀錄（kind = adjustment）
+-- 團隊筆記：培雅的補充資訊（kind = supplement）
 -- 只能新增，不能改、不能刪
 -- ---------------------------------------------------------------------
 create table if not exists public.team_notes (
   id          uuid primary key default gen_random_uuid(),
   patient_id  uuid not null references public.patients(id) on delete cascade,
-  kind        text not null,
+  kind        text not null constraint team_notes_kind_check check (kind in ('supplement')),
   body        text,
   data        jsonb not null default '{}',
-  written_by  uuid not null default auth.uid() references public.profiles(id),
+  created_by  uuid not null default auth.uid() references public.profiles(id),
   created_at  timestamptz not null default now()
 );
 create index if not exists team_notes_idx on public.team_notes(patient_id, kind, created_at desc);
 
 -- ---------------------------------------------------------------------
--- 護理師也能改的選項清單（例如藥膏清單）。培雅專用的設定還是放 patient_config
+-- 選項清單：ointments（藥膏，護理師也能改）、ivPresets（IV 選項）、extraSymptoms（症狀選項）
 -- ---------------------------------------------------------------------
 create table if not exists public.option_lists (
   patient_id  uuid not null references public.patients(id) on delete cascade,
@@ -699,11 +808,19 @@ end $$;
 
 drop policy if exists chat_messages_insert on public.chat_messages;
 create policy chat_messages_insert on public.chat_messages for insert to authenticated
-  with check (public.is_staff_of(patient_id) and sender_id = auth.uid());
+  with check (public.is_staff_of(patient_id) and created_by = auth.uid());
 
 drop policy if exists team_notes_insert on public.team_notes;
 create policy team_notes_insert on public.team_notes for insert to authenticated
-  with check (public.is_staff_of(patient_id) and written_by = auth.uid());
+  with check (public.is_staff_of(patient_id) and created_by = auth.uid());
+
+-- 藥膏清單護理師也能改；IV、症狀選項只有管理者能改
+drop policy if exists option_lists_admin_keys_insert on public.option_lists;
+create policy option_lists_admin_keys_insert on public.option_lists as restrictive for insert to authenticated
+  with check (list_key = 'ointments' or public.is_admin());
+drop policy if exists option_lists_admin_keys_update on public.option_lists;
+create policy option_lists_admin_keys_update on public.option_lists as restrictive for update to authenticated
+  using (list_key = 'ointments' or public.is_admin()) with check (list_key = 'ointments' or public.is_admin());
 
 -- 排班：護理師可以在護理師頁調整「今天」的值班人員，所以開放新增／修改；刪除還是只有管理者（schema.sql 的 shifts_admin_write）
 
@@ -716,7 +833,7 @@ create table if not exists public.family_memories (
   patient_id  uuid not null references public.patients(id) on delete cascade,
   relation    text not null default '',        -- 誰說的（兒子、女兒…）
   body        text not null,
-  written_by  uuid not null default auth.uid() references public.profiles(id),
+  created_by  uuid not null default auth.uid() references public.profiles(id),
   created_at  timestamptz not null default now()
 );
 create index if not exists family_memories_idx on public.family_memories(patient_id, created_at);
@@ -769,7 +886,7 @@ create policy family_memories_select on public.family_memories for select to aut
   using (public.can_view_patient(patient_id));
 drop policy if exists family_memories_insert on public.family_memories;
 create policy family_memories_insert on public.family_memories for insert to authenticated
-  with check (public.can_view_patient(patient_id) and written_by = auth.uid());
+  with check (public.can_view_patient(patient_id) and created_by = auth.uid());
 drop policy if exists family_memories_delete on public.family_memories;
 create policy family_memories_delete on public.family_memories for delete to authenticated
   using (public.is_admin());
@@ -816,7 +933,7 @@ language sql stable security definer set search_path = public as $$
   f as (
     select (occurred_at at time zone 'Asia/Taipei')::date as day, sum(amount_ml) as ml
     from intake_output
-    where patient_id = pid and kind in ('water', 'milk', 'tube_feed') and voided_at is null
+    where patient_id = pid and kind in ('water', 'milk')
       and occurred_at >= now() - make_interval(days => days + 1)
     group by 1
   )
