@@ -16,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderPeiyaChatMessages();
   refreshOverviewStats();
   initPeiyaReminderEngine();
+  restoreAdminTab();   // 重新整理後回到上次看的那一頁
   simulateIncomingNurseMessageDemo();
   safeCreateIcons();
 });

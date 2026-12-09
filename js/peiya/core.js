@@ -53,6 +53,7 @@ function switchAdminTab(tabId) {
   // 已刪除的分頁（任務指定／家務與採購）一律導到「護理紀錄」，舊的通知連結點了也不會壞
   if (tabId === "tab-assign" || tabId === "tab-household") tabId = "tab-carelog";
   activeAdminTab = tabId;
+  try { sessionStorage.setItem("peiya_active_tab", tabId); } catch (e) {}   // 重新整理後回到同一頁
   if (tabId === "tab-carelog") reloadCarelogIfConfigChanged();
   if (tabId === "tab-overview") setTimeout(() => { renderOverviewVitals(); renderPeiyaDashboard(); }, 0);
   ["tab-overview", "tab-carelog", "tab-schedule", "tab-guide", "tab-ai", "tab-settings"].forEach(id => {
@@ -64,6 +65,13 @@ function switchAdminTab(tabId) {
       : "px-4 py-2 rounded-xl text-walnut-600 font-bold border border-transparent hover:border-plum-200 hover:bg-plum-50 hover:text-plum-700 flex items-center gap-1.5 transition-all";
   });
   safeCreateIcons();
+}
+
+// 重新整理後回到上次看的那一頁（只記在這個瀏覽器分頁，關掉再開就從總覽開始）
+function restoreAdminTab() {
+  let tabId = null;
+  try { tabId = sessionStorage.getItem("peiya_active_tab"); } catch (e) {}
+  if (tabId && tabId !== activeAdminTab && document.getElementById(tabId)) switchAdminTab(tabId);
 }
 
 // 清單重畫時加一點滑動動畫，看得出哪一項移動了
