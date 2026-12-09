@@ -63,7 +63,7 @@ function collectMedicationEvents() {
   Object.keys(CareMasterDB.historyByDate || {}).forEach(ds => {
     if (ds === today) return;   // 今天已由 hourlyRecords 取得，避免重複計次
     (CareMasterDB.historyByDate[ds] || []).filter(e => e.itemKey === "meds").forEach(e => {
-      String(e.content || "").replace(/（共\s*\d+\s*項）/g, "").split("、")
+      String(e.content || "").replace(/｜備註[:：][\s\S]*$/, "").replace(/（共\s*\d+\s*項）/g, "").split("、")
         .map(x => x.trim()).filter(Boolean)
         .forEach(name => out.push({ date: ds, time: e.time, name }));
     });
