@@ -1,18 +1,15 @@
 /* 護理師端｜總覽儀表板
  *
  * 依培雅學姊的設計稿做的首頁：健康風險分數、AI 風險預警、近期提醒、返診、病人資料、
- * 生理數據小圖（可選區間）、決策節點、照護偏好、家庭共享決策、趨勢分析、照護團隊、快速行動。
+ * 生理數據小圖（可選區間）、決策節點、照護偏好、家庭共享決策、趨勢分析、快速行動。
  * 共用的區塊（病人資料、風險、關鍵提醒、決策節點、照護意願、家庭共享決策）由 js/shared/care-model.js 畫，
- * 和培雅頁同一套資料、同一套算法；這裡只畫護理師頁獨有的生理數據小圖、趨勢、照護團隊。
+ * 和培雅頁同一套資料、同一套算法；這裡只畫護理師頁獨有的生理數據小圖、趨勢。
  */
 
 // ===================== 總覽儀表板（tab-dashboard）=====================
 // 生理數據與趨勢：讀 CareModel.range（每日數值，和圖表頁、總表同一份），各自可選時間區間
 // 近期關鍵提醒：讀 disposals／todayTasks／wounds／chatMessages 的實際狀態
 // AI 風險分數：以上述資料做簡單規則加權的「示意」評估，不是醫療診斷
-
-// 把文字裡的 < > & 這些轉掉，避免塞進畫面出事
-function dashEsc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
 // 風險等級的小標籤（顏色依等級）
 function dashLevelBadge(level) {
@@ -24,7 +21,6 @@ function dashLevelBadge(level) {
 function renderDashboard() {
   const host = document.getElementById("tab-dashboard");
   if (!host) return;
-  const p = CareMasterDB.patient || {};
   const now = new Date();
   const hr = now.getHours();
   // 小工具：塞文字進某個元素、日期格式
@@ -38,21 +34,6 @@ function renderDashboard() {
   setText("dashNurseName", CareModel.meTitle());
   const score = CareModel.risks(0).score;
   setText("dashRiskAdvice", score >= 55 ? "需要加強觀察與介入" : score >= 35 ? "建議持續觀察" : "目前狀況穩定");
-
-  // ---- 照護團隊 ----
-  const nurses = CareModel.scheduledNurses();
-  const team = [
-    { name: p.supervisor || "培雅", role: "照護主管", av: (p.supervisor || "培")[0], cls: "bg-plum-100 text-plum-700", chat: true, phone: CareMasterDB.supervisorPhone || "" },
-    ...nurses.slice(0, 3).map(n => ({ name: n, role: "護理師", av: n[0], cls: "bg-honey-100 text-honey-700", chat: false, phone: CareMasterDB.staffPhone(n) }))
-  ];
-  const tl = document.getElementById("dashTeamList");
-  if (tl) tl.innerHTML = team.map(m => `
-    <li class="flex items-center gap-2">
-      <span class="dash-avatar ${m.cls}">${dashEsc(m.av)}</span>
-      <span class="flex-1 min-w-0 truncate"><b class="text-walnut-800">${dashEsc(m.name)}</b> <span class="text-walnut-400">（${dashEsc(m.role)}）</span></span>
-      <button type="button" class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center flex-shrink-0" title="傳訊息" aria-label="傳訊息" onclick="${m.chat ? "toggleChatDrawer()" : "showToast('示意功能：即時通訊目前僅開放聯絡培雅')"}"><i data-lucide="message-circle-more" class="w-4 h-4"></i></button>
-      ${CareMasterDB.phoneButtonHtml(m.name, m.phone)}
-    </li>`).join("");
 
   // ---- 生理數據概覽、趨勢分析：各自有時間區間選擇器 ----
   if (!dashVitalRange) CareModel.rangePicker("dashVitalRange", { presets: ["7", "14", "30", "90", "custom"], value: "7", arrows: false,
