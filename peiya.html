@@ -513,7 +513,7 @@
             <label class="space-y-1"><span class="font-bold text-walnut-600 block">時段</span>
               <select id="paHour" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white font-mono"></select></label>
             <label class="space-y-1 col-span-2 md:col-span-1"><span class="font-bold text-walnut-600 block">內容</span>
-              <input id="paValue" type="text" class="w-full p-2.5 border border-walnut-200 rounded-xl" onkeydown="if(event.key==='Enter') submitPeiyaAssignment()"></label>
+              <span class="flex items-center gap-1.5"><input id="paValue" type="text" class="w-full min-w-0 p-2.5 border border-walnut-200 rounded-xl" onkeydown="if(event.key==='Enter') submitPeiyaAssignment()"><span id="paUnit" class="text-xs text-walnut-500 font-bold flex-shrink-0"></span></span></label>
           </div>
           <button type="button" onclick="submitPeiyaAssignment()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">指定並送到護理師頁</button>
           <div id="assignedHoursContainer" class="space-y-2 pt-2 border-t border-walnut-100"></div>
