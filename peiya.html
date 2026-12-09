@@ -131,7 +131,7 @@
     <!-- ============================================================ -->
     <div id="tab-overview" class="space-y-4 fade-anim">
       <!-- 0914 會議：依培雅提供的儀表板參考圖重新設計總覽（與護理師端「總覽儀表板」同一套風格）；
-           病人資料、家屬、決策紀錄都從資料庫讀（共用 js/shared/care-model.js）；AI 風險與決策節點是依紀錄用規則算的，標「示意」 -->
+           病人資料從資料庫讀（共用 js/shared/care-model.js）；AI 風險與決策節點是依紀錄用規則算的，標「示意」 -->
       <!-- 問候列 -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -304,28 +304,6 @@
           <div class="pt-2 border-t border-walnut-100">
             <p class="text-xs font-bold text-walnut-500 mb-1.5">護理師交班紀錄</p>
             <div class="space-y-2" id="overviewNurseNoteBox"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 第三列：家庭共享決策 -->
-      <div class="grid grid-cols-1 gap-4">
-
-        <div class="dash-card p-4">
-          <div class="flex items-center justify-between">
-            <h3 class="dash-title flex items-center gap-1.5 text-blue-700"><i data-lucide="users" class="w-4 h-4"></i>家庭共享決策</h3>
-            <button type="button" onclick="goEditProfile()" class="text-xs font-bold text-plum-700 bg-plum-50 hover:bg-plum-100 border border-plum-200 px-2.5 py-1 rounded-full whitespace-nowrap">✏️ 編輯</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-            <div class="bg-white rounded-xl border border-walnut-100 p-3">
-              <p class="text-xs font-bold text-blue-700 mb-2" id="pdFamilyCount">家庭成員</p>
-              <ul class="space-y-1.5 text-xs text-walnut-700" id="pdFamilyList"></ul>
-              <a href="family.html" target="_blank" class="dash-link mt-2 justify-center w-full">開啟家屬看板 <i data-lucide="external-link" class="w-3 h-3"></i></a>
-            </div>
-            <div class="bg-white rounded-xl border border-walnut-100 p-3 text-xs text-walnut-700 space-y-1">
-              <p class="text-xs font-bold text-blue-700 mb-2">最新決策紀錄</p>
-              <div id="pdDecisionBox" class="space-y-1"></div>
-            </div>
           </div>
         </div>
       </div>
@@ -541,11 +519,11 @@
           <div id="assignedHoursContainer" class="space-y-2 pt-2 border-t border-walnut-100"></div>
         </div>
 
-        <!-- 病人資料：兩邊首頁的「病人基本資料／下一次返診／家庭共享決策」都讀這裡 -->
+        <!-- 病人資料：兩邊首頁的「病人基本資料／下一次返診」都讀這裡 -->
         <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-4 lg:col-span-2" id="profileEditorCard" style="scroll-margin-top: calc(var(--hdr, 72px) + 16px)">
           <div>
             <p class="text-sm font-bold text-walnut-800">👵 病人資料</p>
-            <p class="text-xs text-walnut-500 mt-1">這裡填的內容會顯示在護理師頁和培雅頁的首頁，家屬頁也看得到決策紀錄。</p>
+            <p class="text-xs text-walnut-500 mt-1">這裡填的內容會顯示在護理師頁和培雅頁的首頁。</p>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             <label class="space-y-1"><span class="font-bold text-walnut-600 block">照護等級</span>
@@ -554,23 +532,6 @@
               <input id="pfNextVisit" type="datetime-local" class="w-full p-2.5 border border-walnut-200 rounded-xl"></label>
           </div>
           <button type="button" onclick="saveProfileBasics()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">儲存病人資料</button>
-
-          <div class="pt-3 border-t border-walnut-100 space-y-2 text-xs">
-            <span class="font-bold text-walnut-600 block">家庭成員（有家屬帳號的人）</span>
-            <div id="pfMemberList" class="space-y-1.5"></div>
-          </div>
-
-          <div class="pt-3 border-t border-walnut-100 space-y-2 text-xs">
-            <span class="font-bold text-walnut-600 block">照護決策紀錄（首頁顯示最新一筆，家屬頁看了會記成已讀）</span>
-            <div id="pfDecisionList" class="space-y-1.5"></div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-              <input id="pfDecAt" type="datetime-local" class="p-2.5 border border-walnut-200 rounded-xl" aria-label="決策日期">
-              <input id="pfDecTopic" type="text" placeholder="議題，例如：是否啟動住院治療" class="p-2.5 border border-walnut-200 rounded-xl">
-              <input id="pfDecResult" type="text" placeholder="決策結果" class="p-2.5 border border-walnut-200 rounded-xl">
-              <input id="pfDecBasis" type="text" placeholder="依據，例如：病人意願、醫師建議、家屬共識" class="p-2.5 border border-walnut-200 rounded-xl">
-            </div>
-            <button type="button" onclick="addProfileDecision()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white font-bold">新增決策紀錄</button>
-          </div>
         </div>
 
         <!-- 牛奶備註：護理師頁「牛奶」卡片上方直接看得到 -->

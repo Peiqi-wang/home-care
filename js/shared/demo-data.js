@@ -17,19 +17,6 @@ const CareMasterDB = {
     name: "奶奶", bed: "VIP-01", supervisor: "培雅", careLevel: "居家全日照護",
     nextVisitAt: (() => { const d = new Date(); d.setDate(d.getDate() + 8); d.setHours(14, 0, 0, 0); return d.toISOString(); })()
   },
-  // 家屬帳號（登入後＝patient_members 裡角色是家屬的人）
-  familyMembers: [
-    { id: "fam1", name: "王大明", relation: "兒子", isPrimary: true },
-    { id: "fam2", name: "王小美", relation: "女兒", isPrimary: false },
-    { id: "fam3", name: "王伯伯", relation: "配偶", isPrimary: false },
-    { id: "fam4", name: "李美玲", relation: "媳婦", isPrimary: false }
-  ],
-  // 照護決策紀錄（care_decisions）；readBy＝看過的家屬 id（care_decision_reads）
-  careDecisions: [
-    { id: "dec1", decidedAt: (() => { const d = new Date(); d.setDate(d.getDate() - 1); d.setHours(10, 30, 0, 0); return d.toISOString(); })(),
-      topic: "是否啟動住院治療", result: "以舒適照護為優先，目前先以居家觀察與抗生素治療。", basis: "病人意願、醫師建議、家屬共識",
-      readBy: ["fam1", "fam2", "fam3"] }
-  ],
 
   // 1-1. 【實際班別】每日 2 位護理師輪班（正式確認之排班規則）
   //      白班：08:00 ～ 20:00

@@ -457,31 +457,6 @@
     input.focus();
   }
 
-  function latestDecision() {
-    const list = (DB().careDecisions || []).slice().sort((a, b) => String(b.decidedAt).localeCompare(String(a.decidedAt)));
-    return list[0] || null;
-  }
-
-  function renderFamily(px) {
-    const members = DB().familyMembers || [];
-    const dec = latestDecision();
-    setText(px + "FamilyCount", `家庭成員（${members.length}）`);
-    const fl = $(px + "FamilyList");
-    if (fl) fl.innerHTML = members.length ? members.map((m, i) => {
-      const read = dec && (dec.readBy || []).includes(m.id);
-      const label = m.relation ? `${m.relation}${m.name && m.name !== m.relation ? `（${m.name}）` : ""}` : (m.name || "家屬");
-      return `<li class="flex items-center gap-2"><span class="dash-avatar ${avColor(i)}">${esc((m.relation || m.name || "家")[0])}</span>
-        <span class="min-w-0 truncate">${esc(label)}${m.isPrimary ? ` <span class="text-xs text-walnut-400">主要聯絡人</span>` : ""}</span>
-        ${dec ? `<span class="ml-auto whitespace-nowrap font-bold ${read ? "text-emerald-600" : "text-red-500"}">${read ? "已讀" : "未讀"}</span>` : ""}</li>`;
-    }).join("") : `<li class="text-walnut-400">還沒有家屬帳號</li>`;
-    const db = $(px + "DecisionBox");
-    if (db) db.innerHTML = dec ? `
-      <p>日期：${esc(fmtDateTime(dec.decidedAt))}</p>
-      <p>議題：<b>${esc(dec.topic)}</b></p>
-      ${dec.result ? `<p>決策結果：<b>${esc(dec.result)}</b></p>` : ""}
-      ${dec.basis ? `<p>依據：${esc(dec.basis)}</p>` : ""}` : empty("目前還沒有決策紀錄（培雅可在後台設定填寫）");
-  }
-
   function renderRiskSummary(px) {
     const t = risks(0), y = risks(1);
     setText(px + "RiskScore", t.score);
@@ -535,16 +510,15 @@
     renderRiskSummary(px);
     renderKeyAlerts(px, opts && opts.alertClick);
     renderDecisionNode(px);
-    renderFamily(px);
   }
 
   window.CareModel = {
     ymd, parseYmd, fmtDay, fmtDateTime, esc, avg, lastNum,
     SLOT_KEYS, slotKeyByHour, onDutyNurse, onDutyNow, scheduledNurses, me, meTitle, loggedIn, supervisorName,
     calcNext, refreshDisposals, daysText, openWounds, currentTubes,
-    risks, decisionNode, keyAlerts, glucoseSummary, latestDecision,
+    risks, decisionNode, keyAlerts, glucoseSummary,
     V_KEYS, IO_KEYS, IO_ITEMS, dailyValue, ioField, toNum, pureNum, dayStats, todayStats, range, lastDays, ensureRange, addDays, todayDate,
     hasVitals, hasIO, intakeOf, outputOf, rangePicker, rangeBounds,
-    renderDashboardCommon, bindNames, renderProfile, renderFamily, renderDecisionNode, discussDecision
+    renderDashboardCommon, bindNames, renderProfile, renderDecisionNode, discussDecision
   };
 })();

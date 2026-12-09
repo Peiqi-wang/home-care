@@ -276,27 +276,6 @@ function renderProfileEditor() {
   const val = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
   val("pfCareLevel", p.careLevel || "");
   val("pfNextVisit", toLocalInput(p.nextVisitAt));
-
-  const members = CareMasterDB.familyMembers || [];
-  document.getElementById("pfMemberList").innerHTML = members.length ? members.map(m => `
-    <div class="flex flex-wrap items-center gap-2 p-2 rounded-xl bg-walnut-50 border border-walnut-100">
-      <span class="font-bold text-walnut-800 min-w-[5rem]">${pEsc(m.name || "家屬")}</span>
-      <input type="text" value="${pEsc(m.relation)}" placeholder="關係（例如：兒子）" class="w-32 min-w-0 p-1.5 border border-walnut-200 rounded-lg bg-white"
-        onchange="saveProfileMember('${pEsc(m.id)}', this.value, null)">
-      <label class="flex items-center gap-1 font-bold text-walnut-600"><input type="radio" name="pfPrimary" ${m.isPrimary ? "checked" : ""} class="accent-plum-600"
-        onchange="saveProfileMember('${pEsc(m.id)}', null, true)"> 主要聯絡人</label>
-    </div>`).join("") : `<p class="text-walnut-400">還沒有家屬帳號。家屬註冊後，到 Supabase 把角色設成 family 並加到病人底下，就會出現在這裡。</p>`;
-
-  const dec = (CareMasterDB.careDecisions || []).slice().sort((a, b) => String(b.decidedAt).localeCompare(String(a.decidedAt)));
-  document.getElementById("pfDecisionList").innerHTML = dec.length ? dec.map(d => `
-    <div class="flex items-start gap-2 p-2 rounded-xl bg-walnut-50 border border-walnut-100">
-      <div class="flex-1 min-w-0 space-y-0.5">
-        <p class="font-bold text-walnut-800">${pEsc(CareModel.fmtDateTime(d.decidedAt))}・${pEsc(d.topic)}</p>
-        ${d.result ? `<p class="text-walnut-600">結果：${pEsc(d.result)}</p>` : ""}${d.basis ? `<p class="text-walnut-500">依據：${pEsc(d.basis)}</p>` : ""}
-      </div>
-      <button type="button" onclick="deleteProfileDecision('${pEsc(d.id)}')" class="text-red-500 font-bold flex-shrink-0" aria-label="刪除">✕</button>
-    </div>`).join("") : `<p class="text-walnut-400">還沒有決策紀錄</p>`;
-  if (!document.getElementById("pfDecAt").value) document.getElementById("pfDecAt").value = toLocalInput(new Date().toISOString());
 }
 function saveProfileBasics() {
   const f = {
@@ -304,36 +283,6 @@ function saveProfileBasics() {
     nextVisitAt: fromLocalInput(document.getElementById("pfNextVisit").value)
   };
   profileSave(c => c.updatePatient(f), () => Object.assign(CareMasterDB.patient, f), "已儲存病人資料");
-}
-function saveProfileMember(id, relation, isPrimary) {
-  const m = (CareMasterDB.familyMembers || []).find(x => x.id === id);
-  if (!m) return;
-  const f = { relation: relation === null ? m.relation : relation.trim(), isPrimary: isPrimary === null ? m.isPrimary : true };
-  profileSave(c => c.updateMember(id, f), () => {
-    if (f.isPrimary) CareMasterDB.familyMembers.forEach(x => { x.isPrimary = x.id === id; });
-    m.relation = f.relation;
-  }, "已更新家庭成員");
-}
-function addProfileDecision() {
-  const d = {
-    decidedAt: fromLocalInput(document.getElementById("pfDecAt").value) || new Date().toISOString(),
-    topic: document.getElementById("pfDecTopic").value.trim(),
-    result: document.getElementById("pfDecResult").value.trim(),
-    basis: document.getElementById("pfDecBasis").value.trim()
-  };
-  if (!d.topic) { showToast("請輸入議題"); return; }
-  profileSave(c => c.addDecision(d), () => {
-    (CareMasterDB.careDecisions = CareMasterDB.careDecisions || []).push(Object.assign({ id: "dec" + Date.now(), readBy: [] }, d));
-  }, "已新增決策紀錄").then(ok => { if (ok) ["pfDecTopic", "pfDecResult", "pfDecBasis"].forEach(id => { document.getElementById(id).value = ""; }); });
-}
-function deleteProfileDecision(id) {
-  showAppModal({
-    icon: "🗑️", tone: "red", title: "刪除這筆決策紀錄？", body: "家屬的已讀紀錄也會一起刪除。",
-    confirmLabel: "刪除", cancelLabel: "取消",
-    onConfirm: () => profileSave(c => c.deleteDecision(id), () => {
-      CareMasterDB.careDecisions = (CareMasterDB.careDecisions || []).filter(x => x.id !== id);
-    }, "已刪除決策紀錄")
-  });
 }
 
 // ---- 牛奶備註：顯示在護理師頁的牛奶卡片上 ----
