@@ -49,7 +49,7 @@ function loadHourData(h) {
     document.getElementById("waterPeiyaVal").innerText = "無指定";
   }
   document.getElementById("inputActualWater").value = rec.water.actual !== null ? rec.water.actual : "";
-  document.getElementById("waterExecTime").value = rec.water.execTime || `${h}:08`;
+  fillExecTime("waterExecTime", rec.water.execTime, h);
   syncWaterSameAsPlanUI(rec);   // 依已儲存的實際量決定勾選狀態，不覆蓋既有紀錄
   // 未消化：勾選狀態、量與顏色依這個時段的資料還原
   {
@@ -78,7 +78,7 @@ function loadHourData(h) {
     document.getElementById("inputMilkScoops").value = hasVal(pp.scoops) ? pp.scoops : "";
     onMilkProteinToggle();
   }
-  document.getElementById("milkExecTime").value = rec.milk.execTime || `${h}:15`;
+  fillExecTime("milkExecTime", rec.milk.execTime, h);
   syncMilkSameAsPlanUI(rec);   // 依已儲存的 actualDM／actualLowRes 決定勾選狀態，不覆蓋既有紀錄
   updateMilkSummary(rec.milk);
   renderMilkPeiyaNote();
@@ -126,14 +126,14 @@ function loadHourData(h) {
 
   // 排尿：尿量＋時間／顏色／沈澱物／其他
   document.getElementById("inputUrineAmt").value = rec.urine.amount || "";
-  document.getElementById("inputUrineTime").value = rec.urine.execTime || rec.urine.time || `${h}:00`;
+  fillExecTime("inputUrineTime", rec.urine.execTime, h);
   document.getElementById("selectUrineColor").value = rec.urine.color || "";
   document.getElementById("selectUrineSed").value = rec.urine.sediment || "";
   document.getElementById("inputUrineCustom").value = rec.urine.custom || "";
 
   // 排便：便量＋時間／性質／排氣量／其他皆依這個時段的既有資料還原
   document.getElementById("inputStoolAmt").value = rec.stool.amount || "";
-  document.getElementById("inputStoolTime").value = rec.stool.time || rec.stool.execTime || `${h}:00`;
+  fillExecTime("inputStoolTime", rec.stool.execTime || (rec.stool.amount ? rec.stool.time : ""), h);
   document.getElementById("selectStoolNat").value = rec.stool.nature || "";
   document.getElementById("selectStoolGas").value = rec.stool.gas || "";
   document.getElementById("inputStoolCustom").value = rec.stool.custom || "";
@@ -148,7 +148,7 @@ function loadHourData(h) {
   // 導致下面所有欄位（含翻身時間）都跟著沒更新——這是先前發生過的真實 bug，故意保留這行註解提醒
   const drainNatureEl = document.getElementById("inputDrainNature");
   if (drainNatureEl) drainNatureEl.value = rec.drainage.nature || "";
-  document.getElementById("inputDrainTime").value = rec.drainage.execTime || rec.drainage.time || `${h}:00`;
+  fillExecTime("inputDrainTime", rec.drainage.execTime, h);
   // 胃液引流／PTCD：依資料還原勾選、顏色與量（未勾選的欄位維持停用並清空）
   {
     const g = rec.drainage.gastric || { checked: false, color: "", amount: "" };
@@ -179,7 +179,7 @@ function loadHourData(h) {
   restoreSymptomsInputs(rec.symptoms);
 
   // 翻身：左／右／坐／平，依資料還原被選中的按鈕
-  document.getElementById("inputTurnTime").value = rec.turn.execTime || rec.turn.time || `${h}:00`;
+  fillExecTime("inputTurnTime", rec.turn.execTime, h);
   setTurnPos(rec.turn.position || "");
 
   // 生命徵象
@@ -194,7 +194,7 @@ function loadHourData(h) {
   document.getElementById("inputBT").value = rec.vitals.bt || "";
   document.getElementById("inputRR").value = rec.vitals.rr || "";
   document.getElementById("inputSPO2").value = rec.vitals.spo2 || "";
-  document.getElementById("vitalsExecTime").value = rec.vitals.execTime || `${h}:00`;
+  fillExecTime("vitalsExecTime", rec.vitals.execTime, h);
 
   // 身體清潔：7 項複選一律依這個時段已儲存的項目重新勾選
   const cleanItems = (rec.clean && Array.isArray(rec.clean.items)) ? rec.clean.items : [];
@@ -203,7 +203,7 @@ function loadHourData(h) {
   });
 
   // 傷口：清單一律由 CareMasterDB.wounds 重新渲染（多傷口／癒合／歷史機制不變）
-  document.getElementById("woundExecTime").value = rec.wounds.execTime || `${h}:00`;
+  fillExecTime("woundExecTime", rec.wounds.execTime, h);
   renderWoundsList();
 
   // 精神活動：活動時間點、地點單選、地點對應的活動複選都依這個時段的資料還原
@@ -248,7 +248,7 @@ function loadHourData(h) {
   // 切換時段後重新顯示各卡片的儲存狀態（純 UI；上一時段的「尚未儲存」不會被保存）
   renderAllItemSaveStatus();
 
-  // 執行時間選擇器：小時固定為這個時段（純畫面同步，不更動任何紀錄資料）
+  // 執行時間選擇器：畫面文字跟著隱藏欄位更新（純畫面同步，不更動任何紀錄資料）
   syncExecTimePickers(h);
 
   lucide.createIcons();
