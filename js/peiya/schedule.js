@@ -192,7 +192,7 @@ function saveScheduleForDate() {
       CareMasterDB.scheduleByDate[dateStr][k] = newValues[k];
       if (isToday) CareMasterDB.staffSlots[k].nurse = newValues[k] || "未排班";
     });
-    if (isToday) { renderScheduleGrid(scheduleSelectedDate); renderShiftStatus(); }
+    if (isToday) { renderScheduleGrid(scheduleSelectedDate); renderShiftStatus(); renderPeiyaDashboard(); }
     renderWeekScheduleOverview();
     showToast(`已儲存 ${dateStr} 排班`);
   };
