@@ -198,6 +198,7 @@
         <div class="dash-card dash-card--blue p-4 flex flex-col">
           <div class="flex items-center justify-between">
             <h3 class="dash-title flex items-center gap-1.5 text-blue-700"><i data-lucide="calendar-check" class="w-4 h-4"></i>下一次返診提醒</h3>
+            <button type="button" onclick="goEditProfile()" class="text-xs font-bold text-plum-700 bg-plum-50 hover:bg-plum-100 border border-plum-200 px-2.5 py-1 rounded-full whitespace-nowrap">✏️ 編輯</button>
           </div>
           <div class="flex items-start gap-3 mt-4 flex-1">
             <span class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0"><i data-lucide="calendar-days" class="w-5 h-5"></i></span>
@@ -214,7 +215,7 @@
       <!-- 第二列：病人基本資料／生命徵象與體液平衡（一打開就看得到）／AI 決策節點 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="dash-card p-4 lg:col-span-3 min-[1360px]:col-span-2 flex flex-col">
-          <h3 class="dash-title">病人基本資料</h3>
+          <div class="flex items-center justify-between gap-2"><h3 class="dash-title">病人基本資料</h3><button type="button" onclick="goEditProfile()" class="text-xs font-bold text-plum-700 bg-plum-50 hover:bg-plum-100 border border-plum-200 px-2.5 py-1 rounded-full whitespace-nowrap">✏️ 編輯</button></div>
           <div class="flex flex-col items-center mt-3">
             <span class="w-24 h-24 rounded-full bg-gradient-to-br from-honey-100 to-plum-100 border-4 border-white shadow-md flex items-center justify-center">
               <svg viewBox="0 0 64 64" class="w-16 h-16" aria-hidden="true">
@@ -313,6 +314,7 @@
         <div class="dash-card dash-card--green p-4 min-[1360px]:col-span-8">
           <div class="flex items-center justify-between">
             <h3 class="dash-title flex items-center gap-1.5 text-emerald-700"><i data-lucide="heart" class="w-4 h-4 fill-emerald-500 text-emerald-500"></i>病人價值與照護偏好</h3>
+            <button type="button" onclick="goEditProfile()" class="text-xs font-bold text-plum-700 bg-plum-50 hover:bg-plum-100 border border-plum-200 px-2.5 py-1 rounded-full whitespace-nowrap">✏️ 編輯</button>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
             <div class="bg-white rounded-xl border border-emerald-100 p-3">
@@ -336,6 +338,7 @@
         <div class="dash-card p-4 min-[1360px]:col-span-4">
           <div class="flex items-center justify-between">
             <h3 class="dash-title flex items-center gap-1.5 text-blue-700"><i data-lucide="users" class="w-4 h-4"></i>家庭共享決策</h3>
+            <button type="button" onclick="goEditProfile()" class="text-xs font-bold text-plum-700 bg-plum-50 hover:bg-plum-100 border border-plum-200 px-2.5 py-1 rounded-full whitespace-nowrap">✏️ 編輯</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
             <div class="bg-white rounded-xl border border-walnut-100 p-3">
@@ -563,7 +566,7 @@
         </div>
 
         <!-- 病人資料與照護意願：兩邊首頁的「病人基本資料／下一次返診／照護偏好／家屬回憶／預立醫療意願／家庭共享決策」都讀這裡 -->
-        <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-4 lg:col-span-2" id="profileEditorCard">
+        <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-4 lg:col-span-2" id="profileEditorCard" style="scroll-margin-top: calc(var(--hdr, 72px) + 16px)">
           <div>
             <p class="text-sm font-bold text-walnut-800">👵 病人資料與照護意願</p>
             <p class="text-xs text-walnut-500 mt-1">這裡填的內容會顯示在護理師頁和培雅頁的首頁，家屬頁也看得到決策紀錄。</p>

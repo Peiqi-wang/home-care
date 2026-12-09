@@ -470,7 +470,7 @@
       ? `<div class="space-y-2 text-xs">${mem.slice(-4).map((m, i) => `
           <div class="flex items-start gap-2"><span class="dash-avatar ${avColor(i)}">${esc((m.relation || "家")[0])}</span>
             <p class="flex-1 bg-walnut-50 text-walnut-700 rounded-xl rounded-tl-sm px-2.5 py-1.5">${esc(m.body)}<span class="block text-right text-xs text-walnut-400">— ${esc(m.relation || "家屬")}</span></p></div>`).join("")}</div>`
-      : empty("目前還沒有家屬回憶");
+      : empty("目前還沒有家屬回憶（培雅可在後台設定填寫）");
     const ad = $(px + "AdBox");
     if (ad) ad.innerHTML = p.adSigned
       ? `<p class="text-sm font-extrabold text-emerald-600 leading-snug">已簽署<br>預立醫療決定書</p>
@@ -502,7 +502,7 @@
       <p>日期：${esc(fmtDateTime(dec.decidedAt))}</p>
       <p>議題：<b>${esc(dec.topic)}</b></p>
       ${dec.result ? `<p>決策結果：<b>${esc(dec.result)}</b></p>` : ""}
-      ${dec.basis ? `<p>依據：${esc(dec.basis)}</p>` : ""}` : empty("目前還沒有決策紀錄");
+      ${dec.basis ? `<p>依據：${esc(dec.basis)}</p>` : ""}` : empty("目前還沒有決策紀錄（培雅可在後台設定填寫）");
   }
 
   function renderRiskSummary(px) {

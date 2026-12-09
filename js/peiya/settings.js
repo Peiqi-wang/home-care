@@ -403,6 +403,18 @@ function saveMilkNote() {
 }
 
 // 設定相關的分頁第一次打開時跑這個
+// 首頁「編輯」→ 跳到後台設定的「病人資料與照護意願」，並閃一下讓人知道在哪裡填
+function goEditProfile() {
+  switchAdminTab("tab-settings");
+  setTimeout(() => {
+    const card = document.getElementById("profileEditorCard");
+    if (!card) return;
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+    card.classList.add("ring-4", "ring-plum-300");
+    setTimeout(() => card.classList.remove("ring-4", "ring-plum-300"), 2000);
+  }, 50);
+}
+
 function initSettingsTabs() {
   carelogConfigVersion = CareShared.savedAt();
   renderPeiyaDashboard();
