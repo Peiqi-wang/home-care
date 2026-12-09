@@ -40,12 +40,6 @@ function renderStaffRoster() {
       <span class="w-8 h-8 rounded-full ${pal.bg} ${pal.text} flex items-center justify-center font-bold text-xs flex-shrink-0">${escapeStaffText(p.name.slice(0, 1))}</span>
       <div class="flex-1 min-w-0">
         <p class="font-bold text-walnut-800 truncate">${escapeStaffText(p.name)}${staffLoginBadge(p)}</p>
-        <label class="flex items-center gap-1 mt-1 text-walnut-500">
-          <i data-lucide="phone" class="w-3.5 h-3.5 flex-shrink-0"></i>
-          <input type="tel" inputmode="tel" autocomplete="off" value="${escapeStaffText(p.phone || '')}" placeholder="電話（選填）" aria-label="${escapeStaffText(p.name)} 的電話"
-            onchange="setStaffPhone('${p.id}', this.value)"
-            class="w-full max-w-[13rem] min-w-0 text-xs px-2 py-1 bg-walnut-50 border border-walnut-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-honey-300">
-        </label>
       </div>
       <div class="flex items-center gap-1.5 flex-shrink-0">
         <button onclick="toggleStaffActive('${p.id}')" title="${p.active ? '按一下改成離職' : '按一下改回在職'}" class="text-xs font-bold px-2.5 py-1 rounded-full transition-colors ${p.active ? 'bg-honey-100 text-honey-700 hover:bg-honey-200' : 'bg-walnut-200 text-walnut-500 hover:bg-walnut-300'}">${p.active ? '在職' : '離職'}</button>
@@ -53,8 +47,6 @@ function renderStaffRoster() {
       </div>
     </div>`;
   }).join('') || '<p class="text-xs text-walnut-400 text-center py-4">尚無人員資料</p>';
-  const sp = document.getElementById("supervisorPhoneInput");
-  if (sp && document.activeElement !== sp) sp.value = CareMasterDB.supervisorPhone || "";
   document.getElementById("staffRosterCount").innerText = `共 ${list.filter(p => p.active).length} 位在職`;
   safeCreateIcons();
 }
@@ -62,6 +54,7 @@ function renderStaffRoster() {
 // 有登入帳號的人，標出現在能不能登入
 function staffLoginBadge(p) {
   if (!p.profileId) {
+    if (!CareModel.loggedIn()) return "";   // 示範模式沒有真的帳號
     // 還沒有登入帳號：等對方設定密碼，或給一顆「開帳號」
     const inv = (CareMasterDB.accounts || []).some(a => a.status === "invited" && a.role === "nurse" && a.display_name === p.name);
     if (inv) return ' <span class="ml-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-full align-middle">等對方設定密碼</span>';
@@ -78,38 +71,16 @@ function escapeStaffText(t) {
   return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-// 電話只留數字、+、-、空白
-function cleanPhone(v) { return String(v || "").replace(/[^\d+\-\s]/g, "").trim(); }
-
 // 新增一位護理人員
 function addStaffAdmin() {
   const name = document.getElementById("newStaffName").value.trim();
-  const phoneEl = document.getElementById("newStaffPhone");
   if (!name) { showToast("請輸入姓名"); return; }
   if (CareMasterDB.staffProfiles.some(p => p.name === name)) { showToast("已有相同姓名的人員"); return; }
-  CareMasterDB.addStaffMember(name, cleanPhone(phoneEl && phoneEl.value));
+  CareMasterDB.addStaffMember(name, "");
   document.getElementById("newStaffName").value = "";
-  if (phoneEl) phoneEl.value = "";
   renderStaffRoster();
   renderScheduleGrid(scheduleSelectedDate);
   showToast(`已新增人員【${name}】，可於排班時選用`);
-}
-
-// 修改某位人員的電話
-function setStaffPhone(id, value) {
-  const p = CareMasterDB.staffProfiles.find(x => x.id === id);
-  if (!p) return;
-  p.phone = cleanPhone(value);
-  renderStaffRoster();
-  showToast(p.phone ? `已更新【${p.name}】的電話` : `已清除【${p.name}】的電話`);
-}
-
-// 修改培雅自己的電話（存在後台設定，護理師首頁「照護團隊」撥號用）
-function setSupervisorPhone(value) {
-  CareMasterDB.supervisorPhone = cleanPhone(value);
-  CareShared.save();
-  renderStaffRoster();
-  showToast(CareMasterDB.supervisorPhone ? "已更新培雅的電話" : "已清除培雅的電話");
 }
 
 // 在職／離職切換：離職的人登不進來，改回在職就能再登入

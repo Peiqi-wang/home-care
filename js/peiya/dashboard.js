@@ -1,6 +1,6 @@
 /* 培雅端｜總覽儀表板（風險分數、決策節點…）
  *
- * 依設計稿做的總覽卡片：健康風險分數、AI 風險預警、近期提醒、照護團隊等。
+ * 依設計稿做的總覽卡片：健康風險分數、AI 風險預警、近期提醒等。
  * 風險分數是依管路、傷口、生命徵象、I/O 用規則算出來的「示意」值，不是醫療診斷。
  */
 
@@ -15,8 +15,8 @@ function peiyaLastMonthlyRow() {
 }
 
 /* ==================================================================
-   培雅首頁：共用區塊（病人資料、風險、關鍵提醒、決策節點、照護意願、家庭共享決策）
-   由 js/shared/care-model.js 畫，和護理師頁同一套資料與算法；這裡只畫培雅頁獨有的照護團隊
+   培雅首頁：共用區塊（病人資料、風險、關鍵提醒）
+   由 js/shared/care-model.js 畫，和護理師頁同一套資料與算法；這裡只補培雅頁的稱呼與風險建議
    ================================================================== */
 function renderPeiyaDashboard() {
   if (!document.getElementById("pdRiskScore")) return;
@@ -26,21 +26,6 @@ function renderPeiyaDashboard() {
   setText("pdUserName", CareModel.me() || p.supervisor || "");
   const score = CareModel.risks(0).score;
   setText("pdRiskAdvice", score >= 55 ? "需要加強觀察與介入" : score >= 35 ? "建議持續觀察" : "目前狀況穩定");
-
-  // 照護團隊：照護主管＋今天排班的護理師
-  const onDuty = CareModel.onDutyNow();
-  const team = [
-    { name: p.supervisor || "", role: "照護主管", av: (p.supervisor || "培")[0], cls: "bg-plum-100 text-plum-700", self: true, phone: CareMasterDB.supervisorPhone || "" },
-    ...CareModel.scheduledNurses().slice(0, 4).map(n => ({ name: n, role: n === onDuty ? "值班中" : "護理師", av: n[0], cls: "bg-honey-100 text-honey-700", chat: n === onDuty, phone: CareMasterDB.staffPhone(n) }))
-  ];
-  const tl = document.getElementById("pdTeamList");
-  if (tl) tl.innerHTML = team.map(m => `
-    <li class="flex items-center gap-2">
-      <span class="dash-avatar ${m.cls}">${pEsc(m.av)}</span>
-      <span class="flex-1 min-w-0 truncate"><b class="text-walnut-800">${pEsc(m.name)}</b> <span class="text-walnut-400">（${pEsc(m.role)}）</span></span>
-      ${m.self ? '<span class="w-9 flex-shrink-0"></span>' : `<button type="button" class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center flex-shrink-0" title="傳訊息" aria-label="傳訊息" onclick="${m.chat ? "togglePeiyaChatDrawer()" : "showToast('即時通訊目前只開放聯絡值班護理師')"}"><i data-lucide="message-circle-more" class="w-4 h-4"></i></button>`}
-      ${CareMasterDB.phoneButtonHtml(m.name, m.phone)}
-    </li>`).join("");
   safeCreateIcons();
 }
 
