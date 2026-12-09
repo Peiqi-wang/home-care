@@ -11,7 +11,9 @@ function renderAdminTasks() {
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const todayStr = getTodayDateStr();
   const sorted = CareMasterDB.todayTasks.slice().sort((a, b) => (a.done === b.done) ? 0 : (a.done ? 1 : -1));
-  document.getElementById("adminTaskContainer").innerHTML = sorted.length === 0
+  const box = document.getElementById("adminTaskContainer");
+  if (!box) return;   // 這一頁沒有待辦清單區塊就不用畫
+  box.innerHTML = sorted.length === 0
     ? `<p class="text-xs text-walnut-400 text-center py-4">尚未指定任何臨時任務</p>`
     : sorted.map(t => {
     const taskDate = t.date || todayStr;

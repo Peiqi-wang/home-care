@@ -86,6 +86,7 @@
       queued.forEach(fn => { try { fn.call(document, new Event("DOMContentLoaded")); } catch (e) { console.error(e); } });
       document.documentElement.classList.remove("cloud-loading");
       subscribeProfile();
+      startFamilyRefresh();
       return;
     }
     installPageHooks();
@@ -101,7 +102,7 @@
     window.addEventListener("online", () => { flushOffline(); tick(); });
     window.addEventListener("offline", () => setPill("err", "沒有網路：照護紀錄會先存在這台裝置，有網路自動送出"));
     if (offlineCount()) scheduleOfflineFlush();
-    if (!IS_FRAME) subscribeProfile();
+    subscribeProfile();
     if (!IS_FRAME) setPill("ok", `雲端同步中・${Cloud.me.display_name}`);
   }
 
@@ -639,7 +640,7 @@
   // 包一層：存檔中、成功、失敗都更新狀態膠囊
   async function guarded(label, fn) {
     setPill("saving", "儲存中…");
-    try { await fn(); setPill("ok", `已儲存到雲端・${label}`); return true; }
+    try { await fn(); lastOwnWriteAt = Date.now(); setPill("ok", `已儲存到雲端・${label}`); return true; }
     catch (e) {
       if (e.offline) {
         setPill("err", `沒有網路，已先存在這台裝置（${offlineCount()} 筆），有網路會自動送出`);
@@ -673,9 +674,22 @@
         const key = `${h}|${k}`, now = itemSnapshot(rec, k);
         if (snap.items[key] === now) continue;
         const ok = await guarded(k === "_hour" ? `${h}:00` : `${h}:00 ${itemLabel(k)}`, () => persistItem(today, h, k, rec));
-        if (ok) snap.items[key] = now;
+        if (ok) { snap.items[key] = now; scheduleDerivedRefresh(); }
       }
     }
+  }
+  // 圖表的「今天」是資料庫從照護紀錄算出來的；自己剛存了紀錄 → 重抓今天的量測，圖表、月表、首頁跟著更新
+  let derivedTimer = null;
+  function scheduleDerivedRefresh() {
+    clearTimeout(derivedTimer);
+    derivedTimer = setTimeout(async () => {
+      try {
+        const vitals = await q(Cloud.sb.from("vitals").select("measured_at, bt, hr, rr, spo2, sbp, dbp, glucose, insulin_units")
+          .eq("patient_id", PID()).gte("measured_at", dayStartIso(0)).lt("measured_at", dayStartIso(1)).order("measured_at"));
+        buildChartData(vitals);
+        callAll(["renderCharts", "renderMonthlyTable", "renderDashboard", "renderOverviewVitals", "renderPeiyaDashboard", "renderRiskAlerts", "renderGlucoseAnalysis"]);
+      } catch (e) { console.warn("[cloud] 圖表更新失敗：", e.message); }
+    }, 1500);
   }
   // 照護項目的中文名稱
   function itemLabel(k) {
@@ -1407,16 +1421,20 @@
   function subscribeProfile() {
     const pid = PID();
     const ch = Cloud.sb.channel(`profile-${pid}-${PAGE}-${Math.random().toString(36).slice(2, 7)}`);
-    const changed = () => {
+    const changed = (ms = 600) => {
       clearTimeout(profileTimer);
       profileTimer = setTimeout(async () => {
-        try { await loadProfile(); callAll(["renderDashboard", "renderPeiyaDashboard", "renderProfileEditor", "renderFamilyDecision"]); } catch (e) { console.error(e); }
-      }, 600);
+        if (userBusy()) return changed(2500);   // 正在編輯病人資料就等一下，免得蓋掉
+        try {
+          await loadProfile();
+          callAll(["renderDashboard", "renderPeiyaDashboard", "renderProfileEditor", "renderFamilyDecision", "renderFamilyView"]);
+        } catch (e) { console.error(e); }
+      }, ms);
     };
-    ch.on("postgres_changes", { event: "*", schema: "public", table: "patients", filter: `id=eq.${pid}` }, changed);
+    ch.on("postgres_changes", { event: "*", schema: "public", table: "patients", filter: `id=eq.${pid}` }, () => changed());
     ["patient_members", "family_memories", "care_decisions"].forEach(t =>
-      ch.on("postgres_changes", { event: "*", schema: "public", table: t, filter: `patient_id=eq.${pid}` }, changed));
-    ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "care_decision_reads" }, changed);
+      ch.on("postgres_changes", { event: "*", schema: "public", table: t, filter: `patient_id=eq.${pid}` }, () => changed()));
+    ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "care_decision_reads" }, () => changed());
     ch.subscribe();
   }
   let profileTimer = null;
@@ -1497,86 +1515,87 @@
      ====================================================================== */
   let lastRemoteConfigAt = 0;
   let reloadTimer = null;
-  // 別人改了資料，這邊即時收到
+  let lastOwnWriteAt = 0;   // 這個分頁最後一次成功寫入雲端的時間（剛寫完收到的通知就是自己的，不用重抓）
+  // 這個頁面要聽的資料表（護理師頁、培雅頁、培雅頁裡的護理師畫面都一樣，全部都聽）
+  const LIVE_TABLES = ["care_records", "tasks", "handover_notes", "tubes", "medication_orders", "patient_config", "care_guides",
+    "shifts", "staff_roster", "shopping_items", "wounds", "wound_assessments", "team_notes", "hour_assignments", "option_lists", "chat_messages"];
+  // 別人（或同一個帳號在別的裝置、別的分頁）改了資料，這裡即時收到
   function subscribeRealtime() {
     const pid = PID();
     const ch = Cloud.sb.channel(`patient-${pid}-${PAGE}-${Math.random().toString(36).slice(2, 7)}`);
-    const tables = PAGE === "peiya.html"
-      ? ["care_records", "tasks", "handover_notes", "tubes", "medication_orders",
-         "shifts", "staff_roster", "shopping_items", "wounds", "wound_assessments", "team_notes", "hour_assignments", "option_lists", "chat_messages"]
-      : ["tasks", "patient_config", "care_guides", "medication_orders",
-         "shifts", "staff_roster", "shopping_items", "wounds", "wound_assessments", "hour_assignments", "option_lists", "tubes", "chat_messages"];
-    tables.forEach(t => ch.on("postgres_changes", { event: "*", schema: "public", table: t, filter: `patient_id=eq.${pid}` }, (payload) => {
+    LIVE_TABLES.forEach(t => ch.on("postgres_changes", { event: "*", schema: "public", table: t, filter: `patient_id=eq.${pid}` }, (payload) => {
       const row = payload.new || {};
       const actor = row.updated_by || row.done_by || row.created_by;   // 誰改的（欄位名稱各表一致）
-      if (actor && actor === Cloud.me.id) return;   // 自己剛寫的，不用重新載入
+      // 只有「這個分頁剛剛自己寫的」才跳過；同帳號在別台裝置、別的分頁改的照樣要更新
+      if (actor && actor === Cloud.me.id && Date.now() - lastOwnWriteAt < 5000) return;
       if (t === "chat_messages") { if (payload.eventType === "INSERT") receiveChat(row); return; }   // 聊天直接加上去，不用整個重抓
       if (t === "patient_config") lastRemoteConfigAt = Date.now();
-      clearTimeout(reloadTimer);
-      reloadTimer = setTimeout(() => remoteReload(t), 800);
+      scheduleRemoteReload(800);
     }));
     ch.subscribe();
+    // 手機鎖螢幕、切到別的 App 時即時連線可能斷掉 → 回到畫面就重抓一次，補上漏掉的改動
+    let hiddenAt = 0;
+    origAdd("visibilitychange", () => {
+      if (document.visibilityState === "hidden") hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > 30000) scheduleRemoteReload(300);
+    });
+  }
+  // 幾個改動連續進來只重抓一次
+  function scheduleRemoteReload(ms) {
+    clearTimeout(reloadTimer);
+    reloadTimer = setTimeout(remoteReload, ms);
+  }
+  // 使用者正在打字、或有改了還沒按儲存的欄位 → 先不要重畫，免得把正在填的內容蓋掉
+  function userBusy() {
+    const el = document.activeElement;
+    if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== "checkbox" && el.type !== "radio" && el.type !== "button") return true;
+    try { if (typeof dirtyItems !== "undefined" && dirtyItems.size) return true; } catch (e) {}
+    return false;
   }
 
-  // 收到別人的改動後，重新抓資料再重畫
-  async function remoteReload(table) {
+  // 收到別人的改動後：整份資料重抓，整頁每一塊都重畫（不再只挑幾塊，才不會有漏掉沒更新的地方）
+  async function remoteReload() {
+    if (userBusy()) { scheduleRemoteReload(2500); return; }
     try {
       await tick();
-      if (PAGE === "nurse.html") {
-        if (table === "tasks") {
-          const tasks = await q(Cloud.sb.from("tasks").select("*").eq("patient_id", PID()).neq("status", "cancelled").gte("due_at", dayStartIso(-2)).order("due_at"));
-          const auto = (CareMasterDB.todayTasks || []).filter(t => t.source === "disposal");
-          CareMasterDB.todayTasks = tasks.map(taskFromRow).concat(auto);
-          snap.tasks = {};
-          CareMasterDB.todayTasks.forEach(t => { if (t.source !== "disposal") snap.tasks[t.id] = taskKey(t); });
-          callAll(["renderTodayTasks", "refreshReminderBadge", "refreshOverviewStats", "renderDashboard"]);
-          toast("培雅更新了任務");
-        } else if (table === "medication_orders") {
-          // 培雅改了給藥時間 → 重抓藥物清單，重畫藥物卡片和提醒
-          buildMedicationOrders(await q(Cloud.sb.from("medication_orders").select("*").eq("patient_id", PID()).eq("active", true).order("created_at")));
-          CareShared.load();
-          snap.medTimes = {};
-          (CareMasterDB.medicationOrders || []).forEach(m => { if (isUuid(m.dbId)) snap.medTimes[m.dbId] = medTimeKey(m); });
-          if (typeof renderMedsListForHour === "function") renderMedsListForHour(activeHour);
-          callAll(["renderTimeline", "refreshReminderBadge"]);
-          toast("培雅更新了給藥時間");
-        } else if (table === "tubes") {
-          buildDisposals(await q(Cloud.sb.from("tubes").select("*").eq("patient_id", PID()).order("inserted_on")));
-          snap.disposals = {};
-          (CareMasterDB.disposals || []).forEach(d => { if (d.dbId) snap.disposals[d.id] = d.lastDate; });
-          callAll(["renderDisposals", "renderTodayTasks", "refreshReminderBadge"]);
-        } else if (EXTRA_TABLES.has(table)) {
-          await loadExtras();
-          takeExtraSnapshots();
-          syncStaffSlotsToPage();
-          callAll(["renderShopping", "renderWoundsList", "syncStaffSlotUI", "renderTodayTasks", "refreshReminderBadge", "renderDisposals", "renderIvPresetOptions"]);
-          if (table === "hour_assignments" && typeof window.applyNewHourAssignments === "function") {
-            window.applyNewHourAssignments();   // 培雅剛指定今天的內容 → 套到時段，下一秒存回去並標成已套用
-            markAppliedAssignments();
-          }
-        } else {
-          const [cfg, guides] = await Promise.all([
-            q(Cloud.sb.from("patient_config").select("config").eq("patient_id", PID()).maybeSingle()),
-            q(Cloud.sb.from("care_guides").select("id, content, sort_order").eq("patient_id", PID()).order("sort_order").order("created_at"))
-          ]);
-          const conf = (cfg && cfg.config) || {};
-          CONFIG_FIELDS.forEach(f => { if (conf[f] !== undefined) CareMasterDB[f] = conf[f]; });
-          CareMasterDB.houseworks = guides.map(g => ({ id: g.id, task: g.content, done: false }));
-          CareShared.load();
-          snap.config = configPayload();
-          snap.guides = {}; CareMasterDB.houseworks.forEach(g => { snap.guides[g.id] = g.task; });
-          callAll(["renderHouseworks", "renderGuideList", "renderIvPresetOptions", "renderMilkPeiyaNote", "renderMilkNoteInput"]);
-          toast("培雅更新了照護指引／設定，重新整理後完整套用");
-        }
-      } else {
-        await loadAll();
-        takeSnapshots();
-        applySupplementNotes();
-        callAll(["renderOverviewAll", "renderAdminTasks", "renderStaffRoster", "renderWeekScheduleOverview", "renderShiftStatus",
-                 "renderSupplementList", "renderAssignedHours", "renderAiTrainingRules"]);
-        try { if (typeof scheduleSelectedDate !== "undefined" && scheduleSelectedDate && typeof renderScheduleGrid === "function") renderScheduleGrid(scheduleSelectedDate); } catch (e) {}
-      }
+      // 還有沒送出去的（存檔失敗、沒網路先存手機）→ 等送出去再重抓，不然重抓會把畫面上的內容蓋掉
+      if (hasUnsynced() || offlineCount()) { scheduleRemoteReload(5000); return; }
+      await loadAll();
+      applyHistoryRows();
+      applySupplementNotes();
+      if (PAGE === "nurse.html") callAll(["applyPendingHourAssignmentsForToday"]);   // 培雅指定給今天的內容套進時段
+      takeSnapshots();
+      markAppliedAssignments();
+      refreshAllViews();
     } catch (e) { console.error(e); }
+  }
+  Cloud.reloadAll = () => remoteReload();
+  // 整頁重畫：頁面一打開時畫的每一塊，這裡都再畫一次
+  function refreshAllViews() {
+    if (PAGE === "nurse.html") {
+      callAll(["refreshDisposalDates", "syncStaffSlotUI", "renderTimeline", "renderHourJumpSelect"]);
+      try { if (typeof activeHour !== "undefined" && typeof loadHourData === "function") loadHourData(activeHour); } catch (e) { console.error(e); }
+      callAll(["renderWoundsList", "renderHandoverUI", "renderTodayTasks", "renderShopping", "renderDisposals", "renderCareGuide",
+        "renderMonthlyTable", "renderPreviewList", "syncTodayHistoryFromRecords", "renderHistoryView", "renderChatMessages", "updateChatBadge",
+        "renderCharts", "renderDashboard", "refreshOverviewStats", "refreshReminderBadge", "renderIvPresetOptions", "renderOintmentManageList",
+        "refreshMedNameSelectors", "renderMilkPeiyaNote"]);
+    } else {
+      callAll(["renderShiftStatus", "renderOverviewAll", "renderRiskAlerts", "renderGlucoseAnalysis", "renderOverviewVitals", "renderAiTrainingRules",
+        "renderPeiyaChatMessages", "updatePeiyaChatBadge", "refreshOverviewStats", "refreshBellBadge", "renderAdminTasks", "renderStaffRoster",
+        "renderWeekScheduleOverview", "renderSupplementList", "renderAssignedHours", "renderGuideAdmin", "renderIvOptions", "renderSymptomOptions",
+        "renderPeiyaMedList", "renderDefaultMedTimes", "renderNewMedHours", "renderMilkNoteInput", "renderPeiyaDashboard"]);
+      try { if (typeof scheduleSelectedDate !== "undefined" && scheduleSelectedDate && typeof renderScheduleGrid === "function") renderScheduleGrid(scheduleSelectedDate); } catch (e) {}
+    }
+    try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+  }
+  // 家屬頁不能收即時通知（只能看彙整過的資料）→ 每 90 秒、回到畫面時重抓一次
+  function startFamilyRefresh() {
+    const again = async () => {
+      if (document.visibilityState !== "visible" || userBusy()) return;
+      try { await loadFamily(); callAll(["renderFamilyView"]); } catch (e) { console.warn("[cloud] 家屬頁更新失敗：", e.message); }
+    };
+    setInterval(again, 90000);
+    origAdd("visibilitychange", again);
   }
   // 一次呼叫好幾個重畫函式，沒有的就跳過
   function callAll(names) { names.forEach(n => { try { if (typeof window[n] === "function") window[n](); } catch (e) { console.error(e); } }); }
