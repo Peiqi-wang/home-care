@@ -43,11 +43,6 @@ begin
     (pid, 'regularPlan', '{"water": {"05": 60, "09": 250, "11": 60, "14": 60, "17": 60, "21": 250, "23": 60},
       "milk": ["05", "11", "14", "17", "23"], "milkDM": 40, "milkLowRes": 150}'::jsonb, admin_id);
 
-  -- ---------- 照護決策 ----------
-  insert into public.care_decisions (patient_id, decided_at, topic, result, basis, created_by) values
-    (pid, ((now() at time zone tz)::date - 1 + time '10:30') at time zone tz, '是否啟動住院治療',
-     '以舒適照護為優先，目前先以居家觀察與抗生素治療。', '病人意願、醫師建議、家屬共識', admin_id);
-
   -- ---------- 照護指引 ----------
   insert into public.care_guides (patient_id, content, sort_order, created_by) values
     (pid, '輪椅坐墊擦拭與消毒', 1, admin_id),

@@ -487,20 +487,13 @@
     });
   }
 
-  // 圖表選了比目前載入更早的區間：補抓那一段的量測、進出量、照護紀錄
-  // 家屬帳號看不到原始紀錄，改呼叫 family_daily 統計
+  // 圖表選了比目前載入更早的區間：補抓那一段的量測、進出量、照護紀錄（家屬頁一次載好 90 天，不會用到）
   async function loadHistoryRange(start) {
     const DB = CareMasterDB, sb = Cloud.sb, pid = PID();
     const from = DB.dailyFrom || todayStr();
     if (start >= from) return;
     const startIso = new Date(`${start}T00:00:00`).toISOString(), endIso = new Date(`${from}T00:00:00`).toISOString();
-    if (PAGE === "family.html") {
-      const days = Math.round((Date.now() - new Date(`${start}T00:00:00`)) / 864e5) + 1;
-      const rows = await soft(sb.rpc("family_daily", { pid, days }));
-      (rows || []).forEach(r => { DB.familyDaily[r.day] = { sleep: r.sleep, activity: r.activity, foodMl: Number(r.food_ml) || 0 }; });
-      DB.dailyFrom = start;
-      return;
-    }
+    if (PAGE === "family.html") return;
     const [vitals, io, careRows] = await Promise.all([
       q(sb.from("vitals").select("measured_at, bt, hr, rr, spo2, sbp, dbp, glucose, insulin_units")
         .eq("patient_id", pid).gte("measured_at", startIso).lt("measured_at", endIso).order("measured_at")),
@@ -1339,21 +1332,24 @@
   }
 
   /* ======================================================================
-     家屬頁：只拿每天的統計數字（睡眠、活動、飲食），看不到護理紀錄原文
+     家屬頁：只拿病人數據（生命徵象、血糖、進出量），看不到護理紀錄原文
+     由資料庫的 family_vitals、family_io 提供（008 跑過才有）
      ====================================================================== */
+  const FAMILY_DAYS = 90;
   async function loadFamily() {
-    const p = Cloud.patient;
-    CareMasterDB.patient = Object.assign({}, CareMasterDB.patient, { name: p.name });
+    const p = Cloud.patient, pid = p.id;
     await loadProfile();
-    const rows = await soft(Cloud.sb.rpc("family_daily", { pid: p.id, days: 7 }));
-    CareMasterDB.familyDaily = {};
-    (rows || []).forEach(r => { CareMasterDB.familyDaily[r.day] = { sleep: r.sleep, activity: r.activity, foodMl: Number(r.food_ml) || 0 }; });
-    CareMasterDB.dailyFrom = ymd(new Date(Date.now() - 6 * 864e5));
+    const [vit, io] = await Promise.all([
+      soft(Cloud.sb.rpc("family_vitals", { pid, days: FAMILY_DAYS })),
+      soft(Cloud.sb.rpc("family_io", { pid, days: FAMILY_DAYS }))
+    ]);
+    CareMasterDB.familyVitals = (vit || []).map(r => ({ at: r.measured_at, bt: r.bt, hr: r.hr, rr: r.rr, spo2: r.spo2, sbp: r.sbp, dbp: r.dbp, glucose: r.glucose }));
+    CareMasterDB.familyIo = (io || []).map(r => ({ at: r.occurred_at, kind: r.kind, ml: Number(r.amount_ml) || 0 }));
+    CareMasterDB.familyLoadedAt = new Date().toISOString();
   }
 
   /* ======================================================================
-     病人資料、家屬、決策紀錄（005 跑過才有；沒跑就顯示「尚未填寫」）
-     首頁兩邊、培雅後台、家屬頁都讀 CareMasterDB 這幾個欄位
+     病人資料（照護等級、下一次返診；005 跑過才有，沒跑就顯示「尚未填寫」）
      ====================================================================== */
   function applyPatientRow(p) {
     Cloud.patient = Object.assign(Cloud.patient || {}, p);
@@ -1363,24 +1359,9 @@
     });
   }
   async function loadProfile() {
-    const sb = Cloud.sb, pid = PID(), DB = CareMasterDB;
-    const [pat, members, decisions] = await Promise.all([
-      soft(sb.from("patients").select("*").eq("id", pid).maybeSingle()),
-      soft(sb.from("patient_members").select("user_id, relation, is_primary_contact, profiles(id, display_name, role)").eq("patient_id", pid)),
-      soft(sb.from("care_decisions").select("id, decided_at, topic, result, basis").eq("patient_id", pid).order("decided_at", { ascending: false }).limit(20))
-    ]);
-    has.profile = decisions !== null;
+    const pat = await soft(Cloud.sb.from("patients").select("*").eq("id", PID()).maybeSingle());
+    has.profile = !!pat && "care_level" in pat;
     applyPatientRow(pat || Cloud.patient);
-    DB.familyMembers = (members || []).filter(m => m.profiles && m.profiles.role === "family").map(m => ({
-      id: m.user_id, name: m.profiles.display_name, relation: m.relation || "", isPrimary: !!m.is_primary_contact
-    }));
-    const reads = decisions && decisions.length
-      ? (await soft(sb.from("care_decision_reads").select("decision_id, user_id").in("decision_id", decisions.map(d => d.id)))) || []
-      : [];
-    DB.careDecisions = (decisions || []).map(d => ({
-      id: d.id, decidedAt: d.decided_at, topic: d.topic, result: d.result || "", basis: d.basis || "",
-      readBy: reads.filter(r => r.decision_id === d.id).map(r => r.user_id)
-    }));
   }
   // 寫入：成功回傳 true；005 還沒跑就提醒
   async function profileWrite(label, fn) {
@@ -1394,22 +1375,9 @@
     updatePatient: (f) => profileWrite("病人資料", () => q(Cloud.sb.from("patients").update({
       care_level: f.careLevel || null, next_visit_at: f.nextVisitAt || null
     }).eq("id", PID()))),
-    addDecision: (d) => profileWrite("決策紀錄", () => q(Cloud.sb.from("care_decisions").insert({
-      patient_id: PID(), decided_at: d.decidedAt || new Date().toISOString(), topic: d.topic, result: d.result || "", basis: d.basis || "" }))),
-    deleteDecision: (id) => profileWrite("決策紀錄", () => q(Cloud.sb.from("care_decisions").delete().eq("id", id))),
-    updateMember: (userId, f) => profileWrite("家庭成員", async () => {
-      if (f.isPrimary) await q(Cloud.sb.from("patient_members").update({ is_primary_contact: false }).eq("patient_id", PID()).neq("user_id", userId));
-      await q(Cloud.sb.from("patient_members").update({ relation: f.relation || null, is_primary_contact: !!f.isPrimary }).eq("patient_id", PID()).eq("user_id", userId));
-    }),
-    // 家屬頁打開最新決策＝已讀（重複記錄會被略過）
-    markRead: async (decisionId) => {
-      if (!has.profile || !decisionId) return;
-      try { await q(Cloud.sb.from("care_decision_reads").upsert({ decision_id: decisionId, user_id: Cloud.me.id }, { onConflict: "decision_id,user_id", ignoreDuplicates: true })); }
-      catch (e) { console.warn("[cloud] 已讀未記錄：", e.message); }
-    },
     reload: loadProfile
   };
-  // 別人改了病人資料／家屬／決策 → 重抓這一塊再重畫
+  // 別人改了病人資料 → 重抓這一塊再重畫
   function subscribeProfile() {
     const pid = PID();
     const ch = Cloud.sb.channel(`profile-${pid}-${PAGE}-${Math.random().toString(36).slice(2, 7)}`);
@@ -1419,14 +1387,11 @@
         if (userBusy()) return changed(2500);   // 正在編輯病人資料就等一下，免得蓋掉
         try {
           await loadProfile();
-          callAll(["renderDashboard", "renderPeiyaDashboard", "renderProfileEditor", "renderFamilyDecision", "renderFamilyView"]);
+          callAll(["renderDashboard", "renderPeiyaDashboard", "renderProfileEditor", "renderFamilyView"]);
         } catch (e) { console.error(e); }
       }, ms);
     };
     ch.on("postgres_changes", { event: "*", schema: "public", table: "patients", filter: `id=eq.${pid}` }, () => changed());
-    ["patient_members", "care_decisions"].forEach(t =>
-      ch.on("postgres_changes", { event: "*", schema: "public", table: t, filter: `patient_id=eq.${pid}` }, () => changed()));
-    ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "care_decision_reads" }, () => changed());
     ch.subscribe();
   }
   let profileTimer = null;
