@@ -15,7 +15,7 @@ function showGroupedAlertModal(items) {
     const meta = levelMeta[lvl];
     return `
     <div class="p-3.5">
-      <p class="text-xs font-bold ${meta.text} tracking-wide mb-1.5">${lvl === 'urgent' ? '🔴' : lvl === 'important' ? '🟠' : lvl === 'reminder' ? '🟡' : '🔵'} ${meta.label}（${catItems.length}）</p>
+      <p class="text-xs font-bold ${meta.text} tracking-wide mb-1.5 flex items-center gap-1.5">${UiIcon.html(lvl === 'urgent' ? 'dot-red' : lvl === 'important' ? 'dot-orange' : lvl === 'reminder' ? 'dot-yellow' : 'dot-blue')} ${meta.label}（${catItems.length}）</p>
       <div class="space-y-1">
         ${catItems.map(item => {
           const idx = items.indexOf(item);
@@ -36,7 +36,7 @@ function showGroupedAlertModal(items) {
     <div class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-walnut-900/30 backdrop-blur-[2px]" id="reminderOverlay" onclick="if(event.target===this) document.getElementById('reminderModalWrap').innerHTML=''">
       <div class="w-full max-w-md max-h-[85vh] bg-white rounded-2xl border border-plum-200 shadow-2xl overflow-hidden fade-anim flex flex-col">
         <div class="bg-gradient-to-br from-plum-600 to-plum-700 text-white p-4 flex items-center gap-2.5 flex-shrink-0">
-          <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg flex-shrink-0">🔔</span>
+          <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0"><i data-lucide="bell" class="w-5 h-5"></i></span>
           <div class="min-w-0">
             <p class="font-bold text-sm">重要通知</p>
             <p class="text-xs text-plum-100">共 ${items.length} 件事項需要留意</p>
@@ -87,7 +87,7 @@ function checkPeiyaReminders() {
     const rec = CareMasterDB.hourlyRecords[hh];
     if (rec && rec.peiyaNotice && !peiyaReminderState.ackedHourNotice.has(hh)) {
       peiyaReminderState.ackedHourNotice.add(hh);
-      newItems.push({ level: 'reminder', icon: '🟡', title: `整點提醒：${hh}:00`, body: rec.peiyaNotice.replace(/\n/g, '；'), action: () => switchAdminTab('tab-assign') });
+      newItems.push({ level: 'reminder', icon: 'dot-yellow', title: `整點提醒：${hh}:00`, body: rec.peiyaNotice.replace(/\n/g, '；'), action: () => switchAdminTab('tab-assign') });
     }
   }
 
@@ -96,7 +96,7 @@ function checkPeiyaReminders() {
     const [th, tm] = t.time.split(":").map(Number);
     if (nowMinutes >= (th * 60 + tm) && !peiyaReminderState.ackedTasks.has(t.id)) {
       peiyaReminderState.ackedTasks.add(t.id);
-      newItems.push({ level: 'important', icon: '🟠', title: `指定任務逾期未完成：${t.title}`, body: `指定時間 ${t.time}，尚未由護理師完成`, action: () => switchAdminTab('tab-assign') });
+      newItems.push({ level: 'important', icon: 'dot-orange', title: `指定任務逾期未完成：${t.title}`, body: `指定時間 ${t.time}，尚未由護理師完成`, action: () => switchAdminTab('tab-assign') });
     }
   });
 
@@ -104,7 +104,7 @@ function checkPeiyaReminders() {
   CareMasterDB.disposals.filter(d => d.daysLeft <= 1).forEach(d => {
     if (!peiyaReminderState.ackedDisposal.has(d.id)) {
       peiyaReminderState.ackedDisposal.add(d.id);
-      newItems.push({ level: 'important', icon: '🟠', title: `固定處置即將到期：${d.name}`, body: `${disposalDaysText(d)}需${d.verb || '更換'}`, action: () => switchAdminTab('tab-carelog') });
+      newItems.push({ level: 'important', icon: 'dot-orange', title: `固定處置即將到期：${d.name}`, body: `${disposalDaysText(d)}需${d.verb || '更換'}`, action: () => switchAdminTab('tab-carelog') });
     }
   });
 
@@ -112,7 +112,7 @@ function checkPeiyaReminders() {
   CareMasterDB.shoppingList.filter(s => !s.done && s.daysLeft <= 1).forEach(s => {
     if (!peiyaReminderState.ackedShopping.has(s.id)) {
       peiyaReminderState.ackedShopping.add(s.id);
-      newItems.push({ level: 'important', icon: '🟠', title: `採購即將截止：${s.item}`, body: `剩 ${s.daysLeft} 天`, action: () => switchAdminTab('tab-household') });
+      newItems.push({ level: 'important', icon: 'dot-orange', title: `採購即將截止：${s.item}`, body: `剩 ${s.daysLeft} 天`, action: () => switchAdminTab('tab-household') });
     }
   });
 
@@ -120,7 +120,7 @@ function checkPeiyaReminders() {
   computeAbnormalReadings().forEach(a => {
     if (!peiyaReminderState.ackedAbnormal.has(a.key)) {
       peiyaReminderState.ackedAbnormal.add(a.key);
-      newItems.push({ level: a.level === 'danger' ? 'urgent' : 'important', icon: a.level === 'danger' ? '🔴' : '🟠', title: a.title, body: a.body, action: () => switchAdminTab('tab-carelog') });
+      newItems.push({ level: a.level === 'danger' ? 'urgent' : 'important', icon: a.level === 'danger' ? 'dot-red' : 'dot-orange', title: a.title, body: a.body, action: () => switchAdminTab('tab-carelog') });
     }
   });
 
@@ -128,7 +128,7 @@ function checkPeiyaReminders() {
   computeRiskAlerts().filter(r => r.level !== 'ok').forEach(r => {
     if (!peiyaReminderState.ackedRisk.has(r.key)) {
       peiyaReminderState.ackedRisk.add(r.key);
-      newItems.push({ level: r.level === 'danger' ? 'urgent' : 'important', icon: r.level === 'danger' ? '🔴' : '🟠', title: `AI 風險提醒：${r.title.replace(/：.+$/, '')}`, body: r.body, action: () => switchAdminTab('tab-ai') });
+      newItems.push({ level: r.level === 'danger' ? 'urgent' : 'important', icon: r.level === 'danger' ? 'dot-red' : 'dot-orange', title: `AI 風險提醒：${r.title.replace(/：.+$/, '')}`, body: r.body, action: () => switchAdminTab('tab-ai') });
     }
   });
 

@@ -7,11 +7,11 @@
  */
 
 const ASSIGN_TYPES = {
-  water:  { icon: "💧", label: "水", unit: "c.c.", placeholder: "例如：100", numeric: true },
-  milk:   { icon: "🥛", label: "牛奶", unit: "c.c.", placeholder: "例如：190", numeric: true },
-  iv:     { icon: "💉", label: "IV 點滴", unit: "", placeholder: "例如：白蛋白 100 c.c.", numeric: false },
-  meds:   { icon: "💊", label: "藥物／INHL", unit: "", placeholder: "例如：加給 Panadol 1 顆", numeric: false },
-  notice: { icon: "🔔", label: "測量／處置提醒", unit: "", placeholder: "例如：量體溫、驗飯前血糖", numeric: false }
+  water:  { icon: "droplet", label: "水", unit: "c.c.", placeholder: "例如：100", numeric: true },
+  milk:   { icon: "milk", label: "牛奶", unit: "c.c.", placeholder: "例如：190", numeric: true },
+  iv:     { icon: "syringe", label: "IV 點滴", unit: "", placeholder: "例如：白蛋白 100 c.c.", numeric: false },
+  meds:   { icon: "pill", label: "藥物／INHL", unit: "", placeholder: "例如：加給 Panadol 1 顆", numeric: false },
+  notice: { icon: "bell", label: "測量／處置提醒", unit: "", placeholder: "例如：量體溫、驗飯前血糖", numeric: false }
 };
 const nowHm = () => { const n = new Date(); return `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`; };
 
@@ -83,14 +83,14 @@ function renderAssignedHours() {
     if (!rec) continue;
     const items = [];
     if (rec.water && filled(rec.water.peiyaAssigned))
-      items.push(`<div class="flex items-center justify-between gap-2"><span>💧 水：指定 <b>${esc(rec.water.peiyaAssigned)} c.c.</b>${filled(rec.water.actual) ? ` ／ 實際 <b>${esc(rec.water.actual)} c.c.</b>` : ""}</span>${badge(filled(rec.water.actual))}</div>`);
+      items.push(`<div class="flex items-center justify-between gap-2"><span class="inline-flex items-center gap-1">${UiIcon.html('droplet', 'w-3.5 h-3.5 inline-block align-[-2px]')} 水：指定 <b>${esc(rec.water.peiyaAssigned)} c.c.</b>${filled(rec.water.actual) ? ` ／ 實際 <b>${esc(rec.water.actual)} c.c.</b>` : ""}</span>${badge(filled(rec.water.actual))}</div>`);
     if (rec.milk && filled(rec.milk.peiyaAssigned)) {
       const m = rec.milk, actual = filled(m.actual) ? m.actual : (filled(m.actualDM) || filled(m.actualLowRes) ? (Number(m.actualDM) || 0) + (Number(m.actualLowRes) || 0) : null);
-      items.push(`<div class="flex items-center justify-between gap-2"><span>🥛 牛奶：指定 <b>${esc(m.peiyaAssigned)} c.c.</b>${filled(actual) ? ` ／ 實際 <b>${esc(actual)} c.c.</b>` : ""}</span>${badge(filled(actual))}</div>`);
+      items.push(`<div class="flex items-center justify-between gap-2"><span class="inline-flex items-center gap-1">${UiIcon.html('milk', 'w-3.5 h-3.5 inline-block align-[-2px]')} 牛奶：指定 <b>${esc(m.peiyaAssigned)} c.c.</b>${filled(actual) ? ` ／ 實際 <b>${esc(actual)} c.c.</b>` : ""}</span>${badge(filled(actual))}</div>`);
     }
-    if (rec.iv && rec.iv.peiyaAssigned) items.push(`<div>💉 IV：${esc(rec.iv.peiyaAssigned)}</div>`);
-    if (rec.meds && rec.meds.peiyaAssigned) items.push(`<div>💊 藥物：${esc(rec.meds.peiyaAssigned)}</div>`);
-    if (rec.peiyaNotice) items.push(`<div class="text-walnut-600">🔔 ${esc(rec.peiyaNotice).replace(/\n/g, "<br>")}</div>`);
+    if (rec.iv && rec.iv.peiyaAssigned) items.push(`<div class="flex items-center gap-1">${UiIcon.html('syringe', 'w-3.5 h-3.5 inline-block align-[-2px]')} IV：${esc(rec.iv.peiyaAssigned)}</div>`);
+    if (rec.meds && rec.meds.peiyaAssigned) items.push(`<div class="flex items-center gap-1">${UiIcon.html('pill', 'w-3.5 h-3.5 inline-block align-[-2px]')} 藥物：${esc(rec.meds.peiyaAssigned)}</div>`);
+    if (rec.peiyaNotice) items.push(`<div class="text-walnut-600 flex items-start gap-1">${UiIcon.html('bell', 'w-3.5 h-3.5 flex-shrink-0 mt-0.5')} <span>${esc(rec.peiyaNotice).replace(/\n/g, "<br>")}</span></div>`);
     if (items.length) today.push(`<div class="p-2.5 rounded-xl bg-walnut-50 border border-walnut-200 text-xs space-y-1">
       <span class="font-mono font-bold text-plum-700">今天 ${h}:00</span><div class="space-y-1 pl-0.5">${items.join("")}</div></div>`);
   }
@@ -98,9 +98,9 @@ function renderAssignedHours() {
   const pending = (CareMasterDB.pendingHourAssignments || []).slice()
     .sort((a, b) => a.date === b.date ? a.hour.localeCompare(b.hour) : a.date.localeCompare(b.date));
   const pendingHtml = pending.map(p => {
-    const meta = ASSIGN_TYPES[p.type] || { icon: "📌", label: p.typeLabel || p.type, unit: "" };
+    const meta = ASSIGN_TYPES[p.type] || { icon: "pin", label: p.typeLabel || p.type, unit: "" };
     return `<div class="p-2.5 rounded-xl bg-plum-50/60 border border-plum-100 text-xs flex items-center justify-between gap-2">
-      <span><span class="font-mono font-bold text-plum-700">${p.date === todayStr ? "今天" : esc(p.date)} ${esc(p.hour)}:00</span> · ${meta.icon} ${esc(meta.label)}：<b class="text-walnut-800">${esc(p.value)}${meta.unit ? " " + meta.unit : ""}</b></span>
+      <span><span class="font-mono font-bold text-plum-700">${p.date === todayStr ? "今天" : esc(p.date)} ${esc(p.hour)}:00</span> · ${UiIcon.html(meta.icon, "w-3.5 h-3.5 inline-block align-[-2px]")} ${esc(meta.label)}：<b class="text-walnut-800">${esc(p.value)}${meta.unit ? " " + meta.unit : ""}</b></span>
       <span class="flex items-center gap-1.5 flex-shrink-0"><span class="text-xs font-bold text-plum-600 bg-white px-1.5 py-0.5 rounded-full">${p.date === todayStr ? "等護理師頁收到" : "排定中"}</span>
       <button type="button" onclick="cancelHourAssignment('${esc(p.id)}')" class="text-xs font-bold text-red-500 hover:text-red-700 px-1.5">取消</button></span>
     </div>`;

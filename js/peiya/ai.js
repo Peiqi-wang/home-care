@@ -53,8 +53,8 @@ function setAiTrainingFilter(cat) {
 }
 
 const AI_RULE_CATEGORY_META = {
-  case:    { label: "🎯 個案專屬",   badge: "bg-honey-100 text-honey-800", filterBtn: "bg-honey-100 border-honey-300 text-honey-800" },
-  general: { label: "📖 通用護理知識", badge: "bg-plum-100 text-plum-800",  filterBtn: "bg-plum-100 border-plum-300 text-plum-800" }
+  case:    { label: "個案專屬",   badge: "bg-honey-100 text-honey-800", filterBtn: "bg-honey-100 border-honey-300 text-honey-800" },
+  general: { label: "通用護理知識", badge: "bg-plum-100 text-plum-800",  filterBtn: "bg-plum-100 border-plum-300 text-plum-800" }
 };
 
 // 列出 AI 規則
@@ -126,8 +126,8 @@ function exportGeneralKnowledge() {
   const rules = CareMasterDB.aiTrainingRules.filter(r => (r.category || "case") === "general");
   if (rules.length === 0) {
     showAppModal({
-      icon: '📖', tone: 'honey', title: '目前還沒有通用護理知識可以匯出',
-      body: '請先在上方新增訓練內容時，類別選「📖 通用護理知識」，之後才能一次匯出給新進護理人員參考。',
+      icon: 'book-open', tone: 'honey', title: '目前還沒有通用護理知識可以匯出',
+      body: '請先在上方新增訓練內容時，類別選「通用護理知識」，之後才能一次匯出給新進護理人員參考。',
       confirmLabel: '知道了', showCancel: false
     });
     return;
@@ -136,7 +136,7 @@ function exportGeneralKnowledge() {
     `${i + 1}. 【${r.trigger.split(',').map(k => k.trim()).filter(Boolean).join('、')}】\n${r.response}`
   ).join('\n\n');
   showAppModal({
-    icon: '📤', tone: 'plum', title: `通用護理知識匯出（共 ${rules.length} 則）`,
+    icon: 'upload', tone: 'plum', title: `通用護理知識匯出（共 ${rules.length} 則）`,
     body: `以下內容不限個案、任何住民都適用，可以直接複製給新進護理人員參考，不用再逐一口頭說明一次：\n\n${text}`,
     confirmLabel: '複製到剪貼簿', cancelLabel: '關閉',
     onConfirm: () => {

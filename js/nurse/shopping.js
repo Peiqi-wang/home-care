@@ -70,12 +70,12 @@ function renderShopping() {
     const dl = st.unknown ? null : st.daysLeft;
     const severity = st.unknown ? 'ok' : (dl <= 1 ? 'urgent' : (dl <= 3 ? 'warn' : 'ok'));
     const badgeClass = severity === 'urgent' ? 'text-red-600' : (severity === 'warn' ? 'text-honey-700' : 'text-walnut-400');
-    const icon = severity === 'urgent' ? '🔴' : (severity === 'warn' ? '🟡' : '🟢');
+    const icon = severity === 'urgent' ? 'dot-red' : (severity === 'warn' ? 'dot-yellow' : 'dot-green');
     return `
     <div data-key="${s.id}" class="p-2.5 rounded-xl border text-xs flex justify-between items-center transition-colors ${s.done ? 'bg-honey-50/60 border-honey-100' : 'bg-walnut-50'}">
       <div class="min-w-0">
         <span class="font-bold block truncate ${s.done ? 'line-through text-walnut-400' : 'text-walnut-800'}">${s.item}</span>
-        <span class="text-xs ${badgeClass} font-mono font-bold">${icon} 期限: ${s.start} ~ ${s.end}${st.unknown ? '' : ` (${st.text})`}</span>
+        <span class="text-xs ${badgeClass} font-mono font-bold inline-flex items-center gap-1">${UiIcon.html(icon)} 期限: ${s.start} ~ ${s.end}${st.unknown ? '' : ` (${st.text})`}</span>
       </div>
       <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleShoppingItem('${s.id}')" class="rounded text-honey-600 flex-shrink-0 ml-2">
     </div>

@@ -48,7 +48,7 @@ function editGuideAdmin(id) {
   const h = CareMasterDB.houseworks.find(x => x.id === id);
   if (!h) return;
   showAppModal({
-    icon: '✏️', tone: 'plum', title: '編輯照護指引', body: '修改後護理師頁面會同步顯示新的內容',
+    icon: 'pencil', tone: 'plum', title: '編輯照護指引', body: '修改後護理師頁面會同步顯示新的內容',
     withInput: true, inputValue: h.task, inputPlaceholder: h.task, confirmLabel: '儲存', cancelLabel: '取消',
     onConfirm: (val) => {
       if (!val || !val.trim()) { showToast("內容不可空白"); return; }
@@ -63,7 +63,7 @@ function deleteGuideAdmin(id) {
   const h = CareMasterDB.houseworks.find(x => x.id === id);
   if (!h) return;
   showAppModal({
-    icon: '🗑️', tone: 'red', title: '確定刪除這項照護指引？', body: h.task,
+    icon: 'trash-2', tone: 'red', title: '確定刪除這項照護指引？', body: h.task,
     confirmLabel: '確定刪除', cancelLabel: '取消',
     onConfirm: () => {
       CareMasterDB.houseworks = CareMasterDB.houseworks.filter(x => x.id !== id);
@@ -180,7 +180,7 @@ function togglePeiyaMedHour(i, h) {
 function removePeiyaMedication(i) {
   const m = CareMasterDB.peiyaMedications[i];
   showAppModal({
-    icon: '🗑️', tone: 'red', title: `確定移除【${m.name}】？`, body: '移除後護理師頁面不再顯示這個藥物，已給藥紀錄不受影響',
+    icon: 'trash-2', tone: 'red', title: `確定移除【${m.name}】？`, body: '移除後護理師頁面不再顯示這個藥物，已給藥紀錄不受影響',
     confirmLabel: '確定移除', cancelLabel: '取消',
     onConfirm: () => { CareMasterDB.peiyaMedications.splice(i, 1); saveSharedConfig(`已移除藥物【${m.name}】`); renderPeiyaMedList(); }
   });

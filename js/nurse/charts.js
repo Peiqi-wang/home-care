@@ -148,7 +148,7 @@ function renderCharts() {
   ];
   if (feverMedName && starData.some(v => v !== null)) {
     vitalsDatasets.push({
-      label: `⭐ ${feverMedName}`, data: starData,
+      label: `★ ${feverMedName}`, data: starData,
       showLine: false, pointStyle: 'star', pointRadius: 10, pointHoverRadius: 12,
       borderColor: '#EAB308', backgroundColor: '#EAB308'
     });

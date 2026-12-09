@@ -194,14 +194,14 @@ function selectStaffDropdown(slotKey, newNurse) {
   if (!slot || newNurse === slot.nurse) return;
   const prevNurse = slot.nurse;
   showAppModal({
-    icon: '🔄', tone: 'plum', title: `確定修改 ${slot.label} 上班人員？`,
+    icon: 'refresh-cw', tone: 'plum', title: `確定修改 ${slot.label} 上班人員？`,
     body: `原人員：${prevNurse}\n新的人員：${newNurse}\n此時段的照護紀錄將以新人員作為實際執行者，其他時段不受影響`,
     confirmLabel: '確定', cancelLabel: '取消',
     onConfirm: () => {
       slot.nurse = newNurse;  // 按下確定才真正寫入資料
       syncStaffSlotUI();
       showToast(`已將 ${slot.label} 上班護理師改為 ${newNurse}`);
-      notifyParentCareEdit('🔄', `調整 ${slot.label} 上班人員`, `${prevNurse} → ${newNurse}`, newNurse);
+      notifyParentCareEdit('refresh-cw', `調整 ${slot.label} 上班人員`, `${prevNurse} → ${newNurse}`, newNurse);
     },
     onCancel: () => {
       syncStaffSlotUI();      // 取消：資料未變更，畫面還原為原人員

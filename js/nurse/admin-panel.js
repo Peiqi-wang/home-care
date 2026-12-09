@@ -42,7 +42,7 @@ function deleteTaskFromAdmin(id) {
   const t = CareMasterDB.todayTasks.find(x => x.id === id);
   if (!t) return;
   showAppModal({
-    icon: '🗑️', tone: 'red', title: '確定刪除任務？',
+    icon: 'trash-2', tone: 'red', title: '確定刪除任務？',
     body: `【${t.title}】（指定時間 ${t.time}）刪除後護理師將不會再看到`,
     confirmLabel: '確定刪除', cancelLabel: '取消',
     onConfirm: () => {

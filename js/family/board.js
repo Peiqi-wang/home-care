@@ -8,12 +8,12 @@
 
 // 每一項數據：名稱、單位、小數位數、一般成人參考範圍、每日資料（CareModel）的欄位名稱
 const FAMILY_METRICS = [
-  { key: "bt", label: "體溫", unit: "°C", icon: "🌡️", dp: 1, lo: 36, hi: 37.5, day: "bt", color: "#2563EB" },
-  { key: "hr", label: "心跳", unit: "次/分", icon: "❤️", dp: 0, lo: 60, hi: 100, day: "pulse", color: "#DC2626" },
-  { key: "bp", label: "血壓", unit: "mmHg", icon: "🩺", dp: 0, lo: 90, hi: 140, loD: 60, hiD: 90, day: "bpSystolic", dayD: "bpDiastolic", color: "#7C3AED", colorD: "#C084FC" },
-  { key: "spo2", label: "血氧", unit: "%", icon: "🫁", dp: 0, lo: 95, hi: 100, day: "spo2", color: "#16A34A" },
-  { key: "rr", label: "呼吸", unit: "次/分", icon: "💨", dp: 0, lo: 12, hi: 20, day: "resp", color: "#0F766E" },
-  { key: "glucose", label: "血糖", unit: "mg/dL", icon: "🩸", dp: 0, lo: 70, hi: 180, day: "sugar", color: "#B45309" }
+  { key: "bt", label: "體溫", unit: "°C", icon: "thermometer", dp: 1, lo: 36, hi: 37.5, day: "bt", color: "#2563EB" },
+  { key: "hr", label: "心跳", unit: "次/分", icon: "heart-pulse", dp: 0, lo: 60, hi: 100, day: "pulse", color: "#DC2626" },
+  { key: "bp", label: "血壓", unit: "mmHg", icon: "stethoscope", dp: 0, lo: 90, hi: 140, loD: 60, hiD: 90, day: "bpSystolic", dayD: "bpDiastolic", color: "#7C3AED", colorD: "#C084FC" },
+  { key: "spo2", label: "血氧", unit: "%", icon: "wind", dp: 0, lo: 95, hi: 100, day: "spo2", color: "#16A34A" },
+  { key: "rr", label: "呼吸", unit: "次/分", icon: "wind", dp: 0, lo: 12, hi: 20, day: "resp", color: "#0F766E" },
+  { key: "glucose", label: "血糖", unit: "mg/dL", icon: "droplets", dp: 0, lo: 70, hi: 180, day: "sugar", color: "#B45309" }
 ];
 // 進出量的分類
 const IO_IN = [["water", "水"], ["milk", "牛奶"], ["ivf", "點滴"]];
@@ -104,7 +104,7 @@ function renderLatestTiles() {
     const [lvText, lvCls] = LEVEL_STYLE[level] || ["還沒有紀錄", "bg-walnut-50 text-walnut-400 border-walnut-200"];
     return `
       <button type="button" onclick="selectFamilyMetric('${m.key}')" class="text-left rounded-2xl border border-walnut-100 bg-walnut-50/50 hover:border-walnut-300 p-3.5 transition-colors">
-        <p class="flex items-center gap-1.5 text-sm font-bold text-walnut-600"><span>${m.icon}</span>${m.label}</p>
+        <p class="flex items-center gap-1.5 text-sm font-bold text-walnut-600">${UiIcon.html(m.icon, "w-4 h-4")}${m.label}</p>
         <p class="mt-1 font-mono font-extrabold text-2xl whitespace-nowrap" style="color:${level ? m.color : "#A08E76"}">${value}<span class="text-xs font-sans font-semibold text-walnut-400 ml-1">${m.unit}</span></p>
         <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1">
           <span class="text-xs font-bold px-2 py-0.5 rounded-full border ${lvCls}">${lvText}</span>
@@ -113,7 +113,7 @@ function renderLatestTiles() {
       </button>`;
   }).join("");
   const last = rows.length ? rows[rows.length - 1] : null;
-  document.getElementById("lastMeasuredText").textContent = last ? `🕒 最後一次量測：${fWhen(last.at)}` : "🕒 最近還沒有量測紀錄";
+  document.getElementById("lastMeasuredText").textContent = last ? `最後一次量測：${fWhen(last.at)}` : "最近還沒有量測紀錄";
 }
 
 // 今天攝取／排出的總量和明細
@@ -124,14 +124,14 @@ function renderTodayIo() {
     const parts = items.filter(([k]) => d[k]).map(([k, n]) => `${n} ${Math.round(d[k])}`).join("・");
     return `
       <div class="rounded-2xl border p-3.5 ${cls}">
-        <p class="text-sm font-bold">${title}</p>
+        <p class="text-sm font-bold flex items-center gap-1.5">${title}</p>
         <p class="mt-1 font-mono font-extrabold text-2xl ${numCls}">${Math.round(total)}<span class="text-xs font-sans font-semibold ml-1 opacity-70">c.c.</span></p>
         <p class="text-xs mt-1 opacity-80">${parts || "今天還沒有紀錄"}</p>
       </div>`;
   };
   document.getElementById("todayIo").innerHTML =
-    box("💧 攝取", IO_IN, "bg-sky-50 border-sky-100 text-sky-800", "text-sky-700") +
-    box("🚻 排出", IO_OUT, "bg-amber-50 border-amber-100 text-amber-800", "text-amber-700");
+    box(`${UiIcon.html('droplet', 'w-4 h-4')} 攝取`, IO_IN, "bg-sky-50 border-sky-100 text-sky-800", "text-sky-700") +
+    box(`${UiIcon.html('toilet', 'w-4 h-4')} 排出`, IO_OUT, "bg-amber-50 border-amber-100 text-amber-800", "text-amber-700");
 }
 
 // 點了某一格或某個按鈕 → 趨勢圖換成那一項
@@ -147,7 +147,7 @@ function renderTrend() {
   if (!familyRange || !window.Chart) return;
   const m = FAMILY_METRICS.find(x => x.key === familyMetric) || FAMILY_METRICS[0];
   document.getElementById("metricTabs").innerHTML = FAMILY_METRICS.map(x => `
-    <button type="button" onclick="selectFamilyMetric('${x.key}')" class="px-3 py-1.5 rounded-full text-sm font-bold border transition-colors ${x.key === m.key ? "bg-walnut-800 text-white border-walnut-800" : "bg-white text-walnut-600 border-walnut-200 hover:border-walnut-400"}">${x.icon} ${x.label}</button>`).join("");
+    <button type="button" onclick="selectFamilyMetric('${x.key}')" class="px-3 py-1.5 rounded-full text-sm font-bold border transition-colors ${x.key === m.key ? "bg-walnut-800 text-white border-walnut-800" : "bg-white text-walnut-600 border-walnut-200 hover:border-walnut-400"} inline-flex items-center gap-1">${UiIcon.html(x.icon, "w-4 h-4")}${x.label}</button>`).join("");
   const today = getTodayDateStr();
   const days = CareModel.range(familyRange.start, familyRange.end).map(d => Object.assign(d, familyDay(d.date)));
   const labels = days.map(d => d.date === today ? "今天" : d.label);

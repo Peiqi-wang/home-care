@@ -87,7 +87,7 @@ function renderOintmentManageList() {
 // （跟護理師改名不會重寫舊紀錄是同一個原則，保留當時真實記錄）
 function renameOintment(oldName) {
   showAppModal({
-    icon: '🧴', tone: 'plum', title: `編輯藥膏名稱`,
+    icon: 'pill-bottle', tone: 'plum', title: `編輯藥膏名稱`,
     body: `原名稱：${oldName}\n輸入新名稱後，藥膏清單與各傷口目前勾選中的這個藥膏都會一起更新；歷次塗藥紀錄維持當時存檔的名稱，不會回頭改寫`,
     confirmLabel: '確定修改', cancelLabel: '取消',
     withInput: true, inputValue: oldName, inputPlaceholder: '藥膏名稱',
@@ -95,7 +95,7 @@ function renameOintment(oldName) {
       const newName = (newNameRaw || "").trim();
       if (!newName || newName === oldName) return;
       if (CareMasterDB.availableOintments.includes(newName)) {
-        showAppModal({ icon: '⚠️', tone: 'red', title: '名稱重複', body: `【${newName}】已經在藥膏清單中，請換一個名稱`, confirmLabel: '知道了', showCancel: false });
+        showAppModal({ icon: 'triangle-alert', tone: 'red', title: '名稱重複', body: `【${newName}】已經在藥膏清單中，請換一個名稱`, confirmLabel: '知道了', showCancel: false });
         return;
       }
       const idx = CareMasterDB.availableOintments.indexOf(oldName);
@@ -115,7 +115,7 @@ function renameOintment(oldName) {
 function deleteOintment(name) {
   const usedByCount = CareMasterDB.wounds.filter(w => Array.isArray(w.ointments) && w.ointments.includes(name)).length;
   showAppModal({
-    icon: '🗑️', tone: 'red', title: `確定刪除藥膏【${name}】？`,
+    icon: 'trash-2', tone: 'red', title: `確定刪除藥膏【${name}】？`,
     body: usedByCount
       ? `目前有 ${usedByCount} 處傷口勾選了這個藥膏，刪除後會一併從這些傷口的勾選中移除；歷次塗藥紀錄不受影響，仍會保留原本文字`
       : `刪除後所有傷口的藥膏選單都不會再出現這個項目；歷次塗藥紀錄不受影響`,
@@ -174,7 +174,7 @@ function onWoundOintmentToggle(woundId, checkbox) {
 function addNewWound() {
   const ipt = document.getElementById("newWoundName");
   if (!ipt.value.trim()) {
-    showAppModal({ icon: '⚠️', tone: 'red', title: '請先輸入傷口部位', body: '新增傷口前，請先輸入傷口部位名稱，例如：左腳跟、薦椎處', confirmLabel: '知道了', showCancel: false });
+    showAppModal({ icon: 'triangle-alert', tone: 'red', title: '請先輸入傷口部位', body: '新增傷口前，請先輸入傷口部位名稱，例如：左腳跟、薦椎處', confirmLabel: '知道了', showCancel: false });
     return;
   }
   // 預設藥膏沿用原本的「速立康」；若清單中沒有則取清單第一項，不自行新增藥膏名稱
@@ -199,15 +199,15 @@ function addNewOintment() {
   const ipt = document.getElementById("newOintmentName");
   const name = ipt.value.trim();
   if (!name) {
-    showAppModal({ icon: '⚠️', tone: 'red', title: '請先輸入藥膏名稱', body: '新增藥膏前，請先輸入要加入清單的藥膏名稱', confirmLabel: '知道了', showCancel: false });
+    showAppModal({ icon: 'triangle-alert', tone: 'red', title: '請先輸入藥膏名稱', body: '新增藥膏前，請先輸入要加入清單的藥膏名稱', confirmLabel: '知道了', showCancel: false });
     return;
   }
   if (CareMasterDB.availableOintments.includes(name)) {
-    showAppModal({ icon: '⚠️', tone: 'honey', title: '藥膏已存在', body: `【${name}】已經在藥膏清單中，可直接於傷口的藥膏選單選用`, confirmLabel: '知道了', showCancel: false });
+    showAppModal({ icon: 'triangle-alert', tone: 'honey', title: '藥膏已存在', body: `【${name}】已經在藥膏清單中，可直接於傷口的藥膏選單選用`, confirmLabel: '知道了', showCancel: false });
     return;
   }
   showAppModal({
-    icon: '🧴', tone: 'plum', title: '確定新增藥膏？',
+    icon: 'pill-bottle', tone: 'plum', title: '確定新增藥膏？',
     body: `將把【${name}】加入藥膏清單，新增後所有傷口的藥膏選單都可以立即選用`,
     confirmLabel: '確定新增', cancelLabel: '取消',
     onConfirm: () => {

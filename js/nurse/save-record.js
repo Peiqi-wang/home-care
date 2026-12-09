@@ -373,7 +373,7 @@ function saveSingleItem(itemKey) {
   }
 
   appendCareHistory(rec, itemKey);   // 真正儲存成功後才寫入歷史（第 37 項）
-  const editedMeta = CARE_ITEM_META[itemKey] || { icon: "📝", title: itemKey };
+  const editedMeta = CARE_ITEM_META[itemKey] || { icon: "notebook-pen", title: itemKey };
   notifyParentCareEdit(editedMeta.icon, `${activeHour}:00 ${editedMeta.title}`, `執行人員：${nurse}`, nurse);
   renderTimeline();
   renderPreviewList();

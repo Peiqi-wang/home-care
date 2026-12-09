@@ -248,15 +248,15 @@
     const milkAvg = avg(milk7.map(r => r.milk || 0));
     const lv = p => p >= 75 ? "高" : p >= 55 ? "中高" : p >= 35 ? "中" : "低";
     const out = [];
-    out.push({ key: "uti", icon: "🦠", name: "泌尿道感染風險", p: (hasCatheter ? 55 : 15) + (wounds.length ? 10 : 0) + (pulseAvg > 85 ? 10 : 0),
+    out.push({ key: "uti", icon: "bug", name: "泌尿道感染風險", p: (hasCatheter ? 55 : 15) + (wounds.length ? 10 : 0) + (pulseAvg > 85 ? 10 : 0),
       why: hasCatheter ? "尿管留置中" : "目前沒有尿管" });
-    out.push({ key: "wound", icon: "🩹", name: "壓傷／傷口惡化風險", p: 20 + wounds.length * 20,
+    out.push({ key: "wound", icon: "bandage", name: "壓傷／傷口惡化風險", p: 20 + wounds.length * 20,
       why: wounds.length ? `${wounds.map(w => w.location).join("、")} 未癒合` : "目前沒有未癒合的傷口" });
-    out.push({ key: "dehydration", icon: "💧", name: "脫水風險", p: inAvg == null ? 20 : 25 + (inAvg < outAvg ? 25 : 0) + (sysAvg != null && sysAvg < 105 ? 10 : 0),
+    out.push({ key: "dehydration", icon: "droplet", name: "脫水風險", p: inAvg == null ? 20 : 25 + (inAvg < outAvg ? 25 : 0) + (sysAvg != null && sysAvg < 105 ? 10 : 0),
       why: inAvg == null ? "近 3 日沒有攝取／排出紀錄" : `近 3 日平均 入 ${Math.round(inAvg)}／出 ${Math.round(outAvg)} c.c.` });
-    out.push({ key: "glucose", icon: "🩸", name: "血糖控制不佳風險", p: sugarAvg == null ? 20 : 20 + (sugarAvg > 140 ? 30 : sugarAvg > 130 ? 18 : 0),
+    out.push({ key: "glucose", icon: "droplets", name: "血糖控制不佳風險", p: sugarAvg == null ? 20 : 20 + (sugarAvg > 140 ? 30 : sugarAvg > 130 ? 18 : 0),
       why: sugarAvg == null ? "近 7 日沒有血糖紀錄" : `近 7 日平均 ${Math.round(sugarAvg)} mg/dL` });
-    out.push({ key: "nutrition", icon: "🥛", name: "營養攝取不足風險", p: milkAvg == null ? 20 : 20 + (milkAvg < 300 ? 25 : 0),
+    out.push({ key: "nutrition", icon: "milk", name: "營養攝取不足風險", p: milkAvg == null ? 20 : 20 + (milkAvg < 300 ? 25 : 0),
       why: milkAvg == null ? "近 7 日沒有牛奶紀錄" : `近 7 日牛奶平均 ${Math.round(milkAvg)} c.c.` });
     out.forEach(r => { r.p = Math.min(95, r.p); r.level = lv(r.p); });
     out.sort((a, b) => b.p - a.p);
