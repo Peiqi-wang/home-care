@@ -7,8 +7,8 @@
  */
 
 const ASSIGN_TYPES = {
-  water:  { icon: "💧", label: "水", unit: "c.c.", placeholder: "c.c.，例如：100", numeric: true },
-  milk:   { icon: "🥛", label: "牛奶", unit: "c.c.", placeholder: "c.c.，例如：190", numeric: true },
+  water:  { icon: "💧", label: "水", unit: "c.c.", placeholder: "例如：100", numeric: true },
+  milk:   { icon: "🥛", label: "牛奶", unit: "c.c.", placeholder: "例如：190", numeric: true },
   iv:     { icon: "💉", label: "IV 點滴", unit: "", placeholder: "例如：白蛋白 100 c.c.", numeric: false },
   meds:   { icon: "💊", label: "藥物／INHL", unit: "", placeholder: "例如：加給 Panadol 1 顆", numeric: false },
   notice: { icon: "🔔", label: "測量／處置提醒", unit: "", placeholder: "例如：量體溫、驗飯前血糖", numeric: false }
@@ -51,6 +51,8 @@ function initPeiyaAssignForm() {
 function onPeiyaAssignTypeChange() {
   const t = document.getElementById("paType"), v = document.getElementById("paValue");
   if (t && v) { v.placeholder = ASSIGN_TYPES[t.value].placeholder; v.inputMode = ASSIGN_TYPES[t.value].numeric ? "decimal" : "text"; }
+  const u = document.getElementById("paUnit");   // 單位放在輸入框後面
+  if (t && u) u.textContent = ASSIGN_TYPES[t.value].unit;
 }
 function submitPeiyaAssignment() {
   const type = document.getElementById("paType").value;

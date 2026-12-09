@@ -107,6 +107,7 @@ function switchMainTab(tabId) {
   if (tabId === 'tab-history') renderHistoryView();
   if (tabId === 'tab-care-guide') renderCareGuide();
   if (tabId === 'tab-dashboard') renderDashboard();
+  if (tabId === 'tab-record' && typeof centerActiveHour === "function") requestAnimationFrame(() => centerActiveHour(false));   // 打開紀錄頁時時間軸對準選取的時段
   try { sessionStorage.setItem("nurse_active_tab", tabId); } catch (e) {}   // 重新整理後回到同一頁
   window.scrollTo({ top: 0, behavior: 'auto' });
 }

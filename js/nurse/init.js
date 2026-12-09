@@ -99,13 +99,8 @@ document.addEventListener("DOMContentLoaded", () => {
   refreshOverviewStats();
   restoreMainTab();   // 重新整理後回到上次看的那一頁
   lucide.createIcons();
-  // 一進頁面就把 24H 時間軸捲動到「現在時段」按鈕的位置，讓 activeHour（已預設為目前小時）在畫面上看得到，
-  // 不用使用者自己滑動或手動點「現在時段」按鈕；用 setTimeout 是因為時間軸按鈕剛由 renderTimeline() 建立，
-  // 要等瀏覽器完成排版（layout）後 scrollIntoView 的位置才準確
-  setTimeout(() => {
-    const nowBtn = document.getElementById(`btn-timeline-${activeHour}`);
-    if (nowBtn) nowBtn.scrollIntoView({ behavior: "auto", block: "nearest", inline: "center" });
-  }, 0);
+  // 一進頁面就把 24H 時間軸對準「現在時段」（要等排版完成位置才準）
+  requestAnimationFrame(() => centerActiveHour(false));
   // 頂部「值班中」與三個時段的圓形選取鈕都依現在真實時間判定，跨過 08:00／20:00 交班點時要一起自動更新
   // （先前只更新了文字、沒有一併更新選取鈕，導致跨過交班點後兩邊顯示的護理師對不上）
   setInterval(syncStaffSlotUI, 60000);

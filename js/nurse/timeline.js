@@ -7,6 +7,7 @@
 // 1. 24H 時間軸渲染 (00:00 在最前面)
 function renderTimeline() {
   const bar = document.getElementById("timelineBar");
+  const keepLeft = bar.scrollLeft;   // 重畫按鈕會把捲動位置歸零，先記下來
   bar.innerHTML = "";
   for (let i = 0; i < 24; i++) {
     const hStr = i.toString().padStart(2, "0");
@@ -33,6 +34,23 @@ function renderTimeline() {
     };
     bar.appendChild(btn);
   }
+  bar.scrollLeft = keepLeft;
+  if (timelineNeedsCenter) centerActiveHour(false);
+}
+
+// 時間軸還沒在畫面上對準過選取的時段（頁面剛打開、或時間軸那頁還沒顯示）
+let timelineNeedsCenter = true;
+
+// 把選取的時段捲到時間軸正中間；時間軸看不到（在別頁）就等下次顯示再對準
+function centerActiveHour(smooth) {
+  const bar = document.getElementById("timelineBar");
+  const btn = document.getElementById(`btn-timeline-${activeHour}`);
+  if (!bar || !btn || bar.clientWidth === 0) { timelineNeedsCenter = true; return; }
+  // 用 offsetLeft 算（不受頁面淡入動畫的縮放／位移影響）
+  const btnLeft = btn.offsetParent === bar ? btn.offsetLeft : btn.offsetLeft - bar.offsetLeft;
+  const left = btnLeft - (bar.clientWidth - btn.offsetWidth) / 2;
+  bar.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "instant" });
+  timelineNeedsCenter = false;
 }
 
 // 快速跳轉下拉選單 (不用滑動找時段)
@@ -80,12 +98,16 @@ function scrollTimeline(offset) {
 
 // 把按鈕捲到看得到的地方
 function scrollButtonIntoView(btn) {
-  btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  centerActiveHour(true);
 }
 
-// 時間軸可以用滑鼠拖著左右拉
+// 時間軸可以用滑鼠拖著左右拉；螢幕寬度改變（手機轉向）時重新對準選取的時段
 function initTimelineDrag() {
   const slider = document.getElementById('timelineBar');
+  let lastW = 0;
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    if (slider.clientWidth && slider.clientWidth !== lastW) { lastW = slider.clientWidth; centerActiveHour(false); }
+  }).observe(slider);
   let isDown = false;
   let startX, scrollLeft;
 

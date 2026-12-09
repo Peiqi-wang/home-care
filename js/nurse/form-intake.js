@@ -240,7 +240,7 @@ function onWaterUndigestedToggle(keepValue) {
 const stoolMassageText = (st) => {
   if (!st) return "";
   let t = "";
-  if (st.anal && st.anal.checked) t += `／Anal 排便${hasVal(st.anal.amount) ? " " + st.anal.amount : ""}`;
+  if (st.anal && st.anal.checked) t += `／Anal 排便${hasVal(st.anal.amount) ? " " + st.anal.amount + (/^\s*\d+(\.\d+)?\s*$/.test(st.anal.amount) ? " c.c." : "") : ""}`;
   if (st.abdominalMassage) t += "／腹部按摩";
   return t;
 };
