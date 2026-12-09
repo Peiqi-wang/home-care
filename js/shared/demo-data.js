@@ -10,6 +10,15 @@ const CareMasterDB_todayStr = (() => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 })();
 
+// 示範資料：各時段照醫囑要給的藥（跟下面 medicationOrders 一致），用來產生範例給藥紀錄
+const DEMO_MEDS_BY_HOUR = {
+  "05": ["Tramadol 1/2#", "Transamin 1#", "Mgo 2#", "Morpride 1#", "Kascoal 1#", "Trajenta 1#"],
+  "09": ["Forlax 1pk"],
+  "11": ["Tramadol 1/2#", "Transamin 1#", "Mgo 2#", "Norvasc 1#", "Diovan 1#", "Actein 1#", "益生菌 1pk"],
+  "17": ["Tramadol 1/2#", "Transamin 1#", "Mgo 2#", "Morpride 1#", "Kascoal 1#"],
+  "23": ["Tramadol 1/2#", "Transamin 1#", "Morpride 1#", "Kascoal 1#", "Diovan 1#", "益生菌 1pk"]
+};
+
 const CareMasterDB = {
   // 病人資料（登入後由資料庫 patients 表載入，欄位一樣）
   //   careLevel 照護等級、nextVisitAt 下一次返診
@@ -299,7 +308,12 @@ const CareMasterDB = {
       // 藥物／INHL：一次儲存 = 一筆紀錄，勾選的藥物共用同一組 execTime / operator
       // peiyaAssigned／peiyaAssignedAt：培雅臨時調整的藥物／INHL 內容，
       // 與 CareMasterDB.medicationOrders 的常規醫囑分開保存，不覆蓋常規排程
-      meds: { items: [], note: "", peiyaAssigned: null, peiyaAssignedAt: null, execTime: "", operator: "" },
+      meds: {
+        items: (DEMO_MEDS_BY_HOUR[h] && (h === "05" || h === "11")) ? DEMO_MEDS_BY_HOUR[h].slice() : [],
+        note: "", peiyaAssigned: null, peiyaAssignedAt: null,
+        execTime: (h === "05" ? "05:15" : (h === "11" ? "11:20" : "")),
+        operator: (h === "05" ? "林護理師" : (h === "11" ? "陳雅婷" : ""))
+      },
 
       // iv 的 peiyaAssigned 為培雅指定的點滴內容，護理師實際輸入仍存在 type／custom／ml
       // IV 公版已改為只有「其他（內容＋輸液量）」，不再預設任何 PICC 固定規格；
@@ -610,6 +624,12 @@ CareMasterDB.aiTrainingRules = [
         const sleepQuality = rng() > 0.35 ? "熟睡" : "淺眠";
         events.push({ date: dateStr, time: `${h}:${mm()}`, type: "睡眠", category: "照護處置", content: `臥床：${sleepQuality}`, operator: staffOf(), source: "nurse", itemKey: "sleep" });
       }
+    });
+
+    // 給藥（照醫囑時段，偶爾少給一項），讓「藥物使用頻率」圖有範例資料
+    Object.keys(DEMO_MEDS_BY_HOUR).forEach(h => {
+      const items = DEMO_MEDS_BY_HOUR[h].filter(() => rng() > 0.08);
+      if (items.length) events.push({ date: dateStr, time: `${h}:${mm()}`, type: "藥物／INHL", category: "藥物", content: `${items.join("、")}（共 ${items.length} 項）`, operator: staffOf(), source: "nurse", itemKey: "meds" });
     });
 
     // 傷口換藥（每天一筆）

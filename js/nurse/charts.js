@@ -225,13 +225,14 @@ function renderMedFreqChart() {
     }
   });
   if (gapBox && dates.length > 1) {
+    // 只列出有間斷（相隔超過 1 天）的地方；每天都有用就一句話帶過
     const rows = [];
     for (let i = 1; i < dates.length; i++) {
       const diff = Math.round((chartParseDate(dates[i]) - chartParseDate(dates[i - 1])) / 86400000);
-      rows.push(`${labels[i - 1]} → ${labels[i]}：相隔 ${diff} 天`);
+      if (diff > 1) rows.push(`${labels[i - 1]} → ${labels[i]}：相隔 ${diff} 天`);
     }
-    gapBox.innerHTML = `<p class="font-bold text-walnut-600">相鄰用藥日期相隔天數</p>` +
-      rows.map(r => `<p>${r}</p>`).join("");
+    gapBox.innerHTML = `<p class="font-bold text-walnut-600">用藥間隔</p>` +
+      (rows.length ? rows.map(r => `<p>${r}</p>`).join("") : `<p>${labels[0]}～${labels[labels.length - 1]} 每天都有用，沒有中斷</p>`);
   }
 }
 
