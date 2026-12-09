@@ -1352,32 +1352,28 @@
   }
 
   /* ======================================================================
-     病人資料、照護意願、家屬、決策紀錄（005 跑過才有；沒跑就顯示「尚未填寫」）
+     病人資料、家屬、決策紀錄（005 跑過才有；沒跑就顯示「尚未填寫」）
      首頁兩邊、培雅後台、家屬頁都讀 CareMasterDB 這幾個欄位
      ====================================================================== */
   function applyPatientRow(p) {
     Cloud.patient = Object.assign(Cloud.patient || {}, p);
     CareMasterDB.patient = Object.assign({}, CareMasterDB.patient, {
       name: p.name, bed: p.bed_no || "",
-      careLevel: p.care_level || "", nextVisitAt: p.next_visit_at || "",
-      adSigned: !!p.ad_signed, adSignedOn: p.ad_signed_on || "",
-      preferences: Array.isArray(p.care_preferences) ? p.care_preferences : []
+      careLevel: p.care_level || "", nextVisitAt: p.next_visit_at || ""
     });
   }
   async function loadProfile() {
     const sb = Cloud.sb, pid = PID(), DB = CareMasterDB;
-    const [pat, members, memories, decisions] = await Promise.all([
+    const [pat, members, decisions] = await Promise.all([
       soft(sb.from("patients").select("*").eq("id", pid).maybeSingle()),
       soft(sb.from("patient_members").select("user_id, relation, is_primary_contact, profiles(id, display_name, role)").eq("patient_id", pid)),
-      soft(sb.from("family_memories").select("id, relation, body, created_at").eq("patient_id", pid).order("created_at")),
       soft(sb.from("care_decisions").select("id, decided_at, topic, result, basis").eq("patient_id", pid).order("decided_at", { ascending: false }).limit(20))
     ]);
-    has.profile = memories !== null;
+    has.profile = decisions !== null;
     applyPatientRow(pat || Cloud.patient);
     DB.familyMembers = (members || []).filter(m => m.profiles && m.profiles.role === "family").map(m => ({
       id: m.user_id, name: m.profiles.display_name, relation: m.relation || "", isPrimary: !!m.is_primary_contact
     }));
-    DB.familyMemories = (memories || []).map(m => ({ id: m.id, relation: m.relation || "", body: m.body, at: m.created_at }));
     const reads = decisions && decisions.length
       ? (await soft(sb.from("care_decision_reads").select("decision_id, user_id").in("decision_id", decisions.map(d => d.id)))) || []
       : [];
@@ -1396,12 +1392,8 @@
 
   Cloud.profile = {
     updatePatient: (f) => profileWrite("病人資料", () => q(Cloud.sb.from("patients").update({
-      care_level: f.careLevel || null, next_visit_at: f.nextVisitAt || null,
-      ad_signed: !!f.adSigned, ad_signed_on: f.adSigned && f.adSignedOn ? f.adSignedOn : null,
-      care_preferences: f.preferences || []
+      care_level: f.careLevel || null, next_visit_at: f.nextVisitAt || null
     }).eq("id", PID()))),
-    addMemory: (m) => profileWrite("家屬回憶", () => q(Cloud.sb.from("family_memories").insert({ patient_id: PID(), relation: m.relation || "", body: m.body }))),
-    deleteMemory: (id) => profileWrite("家屬回憶", () => q(Cloud.sb.from("family_memories").delete().eq("id", id))),
     addDecision: (d) => profileWrite("決策紀錄", () => q(Cloud.sb.from("care_decisions").insert({
       patient_id: PID(), decided_at: d.decidedAt || new Date().toISOString(), topic: d.topic, result: d.result || "", basis: d.basis || "" }))),
     deleteDecision: (id) => profileWrite("決策紀錄", () => q(Cloud.sb.from("care_decisions").delete().eq("id", id))),
@@ -1432,7 +1424,7 @@
       }, ms);
     };
     ch.on("postgres_changes", { event: "*", schema: "public", table: "patients", filter: `id=eq.${pid}` }, () => changed());
-    ["patient_members", "family_memories", "care_decisions"].forEach(t =>
+    ["patient_members", "care_decisions"].forEach(t =>
       ch.on("postgres_changes", { event: "*", schema: "public", table: t, filter: `patient_id=eq.${pid}` }, () => changed()));
     ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "care_decision_reads" }, () => changed());
     ch.subscribe();

@@ -48,13 +48,9 @@ create table if not exists public.patients (
   bed_no              text,
   care_level          text,                 -- 照護等級
   next_visit_at       timestamptz,          -- 下一次返診
-  ad_signed           boolean not null default false,   -- 已簽署預立醫療決定書
-  ad_signed_on        date,
-  care_preferences    text[] not null default '{}',     -- 病人價值與照護偏好
   archived_at         timestamptz,          -- 結案（不刪除）
   created_at          timestamptz not null default now(),
-  updated_at          timestamptz not null default now(),
-  constraint patients_ad_signed_on_check check (ad_signed or ad_signed_on is null)   -- 沒簽就不會有簽署日期
+  updated_at          timestamptz not null default now()
 );
 
 -- 誰可以看哪位病人
@@ -831,19 +827,8 @@ create policy option_lists_admin_keys_update on public.option_lists as restricti
 -- 排班：護理師可以在護理師頁調整「今天」的值班人員，所以開放新增／修改；刪除還是只有管理者（schema.sql 的 shifts_admin_write）
 
 -- ---------------------------------------------------------------------
--- 家屬回憶、照護決策（首頁「病人價值與照護偏好」「家庭共享決策」）
+-- 照護決策（首頁「家庭共享決策」）
 -- ---------------------------------------------------------------------
--- ---------- 3. 家屬回憶紀錄 ----------
-create table if not exists public.family_memories (
-  id          uuid primary key default gen_random_uuid(),
-  patient_id  uuid not null references public.patients(id) on delete cascade,
-  relation    text not null default '',        -- 誰說的（兒子、女兒…）
-  body        text not null,
-  created_by  uuid not null default auth.uid() references public.profiles(id),
-  created_at  timestamptz not null default now()
-);
-create index if not exists family_memories_idx on public.family_memories(patient_id, created_at);
-
 -- ---------- 4. 照護決策紀錄 ----------
 create table if not exists public.care_decisions (
   id          uuid primary key default gen_random_uuid(),
@@ -874,7 +859,7 @@ create trigger care_decisions_touch before update on public.care_decisions
 do $$
 declare t text;
 begin
-  foreach t in array array['family_memories', 'care_decisions']
+  foreach t in array array['care_decisions']
   loop
     execute format('drop trigger if exists %I_audit on public.%I', t, t);
     execute format('create trigger %I_audit after insert or update or delete on public.%I for each row execute function public.write_audit()', t, t);
@@ -882,20 +867,8 @@ begin
 end $$;
 
 -- ---------- 6. 權限（RLS） ----------
-alter table public.family_memories     enable row level security;
 alter table public.care_decisions      enable row level security;
 alter table public.care_decision_reads enable row level security;
-
--- 家屬回憶：醫護和家屬都看得到；家屬、醫護都可以用自己的名義新增；只有管理者能刪
-drop policy if exists family_memories_select on public.family_memories;
-create policy family_memories_select on public.family_memories for select to authenticated
-  using (public.can_view_patient(patient_id));
-drop policy if exists family_memories_insert on public.family_memories;
-create policy family_memories_insert on public.family_memories for insert to authenticated
-  with check (public.can_view_patient(patient_id) and created_by = auth.uid());
-drop policy if exists family_memories_delete on public.family_memories;
-create policy family_memories_delete on public.family_memories for delete to authenticated
-  using (public.is_admin());
 
 -- 決策紀錄：醫護和家屬都看得到；只有管理者能新增、修改、刪除
 drop policy if exists care_decisions_select on public.care_decisions;
@@ -914,7 +887,7 @@ create policy care_decision_reads_insert on public.care_decision_reads for inser
   with check (user_id = auth.uid()
     and exists (select 1 from public.care_decisions d where d.id = decision_id and public.can_view_patient(d.patient_id)));
 
-grant select, insert, update, delete on public.family_memories, public.care_decisions, public.care_decision_reads to authenticated;
+grant select, insert, update, delete on public.care_decisions, public.care_decision_reads to authenticated;
 
 
 -- ---------------------------------------------------------------------
@@ -964,7 +937,7 @@ begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
     foreach t in array array['shifts', 'staff_roster', 'shopping_items', 'chat_messages', 'hour_assignments',
                              'team_notes', 'option_lists', 'wounds', 'wound_assessments', 'tubes', 'care_guides',
-                             'medication_orders', 'patients', 'patient_members', 'family_memories',
+                             'medication_orders', 'patients', 'patient_members',
                              'care_decisions', 'care_decision_reads']
     loop
       if not exists (select 1 from pg_publication_tables
