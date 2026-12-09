@@ -250,13 +250,12 @@ function toggleDefaultMedWeekday(i, d) {
   showToast(`【${m.name}】${m.weekdays.length ? "只在星期" + m.weekdays.map(x => WEEKDAY_LABELS[x]).join("、") : "每天"}給藥`);
 }
 
-// ---- 病人資料與照護意願（兩邊首頁共用的資料；登入後存資料庫，示範模式只改這次畫面） ----
-let pfPrefsDraft = null;   // 照護偏好編輯中的暫存，按「儲存病人資料」才寫入
+// ---- 病人資料（兩邊首頁共用的資料；登入後存資料庫，示範模式只改這次畫面） ----
 const toLocalInput = (iso) => { if (!iso) return ""; const d = new Date(iso); if (isNaN(d)) return ""; const p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fromLocalInput = (v) => v ? new Date(v).toISOString() : "";
 // 存完重畫：設定頁、兩邊首頁
 function afterProfileChange(msg) {
-  renderProfileEditor(true);
+  renderProfileEditor();
   if (typeof renderPeiyaDashboard === "function") renderPeiyaDashboard();
   if (msg) showToast(msg);
 }
@@ -271,19 +270,12 @@ async function profileSave(cloudCall, localApply, msg) {
   return true;
 }
 
-function renderProfileEditor(resetDraft) {
+function renderProfileEditor() {
   if (!document.getElementById("profileEditorCard")) return;
   const p = CareMasterDB.patient || {};
   const val = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
   val("pfCareLevel", p.careLevel || "");
   val("pfNextVisit", toLocalInput(p.nextVisitAt));
-  const ad = document.getElementById("pfAdSigned");
-  if (ad) ad.checked = !!p.adSigned;
-  val("pfAdSignedOn", p.adSignedOn || "");
-  const adOn = document.getElementById("pfAdSignedOn");
-  if (adOn) adOn.disabled = !p.adSigned;
-  if (resetDraft || !pfPrefsDraft) pfPrefsDraft = (p.preferences || []).slice();
-  renderProfilePrefs();
 
   const members = CareMasterDB.familyMembers || [];
   document.getElementById("pfMemberList").innerHTML = members.length ? members.map(m => `
@@ -294,14 +286,6 @@ function renderProfileEditor(resetDraft) {
       <label class="flex items-center gap-1 font-bold text-walnut-600"><input type="radio" name="pfPrimary" ${m.isPrimary ? "checked" : ""} class="accent-plum-600"
         onchange="saveProfileMember('${pEsc(m.id)}', null, true)"> 主要聯絡人</label>
     </div>`).join("") : `<p class="text-walnut-400">還沒有家屬帳號。家屬註冊後，到 Supabase 把角色設成 family 並加到病人底下，就會出現在這裡。</p>`;
-
-  const mem = CareMasterDB.familyMemories || [];
-  document.getElementById("pfMemoryList").innerHTML = mem.length ? mem.map(m => `
-    <div class="flex items-start gap-2 p-2 rounded-xl bg-walnut-50 border border-walnut-100">
-      <span class="font-bold text-walnut-600 flex-shrink-0">${pEsc(m.relation || "家屬")}</span>
-      <span class="flex-1 min-w-0 text-walnut-700">${pEsc(m.body)}</span>
-      <button type="button" onclick="deleteProfileMemory('${pEsc(m.id)}')" class="text-red-500 font-bold flex-shrink-0" aria-label="刪除">✕</button>
-    </div>`).join("") : `<p class="text-walnut-400">還沒有家屬回憶</p>`;
 
   const dec = (CareMasterDB.careDecisions || []).slice().sort((a, b) => String(b.decidedAt).localeCompare(String(a.decidedAt)));
   document.getElementById("pfDecisionList").innerHTML = dec.length ? dec.map(d => `
@@ -314,33 +298,12 @@ function renderProfileEditor(resetDraft) {
     </div>`).join("") : `<p class="text-walnut-400">還沒有決策紀錄</p>`;
   if (!document.getElementById("pfDecAt").value) document.getElementById("pfDecAt").value = toLocalInput(new Date().toISOString());
 }
-function renderProfilePrefs() {
-  const box = document.getElementById("pfPrefList");
-  if (!box) return;
-  box.innerHTML = (pfPrefsDraft || []).length ? pfPrefsDraft.map((t, i) => `
-    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">${pEsc(t)}
-      <button type="button" onclick="removeProfilePref(${i})" class="text-emerald-600 hover:text-red-500" aria-label="移除">✕</button></span>`).join("")
-    : `<span class="text-walnut-400">還沒有照護偏好</span>`;
-}
-function addProfilePref() {
-  const el = document.getElementById("pfNewPref");
-  const v = el.value.trim();
-  if (!v) return;
-  pfPrefsDraft.push(v); el.value = "";
-  renderProfilePrefs();
-  showToast("已加入，按「儲存病人資料」才會存起來");
-}
-function removeProfilePref(i) { pfPrefsDraft.splice(i, 1); renderProfilePrefs(); }
 function saveProfileBasics() {
   const f = {
     careLevel: document.getElementById("pfCareLevel").value.trim(),
-    nextVisitAt: fromLocalInput(document.getElementById("pfNextVisit").value),
-    adSigned: document.getElementById("pfAdSigned").checked,
-    adSignedOn: document.getElementById("pfAdSignedOn").value,
-    preferences: (pfPrefsDraft || []).slice()
+    nextVisitAt: fromLocalInput(document.getElementById("pfNextVisit").value)
   };
-  if (f.adSigned && !f.adSignedOn) { showToast("請選擇預立醫療決定書的簽署日期"); return; }
-  profileSave(c => c.updatePatient(f), () => Object.assign(CareMasterDB.patient, f, { adSignedOn: f.adSigned ? f.adSignedOn : "" }), "已儲存病人資料");
+  profileSave(c => c.updatePatient(f), () => Object.assign(CareMasterDB.patient, f), "已儲存病人資料");
 }
 function saveProfileMember(id, relation, isPrimary) {
   const m = (CareMasterDB.familyMembers || []).find(x => x.id === id);
@@ -350,23 +313,6 @@ function saveProfileMember(id, relation, isPrimary) {
     if (f.isPrimary) CareMasterDB.familyMembers.forEach(x => { x.isPrimary = x.id === id; });
     m.relation = f.relation;
   }, "已更新家庭成員");
-}
-function addProfileMemory() {
-  const relation = document.getElementById("pfMemRelation").value.trim();
-  const body = document.getElementById("pfMemBody").value.trim();
-  if (!body) { showToast("請輸入回憶內容"); return; }
-  profileSave(c => c.addMemory({ relation, body }), () => {
-    (CareMasterDB.familyMemories = CareMasterDB.familyMemories || []).push({ id: "mem" + Date.now(), relation, body });
-  }, "已新增家屬回憶").then(ok => { if (ok) { document.getElementById("pfMemRelation").value = ""; document.getElementById("pfMemBody").value = ""; } });
-}
-function deleteProfileMemory(id) {
-  showAppModal({
-    icon: "🗑️", tone: "red", title: "刪除這則家屬回憶？", body: "刪除後兩邊首頁都不會再顯示。",
-    confirmLabel: "刪除", cancelLabel: "取消",
-    onConfirm: () => profileSave(c => c.deleteMemory(id), () => {
-      CareMasterDB.familyMemories = (CareMasterDB.familyMemories || []).filter(m => m.id !== id);
-    }, "已刪除家屬回憶")
-  });
 }
 function addProfileDecision() {
   const d = {

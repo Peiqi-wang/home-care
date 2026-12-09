@@ -12,12 +12,10 @@ const CareMasterDB_todayStr = (() => {
 
 const CareMasterDB = {
   // 病人資料（登入後由資料庫 patients 表載入，欄位一樣）
-  //   careLevel 照護等級、nextVisitAt 下一次返診、adSigned／adSignedOn 預立醫療決定書、preferences 照護偏好
+  //   careLevel 照護等級、nextVisitAt 下一次返診
   patient: {
     name: "奶奶", bed: "VIP-01", supervisor: "培雅", careLevel: "居家全日照護",
-    nextVisitAt: (() => { const d = new Date(); d.setDate(d.getDate() + 8); d.setHours(14, 0, 0, 0); return d.toISOString(); })(),
-    adSigned: true, adSignedOn: "2023-08-15",
-    preferences: ["希望以舒適照護為優先", "不希望長期插管或侵入性治療", "希望家人共同參與決策", "偏好居家照顧與熟悉環境", "重視清醒與生活品質"]
+    nextVisitAt: (() => { const d = new Date(); d.setDate(d.getDate() + 8); d.setHours(14, 0, 0, 0); return d.toISOString(); })()
   },
   // 家屬帳號（登入後＝patient_members 裡角色是家屬的人）
   familyMembers: [
@@ -25,12 +23,6 @@ const CareMasterDB = {
     { id: "fam2", name: "王小美", relation: "女兒", isPrimary: false },
     { id: "fam3", name: "王伯伯", relation: "配偶", isPrimary: false },
     { id: "fam4", name: "李美玲", relation: "媳婦", isPrimary: false }
-  ],
-  // 家屬回憶（family_memories）
-  familyMemories: [
-    { id: "mem1", relation: "兒子", body: "媽媽以前很怕侵入性治療。" },
-    { id: "mem2", relation: "女兒", body: "她常說希望最後能在家，不要在醫院插管。" },
-    { id: "mem3", relation: "配偶", body: "她重視尊嚴，不希望成為別人的負擔。" }
   ],
   // 照護決策紀錄（care_decisions）；readBy＝看過的家屬 id（care_decision_reads）
   careDecisions: [

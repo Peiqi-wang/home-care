@@ -131,7 +131,7 @@
     <!-- ============================================================ -->
     <div id="tab-overview" class="space-y-4 fade-anim">
       <!-- 0914 會議：依培雅提供的儀表板參考圖重新設計總覽（與護理師端「總覽儀表板」同一套風格）；
-           病人資料、照護意願、家屬、決策紀錄都從資料庫讀（共用 js/shared/care-model.js）；AI 風險與決策節點是依紀錄用規則算的，標「示意」 -->
+           病人資料、家屬、決策紀錄都從資料庫讀（共用 js/shared/care-model.js）；AI 風險與決策節點是依紀錄用規則算的，標「示意」 -->
       <!-- 問候列 -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -308,34 +308,10 @@
         </div>
       </div>
 
-      <!-- 第三列：病人價值與照護偏好／家庭共享決策 -->
-      <div class="grid grid-cols-1 min-[1360px]:grid-cols-12 gap-4">
+      <!-- 第三列：家庭共享決策 -->
+      <div class="grid grid-cols-1 gap-4">
 
-        <div class="dash-card dash-card--green p-4 min-[1360px]:col-span-8">
-          <div class="flex items-center justify-between">
-            <h3 class="dash-title flex items-center gap-1.5 text-emerald-700"><i data-lucide="heart" class="w-4 h-4 fill-emerald-500 text-emerald-500"></i>病人價值與照護偏好</h3>
-            <button type="button" onclick="goEditProfile()" class="text-xs font-bold text-plum-700 bg-plum-50 hover:bg-plum-100 border border-plum-200 px-2.5 py-1 rounded-full whitespace-nowrap">✏️ 編輯</button>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
-            <div class="bg-white rounded-xl border border-emerald-100 p-3">
-              <p class="text-xs font-bold text-emerald-700 mb-2">照護偏好</p>
-              <div id="pdPrefs"></div>
-            </div>
-            <div class="bg-white rounded-xl border border-emerald-100 p-3">
-              <p class="text-xs font-bold text-emerald-700 mb-2">家屬回憶紀錄</p>
-              <div id="pdMemories"></div>
-            </div>
-            <div class="bg-white rounded-xl border border-emerald-100 p-3 flex flex-col">
-              <p class="text-xs font-bold text-emerald-700 mb-2">預立醫療意願</p>
-              <div class="flex items-start justify-between gap-2">
-                <div id="pdAdBox"></div>
-                <i data-lucide="file-signature" class="w-10 h-10 text-emerald-300 flex-shrink-0"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="dash-card p-4 min-[1360px]:col-span-4">
+        <div class="dash-card p-4">
           <div class="flex items-center justify-between">
             <h3 class="dash-title flex items-center gap-1.5 text-blue-700"><i data-lucide="users" class="w-4 h-4"></i>家庭共享決策</h3>
             <button type="button" onclick="goEditProfile()" class="text-xs font-bold text-plum-700 bg-plum-50 hover:bg-plum-100 border border-plum-200 px-2.5 py-1 rounded-full whitespace-nowrap">✏️ 編輯</button>
@@ -565,44 +541,23 @@
           <div id="assignedHoursContainer" class="space-y-2 pt-2 border-t border-walnut-100"></div>
         </div>
 
-        <!-- 病人資料與照護意願：兩邊首頁的「病人基本資料／下一次返診／照護偏好／家屬回憶／預立醫療意願／家庭共享決策」都讀這裡 -->
+        <!-- 病人資料：兩邊首頁的「病人基本資料／下一次返診／家庭共享決策」都讀這裡 -->
         <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-4 lg:col-span-2" id="profileEditorCard" style="scroll-margin-top: calc(var(--hdr, 72px) + 16px)">
           <div>
-            <p class="text-sm font-bold text-walnut-800">👵 病人資料與照護意願</p>
+            <p class="text-sm font-bold text-walnut-800">👵 病人資料</p>
             <p class="text-xs text-walnut-500 mt-1">這裡填的內容會顯示在護理師頁和培雅頁的首頁，家屬頁也看得到決策紀錄。</p>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             <label class="space-y-1"><span class="font-bold text-walnut-600 block">照護等級</span>
               <input id="pfCareLevel" type="text" placeholder="例如：居家全日照護" class="w-full p-2.5 border border-walnut-200 rounded-xl"></label>
             <label class="space-y-1"><span class="font-bold text-walnut-600 block">下一次返診</span>
               <input id="pfNextVisit" type="datetime-local" class="w-full p-2.5 border border-walnut-200 rounded-xl"></label>
-            <div class="space-y-1"><span class="font-bold text-walnut-600 block">預立醫療決定書</span>
-              <div class="flex flex-wrap items-center gap-2">
-                <label class="flex items-center gap-1.5 font-bold"><input id="pfAdSigned" type="checkbox" class="w-4 h-4 accent-plum-600" onchange="document.getElementById('pfAdSignedOn').disabled = !this.checked"> 已簽署</label>
-                <input id="pfAdSignedOn" type="date" class="flex-1 min-w-0 p-2 border border-walnut-200 rounded-xl" aria-label="簽署日期">
-              </div></div>
-          </div>
-          <div class="space-y-1.5 text-xs">
-            <span class="font-bold text-walnut-600 block">照護偏好</span>
-            <div id="pfPrefList" class="flex flex-wrap gap-1.5"></div>
-            <div class="flex gap-2"><input id="pfNewPref" type="text" placeholder="例如：希望以舒適照護為優先" class="flex-1 min-w-0 p-2.5 border border-walnut-200 rounded-xl" onkeydown="if(event.key==='Enter') addProfilePref()">
-              <button type="button" onclick="addProfilePref()" class="px-3 rounded-xl bg-walnut-100 hover:bg-walnut-200 font-bold">加入</button></div>
           </div>
           <button type="button" onclick="saveProfileBasics()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">儲存病人資料</button>
 
           <div class="pt-3 border-t border-walnut-100 space-y-2 text-xs">
             <span class="font-bold text-walnut-600 block">家庭成員（有家屬帳號的人）</span>
             <div id="pfMemberList" class="space-y-1.5"></div>
-          </div>
-
-          <div class="pt-3 border-t border-walnut-100 space-y-2 text-xs">
-            <span class="font-bold text-walnut-600 block">家屬回憶紀錄</span>
-            <div id="pfMemoryList" class="space-y-1.5"></div>
-            <div class="flex flex-wrap gap-2">
-              <input id="pfMemRelation" type="text" placeholder="誰說的（例如：女兒）" class="w-36 min-w-0 p-2.5 border border-walnut-200 rounded-xl">
-              <input id="pfMemBody" type="text" placeholder="回憶內容" class="flex-1 min-w-[10rem] p-2.5 border border-walnut-200 rounded-xl">
-              <button type="button" onclick="addProfileMemory()" class="px-3 rounded-xl bg-walnut-100 hover:bg-walnut-200 font-bold">新增</button>
-            </div>
           </div>
 
           <div class="pt-3 border-t border-walnut-100 space-y-2 text-xs">

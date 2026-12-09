@@ -457,29 +457,6 @@
     input.focus();
   }
 
-  function renderValues(px) {
-    const p = DB().patient || {};
-    const prefs = p.preferences || [];
-    const pb = $(px + "Prefs");
-    if (pb) pb.innerHTML = prefs.length
-      ? `<ul class="space-y-1.5 text-xs text-walnut-700">${prefs.map(t => `<li class="flex gap-1.5">${icon("circle-check", "w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-px")}${esc(t)}</li>`).join("")}</ul>`
-      : empty("尚未填寫（培雅可在後台設定填寫）");
-    const mem = DB().familyMemories || [];
-    const mb = $(px + "Memories");
-    if (mb) mb.innerHTML = mem.length
-      ? `<div class="space-y-2 text-xs">${mem.slice(-4).map((m, i) => `
-          <div class="flex items-start gap-2"><span class="dash-avatar ${avColor(i)}">${esc((m.relation || "家")[0])}</span>
-            <p class="flex-1 bg-walnut-50 text-walnut-700 rounded-xl rounded-tl-sm px-2.5 py-1.5">${esc(m.body)}<span class="block text-right text-xs text-walnut-400">— ${esc(m.relation || "家屬")}</span></p></div>`).join("")}</div>`
-      : empty("目前還沒有家屬回憶（培雅可在後台設定填寫）");
-    const ad = $(px + "AdBox");
-    if (ad) ad.innerHTML = p.adSigned
-      ? `<p class="text-sm font-extrabold text-emerald-600 leading-snug">已簽署<br>預立醫療決定書</p>
-         <p class="text-xs text-walnut-600 mt-2">意願人：${esc(p.name || "—")}</p>
-         <p class="text-xs text-walnut-600">簽署日期：${p.adSignedOn ? esc(p.adSignedOn.replace(/-/g, "/")) : "—"}</p>`
-      : `<p class="text-sm font-extrabold text-walnut-500 leading-snug">尚未簽署<br>預立醫療決定書</p>
-         <p class="text-xs text-walnut-600 mt-2">意願人：${esc(p.name || "—")}</p>`;
-  }
-
   function latestDecision() {
     const list = (DB().careDecisions || []).slice().sort((a, b) => String(b.decidedAt).localeCompare(String(a.decidedAt)));
     return list[0] || null;
@@ -558,7 +535,6 @@
     renderRiskSummary(px);
     renderKeyAlerts(px, opts && opts.alertClick);
     renderDecisionNode(px);
-    renderValues(px);
     renderFamily(px);
   }
 
@@ -569,6 +545,6 @@
     risks, decisionNode, keyAlerts, glucoseSummary, latestDecision,
     V_KEYS, IO_KEYS, IO_ITEMS, dailyValue, ioField, toNum, pureNum, dayStats, todayStats, range, lastDays, ensureRange, addDays, todayDate,
     hasVitals, hasIO, intakeOf, outputOf, rangePicker, rangeBounds,
-    renderDashboardCommon, bindNames, renderProfile, renderValues, renderFamily, renderDecisionNode, discussDecision
+    renderDashboardCommon, bindNames, renderProfile, renderFamily, renderDecisionNode, discussDecision
   };
 })();
