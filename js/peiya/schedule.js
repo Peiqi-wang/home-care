@@ -61,7 +61,13 @@ function renderStaffRoster() {
 
 // 有登入帳號的人，標出現在能不能登入
 function staffLoginBadge(p) {
-  if (!p.profileId) return "";
+  if (!p.profileId) {
+    // 還沒有登入帳號：等對方設定密碼，或給一顆「開帳號」
+    const inv = (CareMasterDB.accounts || []).some(a => a.status === "invited" && a.role === "nurse" && a.display_name === p.name);
+    if (inv) return ' <span class="ml-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-full align-middle">等對方設定密碼</span>';
+    const i = CareMasterDB.staffProfiles.indexOf(p);
+    return ` <button onclick="goAccountInvite(CareMasterDB.staffProfiles[${i}].name)" class="ml-1 text-[10px] font-bold text-plum-700 bg-plum-50 hover:bg-plum-100 px-1.5 py-0.5 rounded-full align-middle">開帳號</button>`;
+  }
   return p.active
     ? ' <span class="ml-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full align-middle">可登入</span>'
     : ' <span class="ml-1 text-[10px] font-bold text-walnut-500 bg-walnut-200 px-1.5 py-0.5 rounded-full align-middle">已無法登入</span>';

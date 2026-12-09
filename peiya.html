@@ -442,6 +442,27 @@
       <p class="text-xs text-walnut-500 flex items-center gap-1.5"><i data-lucide="info" class="w-3.5 h-3.5 text-plum-500"></i> <span id="settingsModeNote">這裡的設定會同步到護理師頁面。</span></p>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
+        <!-- 帳號管理：培雅在這裡開護理師／家屬的登入帳號，對方用同一個 Email 第一次登入時自己設密碼 -->
+        <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-4 lg:col-span-2" id="accountsCard" style="scroll-margin-top: calc(var(--hdr, 72px) + 16px)">
+          <div class="flex items-start justify-between gap-3 border-b border-walnut-100 pb-2.5">
+            <div>
+              <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5"><i data-lucide="key-round" class="w-4 h-4 text-plum-600"></i> 帳號管理</h3>
+              <p class="text-xs text-walnut-500 mt-1">新增護理師或家屬的登入帳號。對方第一次用這個 Email 登入時，自己設定密碼就能用。</p>
+            </div>
+            <span id="accountsCount" class="text-xs font-bold text-plum-700 bg-plum-50 px-2 py-0.5 rounded-full whitespace-nowrap"></span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-[1fr_1.4fr_auto_auto] gap-2 bg-walnut-50 p-3 rounded-2xl border border-walnut-200 text-xs">
+            <input type="text" id="acName" placeholder="姓名，例如：王小美" autocomplete="off" class="min-w-0 p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300">
+            <input type="email" id="acEmail" inputmode="email" placeholder="Email（對方登入用）" autocomplete="off" class="min-w-0 p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300" onkeydown="if(event.key==='Enter') submitAccountInvite()">
+            <select id="acRole" class="p-2.5 bg-white border border-walnut-200 rounded-xl font-bold text-walnut-700">
+              <option value="nurse">護理師</option>
+              <option value="family">家屬</option>
+            </select>
+            <button type="button" id="acSubmit" onclick="submitAccountInvite()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"><i data-lucide="user-plus" class="w-4 h-4"></i> 新增帳號</button>
+          </div>
+          <div id="accountsList" class="space-y-4"></div>
+        </div>
+
         <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
           <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5 border-b border-walnut-100 pb-2.5">💉 IV 點滴選項</h3>
           <p class="text-xs text-walnut-500">這裡新增的選項會出現在護理師的點滴項目下拉選單，護理師再填備註名稱、c.c. 與起迄日。</p>
@@ -713,6 +734,7 @@
   <script src="js/peiya/init.js"></script>
   <script src="js/peiya/schedule.js"></script>
   <script src="js/peiya/settings.js"></script>
+  <script src="js/peiya/accounts.js"></script>
   <script src="js/peiya/risks.js"></script>
   <script src="js/peiya/ai.js"></script>
   <script src="js/peiya/chat.js"></script>

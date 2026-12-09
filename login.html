@@ -31,15 +31,26 @@
     </header>
 
     <main class="main">
-      <form class="login-card" id="loginForm" novalidate>
-        <h1>帳號登入</h1>
-        <p class="sub">護理師、培雅與家屬請用管理者建立的帳號登入</p>
+      <form class="login-card" id="loginForm" novalidate data-mode="login">
+        <h1 id="formTitle">帳號登入</h1>
+        <p class="sub" id="formSub">護理師、培雅與家屬請用 Email 和密碼登入</p>
         <label for="email">Email</label>
         <input id="email" type="email" autocomplete="username" inputmode="email" required>
-        <label for="password">密碼</label>
-        <input id="password" type="password" autocomplete="current-password" required>
+        <div id="passwordBox">
+          <label for="password" id="passwordLabel">密碼</label>
+          <input id="password" type="password" autocomplete="current-password" required>
+        </div>
+        <div id="password2Box" hidden>
+          <label for="password2">再輸入一次密碼</label>
+          <input id="password2" type="password" autocomplete="new-password">
+        </div>
         <button type="submit" id="submitBtn">登入</button>
         <div class="msg" id="msg" role="alert"></div>
+        <div class="switch-links" id="switchLinks">
+          <a href="#" data-go="signup">第一次使用？設定密碼</a>
+          <a href="#" data-go="forgot">忘記密碼</a>
+          <a href="#" data-go="login" hidden>回到登入</a>
+        </div>
         <span class="demo-link">只是想看看畫面？<a href="index.html">以示範模式瀏覽</a>（資料不會儲存）</span>
       </form>
     </main>

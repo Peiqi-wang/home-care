@@ -4,6 +4,11 @@
  *   admin（培雅）→ 培雅端、nurse（護理師）→ 護理師端、family（家屬）→ 家屬頁。
  * 帳號還沒被指定角色（pending）就不讓進去，並請對方找管理者開通。
  * 網址帶 ?next=nurse.html 的話，登入後會回到原本要去的頁面（有權限才會去）。
+ *
+ * 另外三種畫面（同一張卡片切換）：
+ *   signup：第一次使用，用培雅登記的 Email 設密碼（網址 ?signup=1&email=... 直接打開這個）
+ *   forgot：忘記密碼，寄重設信
+ *   reset ：從重設信點回來，設定新密碼
  */
 
 const SB_URL = "https://gdtraptwrjsmkceulvpi.supabase.co";
@@ -38,11 +43,93 @@ async function routeByRole(userId) {
 }
 
 // 已經登入過（例如從手機主畫面的圖示打開）就直接帶到對應的頁面
-if (sb && !next) {
+if (sb && !next && !/type=recovery/.test(location.hash)) {
   sb.auth.getSession().then(async ({ data }) => {
-    if (!data.session) return;
+    if (!data.session || mode === "reset") return;
     try { await routeByRole(data.session.user.id); } catch (err) { show(err.message || String(err), "err"); }
   });
+}
+
+// 切換卡片上的畫面：login／signup／forgot／reset
+const MODES = {
+  login:  { title: "帳號登入", sub: "護理師、培雅與家屬請用 Email 和密碼登入", btn: "登入", pw: "密碼", pw2: false, showPw: true, links: ["signup", "forgot"] },
+  signup: { title: "第一次使用：設定密碼", sub: "請輸入培雅幫你登記的 Email，設定一組密碼（至少 6 個字）", btn: "設定密碼", pw: "設定密碼", pw2: true, showPw: true, links: ["login"] },
+  forgot: { title: "忘記密碼", sub: "輸入你的 Email，我們會寄一封重設密碼的信給你", btn: "寄重設信", pw: "", pw2: false, showPw: false, links: ["login"] },
+  reset:  { title: "設定新密碼", sub: "請輸入新的密碼（至少 6 個字）", btn: "儲存新密碼", pw: "新密碼", pw2: true, showPw: true, links: [] }
+};
+let mode = "login";
+function setMode(m) {
+  mode = m;
+  const c = MODES[m];
+  const form = document.getElementById("loginForm");
+  form.dataset.mode = m;
+  document.getElementById("formTitle").textContent = c.title;
+  document.getElementById("formSub").textContent = c.sub;
+  document.getElementById("submitBtn").textContent = c.btn;
+  document.getElementById("passwordLabel").textContent = c.pw;
+  document.getElementById("passwordBox").hidden = !c.showPw;
+  document.getElementById("password2Box").hidden = !c.pw2;
+  document.getElementById("email").readOnly = m === "reset";
+  document.getElementById("password").autocomplete = m === "login" ? "current-password" : "new-password";
+  document.querySelectorAll("#switchLinks a").forEach(a => { a.hidden = !c.links.includes(a.dataset.go); });
+  msg.className = "msg"; msg.textContent = "";
+}
+document.querySelectorAll("#switchLinks a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); setMode(a.dataset.go); }));
+
+// 網址 ?signup=1&email=...（培雅傳的通知）→ 直接打開設定密碼
+if (params.get("signup") === "1") setMode("signup");
+if (params.get("email")) document.getElementById("email").value = params.get("email");
+
+// 從重設密碼信點回來 → 設定新密碼
+if (sb) sb.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    setMode("reset");
+    if (session && session.user) document.getElementById("email").value = session.user.email || "";
+  }
+});
+
+// 兩次密碼要一樣、至少 6 個字
+function checkNewPassword(pw) {
+  if (pw.length < 6) throw new Error("密碼至少要 6 個字");
+  if (pw !== document.getElementById("password2").value) throw new Error("兩次輸入的密碼不一樣");
+}
+
+// 第一次使用：註冊。需要驗證信的話請對方去收信；不用的話直接進去
+async function doSignup(email, password) {
+  checkNewPassword(password);
+  const redirect = new URL("login.html", location.href).href;
+  const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirect } });
+  if (error) {
+    if (/registered|already/i.test(error.message)) throw new Error("這個 Email 已經設定過密碼，請直接登入；忘記密碼請按「忘記密碼」");
+    if (/signups? not allowed|disabled/i.test(error.message)) throw new Error("網站目前沒有開放設定密碼，請聯絡培雅");
+    throw error;
+  }
+  // Supabase 對已經有帳號的 Email 不會報錯，而是回傳沒有 identities 的使用者
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    throw new Error("這個 Email 已經設定過密碼，請直接登入；忘記密碼請按「忘記密碼」");
+  }
+  if (!data.session) {
+    show(`已寄一封確認信到 ${email}，請到信箱按信裡的連結，按完會自動回到這裡登入。`, "ok");
+    return;
+  }
+  try { await routeByRole(data.user.id); }
+  catch (e) { throw new Error("密碼已設定，但培雅還沒幫這個 Email 開帳號。請聯絡培雅，開好後就能用這組密碼登入。"); }
+}
+
+// 忘記密碼：寄重設信，信裡的連結回到這一頁
+async function doForgot(email) {
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: new URL("login.html", location.href).href });
+  if (error) throw error;
+  show(`如果 ${email} 有帳號，重設密碼的信已經寄出，請到信箱按信裡的連結。`, "ok");
+}
+
+// 從重設信回來：存新密碼後直接進去
+async function doReset(password) {
+  checkNewPassword(password);
+  const { data, error } = await sb.auth.updateUser({ password });
+  if (error) throw error;
+  show("新密碼已儲存", "ok");
+  await routeByRole(data.user.id);
 }
 
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -50,15 +137,20 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   if (!sb) return;
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
-  if (!email || !password) { show("請輸入 Email 與密碼", "err"); return; }
+  if (!email) { show("請輸入 Email", "err"); return; }
+  if (mode !== "forgot" && !password) { show("請輸入密碼", "err"); return; }
   const btn = document.getElementById("submitBtn");
-  btn.disabled = true; btn.textContent = "登入中…";
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = "處理中…";
   try {
+    if (mode === "signup") { await doSignup(email, password); btn.disabled = false; btn.textContent = label; return; }
+    if (mode === "forgot") { await doForgot(email); btn.disabled = false; btn.textContent = label; return; }
+    if (mode === "reset") { await doReset(password); return; }
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(/Invalid login/i.test(error.message) ? "Email 或密碼錯誤" : /not confirmed/i.test(error.message) ? "這個帳號還沒完成 Email 驗證" : /banned/i.test(error.message) ? "這個帳號已停用（離職），如需復職請聯絡培雅" : error.message);
+    if (error) throw new Error(/Invalid login/i.test(error.message) ? "Email 或密碼錯誤（第一次使用請按「第一次使用？設定密碼」）" : /not confirmed/i.test(error.message) ? "這個帳號還沒完成 Email 驗證，請到信箱按確認信裡的連結" : /banned/i.test(error.message) ? "這個帳號已停用（離職），如需復職請聯絡培雅" : error.message);
     await routeByRole(data.user.id);
   } catch (err) {
     show(err.message || String(err), "err");
-    btn.disabled = false; btn.textContent = "登入";
+    btn.disabled = false; btn.textContent = label;
   }
 });
