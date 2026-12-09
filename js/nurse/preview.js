@@ -126,13 +126,13 @@ function renderPreviewList() {
     box.innerHTML = `<p class="p-6 text-center text-xs text-walnut-400 italic">今日尚無實際照護紀錄</p>`;
     return;
   }
+  // 每個時段一張卡片；只寫實際執行時間，不另外寫時段整點
   box.innerHTML = groupPreviewEntriesByHour(entries).map(g => `
-    <div class="p-3 bg-walnut-50 rounded-2xl border border-walnut-200 text-xs space-y-1.5" data-preview-hour="${g.hour}">
-      <p class="font-mono font-bold text-honey-700 text-sm">${g.hour}:00</p>
+    <div class="p-3 bg-walnut-50 rounded-2xl border border-walnut-200 text-xs" data-preview-hour="${g.hour}">
       <div class="space-y-1">
         ${g.items.map(e => `
           <p class="text-walnut-700 leading-snug flex items-start gap-2">
-            <span class="font-mono font-bold text-walnut-500 w-[44px] flex-shrink-0">${e.execTime}</span>
+            <span class="font-mono font-bold text-honey-700 text-sm w-[48px] flex-shrink-0">${e.execTime}</span>
             <span class="min-w-0 flex-1">${e.icon} <b class="text-walnut-900">${e.label}：</b>${e.text}</span>
           </p>`).join('')}
       </div>
