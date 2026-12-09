@@ -97,46 +97,78 @@ function collectPreviewEntries() {
   return entries;
 }
 
-// 預覽分組：一律依「實際執行時間 execTime 的小時」分組，不用 rec.hour，
-// 因為護理師可以自行調整實際執行時間，畫面必須以實際時間為準。
-// 沒有實際紀錄的小時不會建立空白分組（維持原本「空白時段不顯示」的原則）
-function groupPreviewEntriesByHour(entries) {
-  const groups = new Map();
-  entries.forEach(e => {
-    const hh = String(e.execTime || "").slice(0, 2);
-    if (!groups.has(hh)) groups.set(hh, []);
-    groups.get(hh).push(e);
-  });
-  return Array.from(groups.entries())
-    .map(([hour, items]) => ({
-      hour,
-      // 同一格內仍依實際時間由早到晚排序，並保留每一筆的精確 execTime
-      items: items.slice().sort((a, b) => (parsePreviewTime(a.execTime) ?? 0) - (parsePreviewTime(b.execTime) ?? 0))
-    }))
-    .sort((a, b) => a.hour.localeCompare(b.hour));
-}
-
 // 紀錄預覽：同一小時的紀錄共用一個外框；精簡呈現不顯示執行護理師／紀錄人員時段的小字，
 // 但資料層的 operator／execTime 完全保留（buildRecordEntries 未更動），歷史／稽核仍可使用
+// 紀錄預覽每一類的顏色：圖示底色、圖示文字色、時間軸圓點
+const PREVIEW_CATEGORY_STYLE = {
+  "生命體徵": ["bg-rose-50", "text-rose-600", "bg-rose-400"],
+  "血糖": ["bg-amber-50", "text-amber-600", "bg-amber-400"],
+  "飲食": ["bg-sky-50", "text-sky-600", "bg-sky-400"],
+  "排泄": ["bg-emerald-50", "text-emerald-600", "bg-emerald-400"],
+  "照護處置": ["bg-plum-50", "text-plum-700", "bg-plum-400"],
+  "培雅指定任務": ["bg-plum-50", "text-plum-700", "bg-plum-500"]
+};
+// 一天分四段，紀錄多的時候比較好找
+const PREVIEW_PERIODS = [
+  { from: 0, to: 6, label: "凌晨", icon: "🌙" }, { from: 6, to: 12, label: "上午", icon: "🌅" },
+  { from: 12, to: 18, label: "下午", icon: "☀️" }, { from: 18, to: 24, label: "晚上", icon: "🌆" }
+];
+
+// 紀錄預覽：上面是各類筆數，下面依凌晨／上午／下午／晚上分段的時間軸，每筆只寫實際執行時間（不另外寫時段整點）
 function renderPreviewList() {
   const entries = collectPreviewEntries();
   const box = document.getElementById("previewTimelineList");
   if (!box) return;
   if (entries.length === 0) {
-    box.innerHTML = `<p class="p-6 text-center text-xs text-walnut-400 italic">今日尚無實際照護紀錄</p>`;
+    box.innerHTML = `<div class="py-10 text-center"><p class="text-3xl mb-2">📋</p><p class="text-sm text-walnut-400">今天還沒有照護紀錄</p></div>`;
     return;
   }
-  // 每個時段一張卡片；只寫實際執行時間，不另外寫時段整點
-  box.innerHTML = groupPreviewEntriesByHour(entries).map(g => `
-    <div class="p-3 bg-walnut-50 rounded-2xl border border-walnut-200 text-xs" data-preview-hour="${g.hour}">
-      <div class="space-y-1">
-        ${g.items.map(e => `
-          <p class="text-walnut-700 leading-snug flex items-start gap-2">
-            <span class="font-mono font-bold text-honey-700 text-sm w-[48px] flex-shrink-0">${e.execTime}</span>
-            <span class="min-w-0 flex-1">${e.icon} <b class="text-walnut-900">${e.label}：</b>${e.text}</span>
-          </p>`).join('')}
-      </div>
-    </div>`).join('');
+  const sorted = entries.slice().sort((a, b) => (parsePreviewTime(a.execTime) ?? 0) - (parsePreviewTime(b.execTime) ?? 0));
+  const style = c => PREVIEW_CATEGORY_STYLE[c] || PREVIEW_CATEGORY_STYLE["照護處置"];
+
+  const counts = {};
+  sorted.forEach(e => { counts[e.category] = (counts[e.category] || 0) + 1; });
+  const summary = `
+    <div class="flex flex-wrap gap-2 pb-1">
+      <span class="px-3 py-1 rounded-full bg-walnut-800 text-white text-xs font-bold">共 ${sorted.length} 筆</span>
+      ${Object.keys(PREVIEW_CATEGORY_STYLE).filter(c => counts[c]).map(c =>
+        `<span class="px-3 py-1 rounded-full text-xs font-bold ${style(c)[0]} ${style(c)[1]}">${c} ${counts[c]}</span>`).join("")}
+    </div>`;
+
+  const row = e => {
+    const [bg, fg, dot] = style(e.category);
+    return `
+      <div class="relative" style="padding-left:26px">
+        <span class="absolute w-3 h-3 rounded-full ${dot} ring-4 ring-white" style="left:4px;top:20px"></span>
+        <div class="bg-white rounded-2xl border border-walnut-200 px-3 py-2.5 flex items-start gap-3 shadow-sm">
+          <span class="w-9 h-9 rounded-xl ${bg} ${fg} flex items-center justify-center text-lg flex-shrink-0">${e.icon}</span>
+          <div class="min-w-0 flex-1">
+            <p class="flex items-baseline gap-2 leading-snug">
+              <span class="font-mono font-bold text-base text-honey-700">${e.execTime}</span>
+              <span class="text-sm font-extrabold text-walnut-900 whitespace-nowrap">${e.label}</span>
+              ${e.operator ? `<span class="ml-auto text-xs text-walnut-400 whitespace-nowrap">${e.operator}</span>` : ""}
+            </p>
+            <p class="text-sm text-walnut-700 leading-snug mt-0.5 break-words">${e.text}</p>
+          </div>
+        </div>
+      </div>`;
+  };
+
+  const sections = PREVIEW_PERIODS.map(p => {
+    const list = sorted.filter(e => { const h = Number(String(e.execTime || "").slice(0, 2)); return h >= p.from && h < p.to; });
+    if (!list.length) return "";
+    return `
+      <section>
+        <p class="flex items-center gap-2 text-sm font-bold text-walnut-700 mb-2">
+          <span>${p.icon}</span>${p.label}<span class="text-xs font-normal text-walnut-400">${String(p.from).padStart(2, "0")}:00–${String(p.to).padStart(2, "0")}:00・${list.length} 筆</span>
+        </p>
+        <div class="relative space-y-2">
+          <span class="absolute w-0.5 bg-walnut-200 rounded-full" style="left:9px;top:12px;bottom:12px"></span>
+          ${list.map(row).join("")}
+        </div>
+      </section>`;
+  }).join("");
+  box.innerHTML = summary + sections;
 }
 
 let vitalsChartInstance = null;
