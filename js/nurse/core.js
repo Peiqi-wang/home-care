@@ -107,6 +107,10 @@ function switchMainTab(tabId) {
   if (tabId === 'tab-history') renderHistoryView();
   if (tabId === 'tab-care-guide') renderCareGuide();
   if (tabId === 'tab-dashboard') renderDashboard();
+  if (tabId === 'tab-charts' && typeof renderCharts === "function") renderCharts();   // 剛存的紀錄（含藥物）馬上反映在圖表
+  // 其他分頁切過去也重畫一次，剛存的紀錄馬上看得到（示範模式沒有雲端同步幫忙重畫）
+  const onShow = { 'tab-monthly': "renderMonthlyTable", 'tab-preview': "renderPreviewList", 'tab-handover': "renderHandoverUI", 'tab-disposal': "renderDisposals" }[tabId];
+  if (onShow && typeof window[onShow] === "function") window[onShow]();
   if (tabId === 'tab-record' && typeof centerActiveHour === "function") requestAnimationFrame(() => centerActiveHour(false));   // 打開紀錄頁時時間軸對準選取的時段
   try { sessionStorage.setItem("nurse_active_tab", tabId); } catch (e) {}   // 重新整理後回到同一頁
   window.scrollTo({ top: 0, behavior: 'auto' });
