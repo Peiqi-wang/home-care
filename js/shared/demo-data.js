@@ -437,7 +437,7 @@ const CareMasterDB = {
 
 /* ==========================================================================
  * 16. 護理人員名單（排班用）＋ 新增人員
- *     每個人有「姓名」「電話」「在職狀態」；電話給首頁「照護團隊」的撥號按鈕用
+ *     每個人有「姓名」「在職狀態」（電話欄位保留在資料裡，畫面已不再使用）
  *     staffList（純姓名陣列）維持不變，供既有各處下拉選單相容使用；
  *     staffProfiles 只是 staffList 的在職狀態包裝，新增/移除人員時兩邊同步更新
  * ========================================================================== */
@@ -682,7 +682,7 @@ CareMasterDB.ivPresetOptions = ["白蛋白", "抗生素"];
 CareMasterDB.peiyaMedications = [];
 CareMasterDB.extraSymptomOptions = [];
 CareMasterDB.milkNote = "灌食前先反抽，DM 用溫水化開";   // 培雅寫給護理師的牛奶備註
-CareMasterDB.supervisorPhone = "0912-000-000";   // 培雅（照護主管）的電話，照護團隊撥號用
+CareMasterDB.supervisorPhone = "0912-000-000";   // 培雅的電話（畫面已不再使用，保留資料）
 
 const CareShared = {
   KEY: "homecare_shared_config_v1",
@@ -712,22 +712,6 @@ const CareShared = {
 };
 CareShared.load();
 
-// 依姓名找電話（照護團隊撥號用）；沒填回傳空字串
-CareMasterDB.staffPhone = function (name) {
-  const p = (CareMasterDB.staffProfiles || []).find(x => x.name === name);
-  return (p && p.phone) || "";
-};
-
-// 照護團隊的「撥打電話」按鈕：有電話就是可以直接撥的連結，沒有就提示去名單填
-CareMasterDB.phoneButtonHtml = function (name, phone) {
-  const cls = "w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0";
-  if (phone) {
-    const tel = String(phone).replace(/[^\d+]/g, "");
-    const safe = String(phone).replace(/[^\d+\-\s]/g, "");
-    return `<a href="tel:${tel}" class="${cls} bg-blue-50 text-blue-600 hover:bg-blue-100" title="撥打 ${safe}" aria-label="撥打電話 ${safe}"><i data-lucide="phone" class="w-4 h-4"></i></a>`;
-  }
-  return `<button type="button" class="${cls} bg-walnut-50 text-walnut-300" title="尚未設定電話" aria-label="尚未設定電話" onclick="showToast('尚未設定電話（電話由培雅在「排班」頁填寫）')"><i data-lucide="phone-off" class="w-4 h-4"></i></button>`;
-};
 
 /* ==========================================================================
  * 每日數值（CareMasterDB.daily）：圖表、表格、風險評估共用的唯一來源
