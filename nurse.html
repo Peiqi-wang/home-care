@@ -227,7 +227,7 @@
     <!-- 今日照護總覽 4 張統計卡：依 09/14 會議紀錄移除（CareMasterDB 資料與其他頁面功能不受影響） -->
 
     <!-- ──────────────── TAB 0: 總覽儀表板（AI 預測式共享決策照護）────────────────
-         依培雅提供的設計稿新增：首頁一眼看完 AI 風險、生理數據、病人偏好、家庭決策與照護團隊。
+         依培雅提供的設計稿新增：首頁一眼看完 AI 風險、生理數據、趨勢與快速行動。
          生理數據與趨勢一律讀 CareMasterDB（history30d／monthlyTable／disposals／wounds／todayTasks），
          病人資料、照護意願、家屬、決策紀錄都從資料庫讀（共用 js/shared/care-model.js）；AI 風險與決策節點是依紀錄用規則算的，標「示意」。 -->
     <div id="tab-dashboard" class="space-y-4 fade-anim">
@@ -360,10 +360,10 @@
         </div>
       </div>
 
-      <!-- 第四列：趨勢分析／照護團隊／快速行動 -->
+      <!-- 第四列：趨勢分析／快速行動 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-        <div class="dash-card p-4 lg:col-span-5">
+        <div class="dash-card p-4 lg:col-span-7">
           <div class="flex items-center justify-between">
             <h3 class="dash-title">趨勢分析</h3>
             <button type="button" onclick="switchMainTab('tab-charts')" class="dash-link">查看完整趨勢分析 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
@@ -372,12 +372,7 @@
           <div id="dashTrendGrid" class="grid grid-cols-3 gap-3 mt-3"></div>
         </div>
 
-        <div class="dash-card p-4 lg:col-span-3">
-          <h3 class="dash-title">照護團隊</h3>
-          <ul id="dashTeamList" class="mt-3 space-y-2.5 text-xs"></ul>
-        </div>
-
-        <div class="dash-card p-4 lg:col-span-4">
+        <div class="dash-card p-4 lg:col-span-5">
           <h3 class="dash-title">快速行動</h3>
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 min-[1360px]:grid-cols-3 gap-2.5 mt-3">
             <button type="button" class="dash-action" onclick="switchMainTab('tab-record'); filterCategory('vitals');"><i data-lucide="activity" class="w-4 h-4 text-red-500"></i>量生命徵象</button>
