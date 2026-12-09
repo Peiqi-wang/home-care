@@ -255,18 +255,17 @@ function renderHistoryTimeline(dateStr) {
     box.innerHTML = `<p class="text-xs text-walnut-400 italic py-4 text-center">當日無照護紀錄</p>`;
     return;
   }
+  // 重點放在「做了什麼」：項目名稱和內容放大，執行人放右邊小字；只有培雅指定的才另外標示
   box.innerHTML = events.map(e => {
     const isPeiya = (e.source === "peiya");
     return `
-    <div class="p-3 rounded-2xl border flex items-start gap-3 text-xs ${isPeiya ? 'bg-plum-50/60 border-plum-200' : 'bg-walnut-50 border-walnut-200'}">
-      <span class="font-mono font-bold text-sm w-[52px] flex-shrink-0 ${isPeiya ? 'text-plum-700' : 'text-honey-700'}">${e.time}</span>
-      <div class="min-w-0 flex-1 space-y-0.5">
-        <p class="leading-snug text-walnut-700">
-          <span class="text-xs font-bold px-1.5 py-0.5 rounded-full mr-1 ${isPeiya ? 'bg-plum-600 text-white' : 'bg-honey-600 text-white'}">${isPeiya ? '培雅指定／調整' : '護理師紀錄'}</span>
-          <b class="text-walnut-900">${e.type}：</b>${e.content}
-        </p>
-        <p class="text-xs text-walnut-400">${isPeiya ? '調整者' : '執行護理師'}：${e.operator}</p>
+    <div class="px-3 py-2.5 rounded-2xl border flex items-start gap-3 ${isPeiya ? 'bg-plum-50/60 border-plum-200' : 'bg-white border-walnut-200'}">
+      <span class="font-mono font-bold text-sm w-[48px] flex-shrink-0 pt-0.5 ${isPeiya ? 'text-plum-700' : 'text-honey-700'}">${e.time}</span>
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-extrabold text-walnut-900 leading-snug">${e.type}${isPeiya ? ' <span class="ml-1 align-middle text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-plum-600 text-white">培雅指定</span>' : ''}</p>
+        ${e.content ? `<p class="text-sm text-walnut-700 leading-snug mt-0.5 break-words">${e.content}</p>` : ''}
       </div>
+      <span class="text-xs text-walnut-400 whitespace-nowrap flex-shrink-0 pt-0.5">${e.operator || ''}</span>
     </div>`;
   }).join('');
 }

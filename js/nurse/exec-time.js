@@ -1,11 +1,12 @@
 /* 護理師端｜「執行時間」選擇器
  *
- * 每張卡片都有一個執行時間，可以選這個小時內的幾分。
- * 沒選的話存檔時就用現在的時間（如果是補登，就用該時段的整點）。
+ * 每張卡片都有一個執行時間，小時和分鐘都可以選，也可以按「現在」直接帶入目前時間。
+ * 還沒存過的項目：看的是現在這個時段，時間就跟著時鐘走（每 20 秒更新）；補登以前的時段，預設是該時段的整點。
+ * 護理師自己選過時間，或存檔之後，就不再跟著時鐘動。
  */
 
 // ================= 每小時照護紀錄的「執行時間」選擇器（純 UI） =================
-// 規則：小時固定為 activeHour（不可修改），使用者只選分鐘 00～59，按「完成」關閉選單
+// 規則：小時 00～23、分鐘 00～59 都可以選，按「完成」關閉選單
 // 「完成」只是確認畫面上的分鐘並關閉選單，絕不寫入 CareMasterDB／history／isCompleted，
 // 也不呼叫 appendCareHistory()；正式儲存仍只有各卡片下方原本的「儲存○○紀錄」
 // 值一律存在同 id 的 hidden input，格式維持 HH:mm，
@@ -34,6 +35,41 @@ function initExecTimePickers() {
   // 捲動或縮放視窗時，浮動面板的座標會失準，直接收起（跟人員清單那個浮動選單同一套做法）
   window.addEventListener("scroll", () => closeAllExecTimePickers(), true);
   window.addEventListener("resize", () => closeAllExecTimePickers());
+  // 還沒存、也沒手動選過的時間，跟著時鐘走
+  setInterval(followClock, 20000);
+}
+
+// 現在幾點幾分（HH:mm）
+function nowHm() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+// 切換時段時填入執行時間：有存過就用存的；沒存過就看是不是現在這個時段（是 → 現在時間並跟著時鐘走；否 → 整點）
+function fillExecTime(id, saved, hour) {
+  const input = document.getElementById(id);
+  if (!input) return;
+  const box = input.closest(".exec-time-field");
+  const isNowHour = hour === String(new Date().getHours()).padStart(2, "0");
+  if (saved) { input.value = saved; if (box) box.dataset.follow = ""; return; }
+  input.value = isNowHour ? nowHm() : `${hour}:00`;
+  if (box) box.dataset.follow = isNowHour ? "1" : "";
+}
+
+// 每 20 秒：跟著時鐘走的欄位更新成現在時間（選單開著的那一個先不動）
+function followClock() {
+  document.querySelectorAll('.exec-time-field[data-follow="1"]').forEach(box => {
+    const id = box.dataset.execId;
+    if (id === openExecTimeId) return;
+    setExecTimeValue(id, nowHm());
+  });
+}
+
+// 這個欄位不再跟著時鐘走（手動選過或已經存檔）
+function stopFollowClock(id) {
+  const input = document.getElementById(id);
+  const box = input && input.closest(".exec-time-field");
+  if (box) box.dataset.follow = "";
 }
 
 // 時間選單改用「單一共用浮動面板」（跟人員打勾清單 #staffDropdownHost 同一套做法）：
@@ -63,20 +99,28 @@ function renderExecTimePanel(id) {
   const btn = input ? input.nextElementSibling : null; // hidden input 後面緊接著就是觸發按鈕
   if (!host || !input || !btn) return;
 
-  const min = (input.value || "").split(":")[1] || "00";
+  const [hr, min] = (input.value || `${activeHour}:00`).split(":");
+  const hourOptions = Array.from({ length: 24 }, (_, i) => {
+    const v = i.toString().padStart(2, "0");
+    return `<option value="${v}" ${v === hr ? "selected" : ""}>${v}</option>`;
+  }).join("");
   const minuteOptions = Array.from({ length: 60 }, (_, i) => {
     const v = i.toString().padStart(2, "0");
     return `<option value="${v}" ${v === min ? "selected" : ""}>${v}</option>`;
   }).join("");
   host.innerHTML = `
-    <p class="text-xs text-walnut-400 font-bold leading-snug">本時段固定小時，只能調整分鐘</p>
+    <p class="text-xs text-walnut-400 font-bold leading-snug">選擇執行時間</p>
     <div class="flex items-center justify-center gap-1 text-sm font-mono font-bold text-walnut-800">
-      <span class="px-2 py-1 bg-walnut-100 rounded-lg text-walnut-500">${activeHour}</span>
+      <select id="execTimeHourSelect" aria-label="時" class="px-2 py-1 border border-walnut-300 rounded-lg font-mono font-bold focus:outline-none">${hourOptions}</select>
       <span>:</span>
-      <select id="execTimeMinSelect" class="px-2 py-1 border border-walnut-300 rounded-lg font-mono font-bold focus:outline-none">${minuteOptions}</select>
+      <select id="execTimeMinSelect" aria-label="分" class="px-2 py-1 border border-walnut-300 rounded-lg font-mono font-bold focus:outline-none">${minuteOptions}</select>
     </div>
-    <button type="button" onclick="confirmExecTimePicker('${id}')"
-      class="w-full bg-honey-600 hover:bg-honey-700 text-white font-bold text-xs py-1.5 rounded-lg transition-colors">完成</button>`;
+    <div class="flex gap-1.5">
+      <button type="button" onclick="setExecTimeNow('${id}')"
+        class="flex-1 border border-honey-300 text-honey-700 hover:bg-honey-50 font-bold text-xs py-1.5 rounded-lg transition-colors">現在</button>
+      <button type="button" onclick="confirmExecTimePicker('${id}')"
+        class="flex-1 bg-honey-600 hover:bg-honey-700 text-white font-bold text-xs py-1.5 rounded-lg transition-colors">完成</button>
+    </div>`;
 
   // 依觸發按鈕在畫面上的實際座標定位（fixed，以視窗為準，不受任何父層 overflow 或版面擠壓影響）
   const rect = btn.getBoundingClientRect();
@@ -88,11 +132,19 @@ function renderExecTimePanel(id) {
   host.classList.remove("hidden");
 }
 
-// 「完成」：只確認分鐘、更新畫面文字並關閉選單，不做任何正式儲存
+// 「完成」：確認選的時間、更新畫面文字並關閉選單，不做任何正式儲存
 function confirmExecTimePicker(id) {
-  const sel = document.getElementById("execTimeMinSelect");
-  const min = sel ? sel.value : "00";
-  setExecTimeValue(id, `${activeHour}:${min}`);
+  const h = document.getElementById("execTimeHourSelect");
+  const m = document.getElementById("execTimeMinSelect");
+  setExecTimeValue(id, `${h ? h.value : activeHour}:${m ? m.value : "00"}`);
+  stopFollowClock(id);
+  closeAllExecTimePickers();
+}
+
+// 「現在」：帶入目前時間並關閉選單
+function setExecTimeNow(id) {
+  setExecTimeValue(id, nowHm());
+  stopFollowClock(id);
   closeAllExecTimePickers();
 }
 
@@ -104,14 +156,13 @@ function setExecTimeValue(id, value) {
   if (text) text.innerText = value;
 }
 
-// 切換時段後：小時一律固定成 activeHour，分鐘沿用該筆紀錄回填的值（純畫面同步）
+// 切換時段後：按鈕文字跟著隱藏欄位（fillExecTime 填好的值）更新（純畫面同步）
 function syncExecTimePickers(hour) {
   document.querySelectorAll(".exec-time-field").forEach(box => {
     const id = box.dataset.execId;
     const input = document.getElementById(id);
     if (!input) return;
-    const min = (input.value || "").split(":")[1] || box.dataset.execDefault || "00";
-    setExecTimeValue(id, `${hour}:${min}`);
+    setExecTimeValue(id, input.value || `${hour}:${box.dataset.execDefault || "00"}`);
   });
   closeAllExecTimePickers();
 }
@@ -128,6 +179,7 @@ function syncExecTimePickers(hour) {
 function getRecordExecTime(hour, inputId) {
   if (inputId) {
     const el = document.getElementById(inputId);
+    stopFollowClock(inputId);   // 存了就固定下來，不再跟著時鐘
     if (el && el.value) return el.value;
   }
   return `${hour}:${new Date().getMinutes().toString().padStart(2, "0")}`;
