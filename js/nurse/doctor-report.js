@@ -11,7 +11,7 @@ function openExportRangeModal(preset) {
     <div class="fixed inset-0 z-[70] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-walnut-900/40 backdrop-blur-[2px]" id="exportRangeOverlay">
       <div class="w-full max-w-sm bg-white rounded-2xl warm-card-lg overflow-hidden fade-anim">
         <div class="bg-gradient-to-br from-honey-600 to-honey-700 text-white p-4 flex items-center gap-2.5">
-          <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg flex-shrink-0">📄</span>
+          <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0"><i data-lucide="file-text" class="w-5 h-5"></i></span>
           <p class="font-bold text-sm leading-snug">匯出生理數值摘要報表</p>
         </div>
         <div class="p-4 space-y-3">

@@ -38,14 +38,14 @@ function getPeiyaNotifications() {
   const unreadNurseMsgs = CareMasterDB.chatMessages.filter(m => m.sender === "nurse" && !m.read);
   if (unreadNurseMsgs.length > 0) {
     const latest = unreadNurseMsgs[unreadNurseMsgs.length - 1];
-    list.push({ level: 'urgent', icon: '🔴', title: '護理師緊急通知', body: `聊天室有 ${unreadNurseMsgs.length} 則未讀訊息，請盡快查看`, key: `chat-unread-${latest.time}-${latest.text.slice(0, 10)}`, action: () => togglePeiyaChatDrawer() });
+    list.push({ level: 'urgent', icon: 'dot-red', title: '護理師緊急通知', body: `聊天室有 ${unreadNurseMsgs.length} 則未讀訊息，請盡快查看`, key: `chat-unread-${latest.time}-${latest.text.slice(0, 10)}`, action: () => togglePeiyaChatDrawer() });
   }
 
   // 🔴／🟠 異常數據提醒：依安全範圍即時掃描（規格書第8項）
   computeAbnormalReadings().forEach(a => {
     list.push({
       level: a.level === 'danger' ? 'urgent' : 'important',
-      icon: a.level === 'danger' ? '🔴' : '🟠',
+      icon: a.level === 'danger' ? 'dot-red' : 'dot-orange',
       title: a.title, body: a.body,
       key: `${a.key}-${a.level}`, // 帶上程度，同一筆數值若惡化會視為新通知重新跳出
       action: () => switchAdminTab('tab-carelog')
@@ -56,7 +56,7 @@ function getPeiyaNotifications() {
   computeRiskAlerts().filter(r => r.level !== 'ok').forEach(r => {
     list.push({
       level: r.level === 'danger' ? 'urgent' : 'important',
-      icon: r.level === 'danger' ? '🔴' : '🟠',
+      icon: r.level === 'danger' ? 'dot-red' : 'dot-orange',
       title: `AI 風險提醒：${r.title.replace(/：.+$/, '')}`, body: r.body,
       key: `${r.key}-${r.level}`,
       action: () => switchAdminTab('tab-ai')
@@ -67,30 +67,30 @@ function getPeiyaNotifications() {
   CareMasterDB.todayTasks.filter(t => !t.done).forEach(t => {
     const [th, tm] = t.time.split(":").map(Number);
     const overdue = nowMinutes >= (th * 60 + tm);
-    if (overdue) list.push({ level: 'important', icon: '🟠', title: `指定任務逾期未完成：${t.title}`, body: `指定時間 ${t.time}，尚未由護理師完成`, key: `task-overdue-${t.id}`, action: () => switchAdminTab('tab-assign') });
+    if (overdue) list.push({ level: 'important', icon: 'dot-orange', title: `指定任務逾期未完成：${t.title}`, body: `指定時間 ${t.time}，尚未由護理師完成`, key: `task-overdue-${t.id}`, action: () => switchAdminTab('tab-assign') });
   });
   CareModel.refreshDisposals();   // 依今天重算剩幾天（培雅頁之前沒算，所以每一項都被當成到期）
   CareMasterDB.disposals.filter(d => typeof d.daysLeft === "number" && d.daysLeft <= 1).forEach(d => {
-    list.push({ level: 'important', icon: '🟠', title: `固定處置即將到期：${d.name}`, body: `${disposalDaysText(d)}需${d.verb || '更換'}（週期 ${d.cycle}）`, key: `disposal-${d.id}-${d.daysLeft}`, action: () => switchAdminTab('tab-carelog') });
+    list.push({ level: 'important', icon: 'dot-orange', title: `固定處置即將到期：${d.name}`, body: `${disposalDaysText(d)}需${d.verb || '更換'}（週期 ${d.cycle}）`, key: `disposal-${d.id}-${d.daysLeft}`, action: () => switchAdminTab('tab-carelog') });
   });
 
   // 🟡 提醒：即將進行的測量、一般待辦事項
   CareMasterDB.todayTasks.filter(t => !t.done).forEach(t => {
     const [th, tm] = t.time.split(":").map(Number);
     const overdue = nowMinutes >= (th * 60 + tm);
-    if (!overdue) list.push({ level: 'reminder', icon: '🟡', title: `即將執行：${t.title}`, body: `指定時間 ${t.time}`, key: `task-upcoming-${t.id}`, action: () => switchAdminTab('tab-assign') });
+    if (!overdue) list.push({ level: 'reminder', icon: 'dot-yellow', title: `即將執行：${t.title}`, body: `指定時間 ${t.time}`, key: `task-upcoming-${t.id}`, action: () => switchAdminTab('tab-assign') });
   });
   CareMasterDB.shoppingList.filter(s => !s.done && s.daysLeft <= 2).forEach(s => {
-    list.push({ level: 'reminder', icon: '🟡', title: `採購提醒：${s.item}`, body: `剩 ${s.daysLeft} 天截止`, key: `shop-${s.id}-${s.daysLeft}`, action: () => switchAdminTab('tab-household') });
+    list.push({ level: 'reminder', icon: 'dot-yellow', title: `採購提醒：${s.item}`, body: `剩 ${s.daysLeft} 天截止`, key: `shop-${s.id}-${s.daysLeft}`, action: () => switchAdminTab('tab-household') });
   });
 
   // 🔵 一般：護理紀錄完成、一般資料更新
   const completedHours = Object.values(CareMasterDB.hourlyRecords).filter(r => r.isCompleted).length;
-  list.push({ level: 'general', icon: '🔵', title: '今日護理紀錄更新', body: `目前已完成 ${completedHours}/24 個時段的照護紀錄`, key: `progress-${completedHours}`, action: () => switchAdminTab('tab-carelog') });
+  list.push({ level: 'general', icon: 'dot-blue', title: '今日護理紀錄更新', body: `目前已完成 ${completedHours}/24 個時段的照護紀錄`, key: `progress-${completedHours}`, action: () => switchAdminTab('tab-carelog') });
 
   if (assignedItemsLog.length > 0) {
     const last = assignedItemsLog[assignedItemsLog.length - 1];
-    list.push({ level: 'general', icon: '🔵', title: '資料變更通知', body: `${last.hour}:00 ${last.typeLabel} 已指定為 ${last.value}（${last.assignedAt}）`, key: `change-${last.hour}-${last.typeLabel}-${last.assignedAt}`, action: () => switchAdminTab('tab-assign') });
+    list.push({ level: 'general', icon: 'dot-blue', title: '資料變更通知', body: `${last.hour}:00 ${last.typeLabel} 已指定為 ${last.value}（${last.assignedAt}）`, key: `change-${last.hour}-${last.typeLabel}-${last.assignedAt}`, action: () => switchAdminTab('tab-assign') });
   }
 
   // 附上打勾狀態；超過 48 小時的已完成項目直接從清單移除，並清掉記錄避免資料一直長大
@@ -177,13 +177,13 @@ function renderNotificationFeed(containerId, limit) {
 
   let html = '';
   html += pendingShown.length === 0
-    ? `<div class="p-5 text-center text-xs text-walnut-400">目前沒有待處理的通知 🎉</div>`
+    ? `<div class="p-5 text-center text-xs text-walnut-400">目前沒有待處理的通知 </div>`
     : pendingShown.map(n => renderItem(n, false)).join('');
 
   if (completed.length > 0) {
     html += `
       <div class="pt-3 mt-1 border-t border-walnut-100">
-        <p class="text-xs font-bold text-walnut-400 mb-2">✅ 已完成（48 小時內顯示，之後自動清除）</p>
+        <p class="text-xs font-bold text-walnut-400 mb-2">已完成（48 小時內顯示，之後自動清除）</p>
         <div class="space-y-1.5">${completed.map(n => renderItem(n, true)).join('')}</div>
       </div>`;
   }
@@ -230,7 +230,7 @@ function renderBellPanelContent() {
   const list = getPeiyaNotifications().filter(n => !n.checkedAt);
   panel.innerHTML = `<div class="p-3 border-b border-walnut-100 bg-plum-950 text-white text-xs font-bold">通知中心（${list.length}）</div>` +
     (list.length === 0
-      ? `<div class="p-5 text-center text-xs text-walnut-400">目前沒有待處理的通知 🎉</div>`
+      ? `<div class="p-5 text-center text-xs text-walnut-400">目前沒有待處理的通知 </div>`
       : list.map((item, idx) => {
           const meta = levelMeta[item.level];
           return `

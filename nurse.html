@@ -22,6 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/shared/icons.js"></script>
   <script src="js/shared/demo-data.js"></script>
   <script src="js/shared/offline-queue.js"></script>
   <script src="js/shared/cloud-sync.js"></script>
@@ -465,16 +466,16 @@
         <!-- 類別切換篩選列 -->
         <div class="flex space-x-1.5 overflow-x-auto no-scrollbar pb-1 text-xs">
           <button onclick="filterCategory('all')" id="cat-all" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-honey-600 text-white font-bold warm-card">目前需執行</button>
-          <button onclick="filterCategory('full')" id="cat-full" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">📋 全部照護項目 <span id="catFullCount">20</span> 項</button>
+          <button onclick="filterCategory('full')" id="cat-full" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">全部照護項目 <span id="catFullCount">20</span> 項</button>
           <!-- 「💧 飲食攝取 (水/奶/IV)」分類按鈕依 09/14 會議紀錄移除；水／牛奶／IV 卡片與紀錄功能全部保留 -->
-          <button onclick="filterCategory('intake')" id="cat-intake" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">🥛 水跟牛奶</button>
-          <button onclick="filterCategory('meds')" id="cat-meds" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">💊 給藥</button>
-          <button onclick="filterCategory('vitals')" id="cat-vitals" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">❤️ 生命徵象</button>
-          <button onclick="filterCategory('output')" id="cat-output" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">🚽 排泄引流 (尿/便/引流)</button>
-          <button onclick="filterCategory('care')" id="cat-care" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">🧼 身體日常 (翻身/清潔/傷口/胸腔)</button>
-          <button onclick="filterCategory('mental')" id="cat-mental" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">🧠 精神狀態</button>
-          <button onclick="filterCategory('sleep')" id="cat-sleep" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">🛏️ 睡眠</button>
-          <button onclick="filterCategory('note')" id="cat-note" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">📝 備註</button>
+          <button onclick="filterCategory('intake')" id="cat-intake" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">水跟牛奶</button>
+          <button onclick="filterCategory('meds')" id="cat-meds" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">給藥</button>
+          <button onclick="filterCategory('vitals')" id="cat-vitals" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">生命徵象</button>
+          <button onclick="filterCategory('output')" id="cat-output" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">排泄引流 (尿/便/引流)</button>
+          <button onclick="filterCategory('care')" id="cat-care" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">身體日常 (翻身/清潔/傷口/胸腔)</button>
+          <button onclick="filterCategory('mental')" id="cat-mental" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">精神狀態</button>
+          <button onclick="filterCategory('sleep')" id="cat-sleep" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">睡眠</button>
+          <button onclick="filterCategory('note')" id="cat-note" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">備註</button>
         </div>
 
         <!-- ================= 照護項目卡片清單 (每項皆有獨立儲存按鈕) ================= -->
@@ -492,7 +493,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="water" data-category="intake">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-water')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-honey-100 text-honey-700 flex items-center justify-center font-bold text-sm">💧</span>
+                <span class="w-8 h-8 rounded-xl bg-honey-100 text-honey-700 flex items-center justify-center font-bold text-sm"><i data-lucide="droplet" class="w-4 h-4"></i></span>
                 <div>
                   <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span class="text-xs font-bold text-walnut-800">水 (Water)</span>
@@ -558,7 +559,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="milk" data-category="intake">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-milk')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-honey-100 text-honey-700 flex items-center justify-center font-bold text-sm">🥛</span>
+                <span class="w-8 h-8 rounded-xl bg-honey-100 text-honey-700 flex items-center justify-center font-bold text-sm"><i data-lucide="milk" class="w-4 h-4"></i></span>
                 <div>
                   <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span class="text-xs font-bold text-walnut-800">牛奶 (Milk)</span>
@@ -616,7 +617,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="iv" data-category="intake">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-iv')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-honey-100 text-honey-700 flex items-center justify-center font-bold text-sm">💉</span>
+                <span class="w-8 h-8 rounded-xl bg-honey-100 text-honey-700 flex items-center justify-center font-bold text-sm"><i data-lucide="syringe" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">IV（點滴）輸液紀錄</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="ivSummaryStatus">尚未填寫</p>
@@ -668,7 +669,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="meds" data-category="meds">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-meds')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-plum-100 text-plum-700 flex items-center justify-center font-bold text-sm">💊</span>
+                <span class="w-8 h-8 rounded-xl bg-plum-100 text-plum-700 flex items-center justify-center font-bold text-sm"><i data-lucide="pill" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">藥物／INHL 處置 </span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="medsSummaryStatus">依時段與星期自動勾選，確認後請儲存</p>
@@ -746,7 +747,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="sugar" data-category="sugar">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-sugar')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-plum-100 text-plum-700 flex items-center justify-center font-bold text-sm">🩸</span>
+                <span class="w-8 h-8 rounded-xl bg-plum-100 text-plum-700 flex items-center justify-center font-bold text-sm"><i data-lucide="droplets" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">血糖／胰島素施打</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="sugarSummaryStatus">培雅指定測量提醒</p>
@@ -781,7 +782,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="vitals" data-category="vitals">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-vitals')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-plum-100 text-plum-700 flex items-center justify-center font-bold text-sm">❤️</span>
+                <span class="w-8 h-8 rounded-xl bg-plum-100 text-plum-700 flex items-center justify-center font-bold text-sm"><i data-lucide="heart-pulse" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">生命徵象</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="vitalsSummaryStatus">非每小時強制測量，可隨時輸入</p>
@@ -818,7 +819,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="urine" data-category="output">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-urine')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm">🚽</span>
+                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm"><i data-lucide="toilet" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">排尿紀錄</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="urineSummaryStatus">尚未填寫</p>
@@ -850,7 +851,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="stool" data-category="output">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-stool')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm">💩</span>
+                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm"><i data-lucide="toilet" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">排便與排氣</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="stoolSummaryStatus">尚未填寫</p>
@@ -891,7 +892,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="drain" data-category="output">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-drain')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm">🧪</span>
+                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm"><i data-lucide="flask-conical" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">引流</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="drainSummaryStatus">尚未填寫</p>
@@ -943,7 +944,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="turn" data-category="care">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-turn')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm">🔄</span>
+                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm"><i data-lucide="refresh-cw" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">翻身姿勢</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="turnSummaryStatus">尚未填寫</p>
@@ -975,7 +976,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="clean" data-category="care">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-clean')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm">🧼</span>
+                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm"><i data-lucide="bath" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">身體清潔</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="cleanSummaryStatus">尚未填寫</p>
@@ -1010,7 +1011,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="wounds" data-category="care">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-wounds')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm">🩹</span>
+                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm"><i data-lucide="bandage" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">傷口換藥管理 (未癒合自動延續至隔天)</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="woundSummaryStatus">7 種指定藥膏、支援自增藥膏與查看歷次塗藥</p>
@@ -1053,7 +1054,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="mental" data-category="mental">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-mental')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm">🧠</span>
+                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm"><i data-lucide="brain" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">精神活動</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="mentalSummaryStatus">尚未填寫</p>
@@ -1092,7 +1093,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="sleep" data-category="sleep">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-sleep')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm">🛏️</span>
+                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm"><i data-lucide="bed" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">睡眠</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="sleepSummaryStatus">尚未填寫</p>
@@ -1135,7 +1136,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="belly" data-category="care">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-belly')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm">👐</span>
+                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm"><i data-lucide="hand" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">按摩</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="bellySummaryStatus">尚未填寫</p>
@@ -1173,7 +1174,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="procMassage" data-category="care">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-procMassage')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-plum-100 text-plum-700 flex items-center justify-center font-bold text-sm">🤲</span>
+                <span class="w-8 h-8 rounded-xl bg-plum-100 text-plum-700 flex items-center justify-center font-bold text-sm"><i data-lucide="hand-heart" class="w-4 h-4"></i></span>
                 <div>
                   <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span class="text-xs font-bold text-walnut-800">處置按摩</span>
@@ -1211,7 +1212,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="edema" data-category="care">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-edema')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm">🦶</span>
+                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm"><i data-lucide="footprints" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">四肢水腫評估</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="edemaSummaryStatus">尚未填寫</p>
@@ -1255,7 +1256,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="chest" data-category="care">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-chest')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm">🫁</span>
+                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm"><i data-lucide="wind" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">胸腔治療</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="chestSummaryStatus">尚未填寫</p>
@@ -1294,7 +1295,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="symptoms" data-category="symptoms">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-symptoms')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm">🤒</span>
+                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm"><i data-lucide="thermometer" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">症狀</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="symptomsSummaryStatus">尚未填寫</p>
@@ -1363,7 +1364,7 @@
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="note" data-category="note">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-note')">
               <div class="flex items-center space-x-3">
-                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm">📝</span>
+                <span class="w-8 h-8 rounded-xl bg-walnut-200 text-walnut-700 flex items-center justify-center font-bold text-sm"><i data-lucide="notebook-pen" class="w-4 h-4"></i></span>
                 <div>
                   <span class="text-xs font-bold text-walnut-800">備註（其他）</span>
                   <p class="text-xs text-walnut-400 mt-0.5" id="noteSummaryStatus">尚未填寫</p>
@@ -1389,7 +1390,7 @@
 
         <!-- 目前時段沒有需執行項目時的提示 -->
         <div id="requiredItemsEmpty" class="hidden text-xs text-walnut-400 bg-walnut-50 border border-dashed border-walnut-300 rounded-2xl p-4 text-center">
-          此時段依現有資料沒有常規或培雅指定的照護項目，也尚無實際紀錄<br>如需臨時補充紀錄，請切換到上方「📋 全部照護項目」查看所有項目
+          此時段依現有資料沒有常規或培雅指定的照護項目，也尚無實際紀錄<br>如需臨時補充紀錄，請切換到上方「全部照護項目」查看所有項目
         </div>
 
         <!-- 第二區：其他照護項目（未落在目前時段需執行的項目）是否顯示由目前選取的分類頁籤決定，不再另外包一層收合外殼 -->
@@ -1423,7 +1424,7 @@
           </div>
           <div class="bg-white rounded-xl border border-plum-100 p-3 space-y-1.5">
             <p class="font-bold text-walnut-800">要指定水量、牛奶量、點滴、藥物或提醒？</p>
-            <p class="text-walnut-500">請到培雅頁「後台設定 → 📌 臨時指定」，可以指定任何一天、任何時段。</p>
+            <p class="text-walnut-500">請到培雅頁「後台設定 → 臨時指定」，可以指定任何一天、任何時段。</p>
           </div>
         </div>
       </div>
@@ -1571,7 +1572,7 @@
           </div>
           <div class="h-64"><canvas id="vitalsChart"></canvas></div>
           <p id="vitalsChartEmpty" class="hidden text-xs text-walnut-400 italic">此時間區間目前沒有可用紀錄</p>
-          <p class="text-xs text-walnut-400">⭐ 標記依實際退燒藥施打紀錄顯示，非系統判定發燒；沒有體溫紀錄的時間點不會標記。</p>
+          <p class="text-xs text-walnut-400">★ 標記依實際退燒藥施打紀錄顯示，非系統判定發燒；沒有體溫紀錄的時間點不會標記。</p>
         </div>
 
         <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">

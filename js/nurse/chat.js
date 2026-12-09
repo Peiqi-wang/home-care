@@ -88,7 +88,7 @@ function simulateIncomingPeiyaMessage(text) {
   } else {
     chatUnreadCount++;
     updateChatBadge();
-    showToast(`💬 培雅傳來新訊息：${text.slice(0, 16)}...`);
-    sendDeviceNotification("💬 培雅傳來新訊息", text);
+    showToast(`培雅傳來新訊息：${text.slice(0, 16)}...`);
+    sendDeviceNotification("培雅傳來新訊息", text);
   }
 }

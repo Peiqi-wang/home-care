@@ -54,7 +54,7 @@ function notifyParentCareEdit(icon, title, detail, actor) {
     if (window.parent === window) return; // 沒有被內嵌，不用送
     window.parent.postMessage({
       source: "nurseFrame", type: "careEdit",
-      icon: icon || "📝", title: title || "", detail: detail || "",
+      icon: icon || "notebook-pen", title: title || "", detail: detail || "",
       actor: actor || undefined
     }, "*");
   } catch (e) { /* 送不出去（例如跨網域限制）就安靜略過，不影響本頁正常操作 */ }

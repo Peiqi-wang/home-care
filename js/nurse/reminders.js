@@ -159,7 +159,7 @@ function checkTimeReminders() {
     if (reminderState.hourlyShownSignature[hh] !== signature) {
       reminderState.hourlyShownSignature[hh] = signature;
       pendingCare.forEach(item => {
-        const meta = CARE_ITEM_META[item.key] || { icon: "⏰", title: item.label };
+        const meta = CARE_ITEM_META[item.key] || { icon: "alarm-clock", title: item.label };
         newItems.push({
           category: "hourly",
           icon: meta.icon,
@@ -171,7 +171,7 @@ function checkTimeReminders() {
       if (hourRec && hasVal(hourRec.peiyaNotice)) {
         newItems.push({
           category: "hourly",
-          icon: "📢",
+          icon: "megaphone",
           title: `${hh}:00 培雅指定內容`,
           body: hourRec.peiyaNotice,
           action: () => { switchMainTab('tab-record'); jumpToHour(hh); }
@@ -195,7 +195,7 @@ function checkTimeReminders() {
       reminderState.ackedTasks.add(t.id);
       newItems.push({
         category: "task",
-        icon: "📌",
+        icon: "pin",
         title: t.title,
         body: `${t.time} · ${t.note}`,
         action: () => switchMainTab('tab-handover')
@@ -213,7 +213,7 @@ function checkTimeReminders() {
       reminderState.ackedShopping.add(s.id);
       newItems.push({
         category: "shopping",
-        icon: "🛒",
+        icon: "shopping-cart",
         title: st.overdue ? `已逾期：${s.item}` : `即將到期：${s.item}`,
         body: `期限 ${s.start} ~ ${s.end}，${st.text}`,
         action: () => switchMainTab('tab-handover')
@@ -229,7 +229,7 @@ function checkTimeReminders() {
       reminderState.ackedDisposal.add(d.id);
       newItems.push({
         category: "disposal",
-        icon: "🔄",
+        icon: "refresh-cw",
         title: d.name,
         body: `${d.cycle} · ${disposalDaysText(d)}（預計 ${d.nextDate}）`,
         action: () => switchMainTab('tab-disposal')
@@ -252,7 +252,7 @@ function checkTimeReminders() {
         : `${lastTurn.date.slice(5).replace("-", "/")} ${lastTurn.time}`;
       newItems.push({
         category: "turn",
-        icon: "🔄",
+        icon: "refresh-cw",
         title: "翻身提醒",
         body: `已超過 2 小時未記錄翻身姿勢（上次：${lastText}），請確認是否需要執行翻身照護。`,
         action: () => focusCareItemCard('turn', 'acc-turn')
@@ -279,9 +279,9 @@ function showGroupedReminderModal(items) {
   window._groupedReminderItems = items;
   // 除了頁面內的彈窗，同時跳一則裝置通知，讓護理師就算沒開著這個頁面也能在通知中心看到
   if (items.length === 1) {
-    sendDeviceNotification(`🔔 ${items[0].title}`, items[0].body);
+    sendDeviceNotification(`${items[0].title}`, items[0].body);
   } else {
-    sendDeviceNotification("🔔 照護提醒通知", `共 ${items.length} 件事項需要留意，點開 App 查看詳情`);
+    sendDeviceNotification("照護提醒通知", `共 ${items.length} 件事項需要留意，點開 App 查看詳情`);
   }
   const order = ["hourly", "peiya", "turn", "task", "shopping", "disposal"];
   const sections = order.map(catKey => {
@@ -298,7 +298,7 @@ function showGroupedReminderModal(items) {
             const idx = items.indexOf(item);
             return `
             <button onclick="groupedReminderItemClick(${idx})" class="w-full text-left flex items-start gap-2.5 p-2 rounded-xl hover:bg-honey-50 transition-colors">
-              <span class="text-base flex-shrink-0 leading-5">${item.icon}</span>
+              <span class="flex-shrink-0 mt-0.5">${UiIcon.html(item.icon, "w-4 h-4")}</span>
               <span class="flex-1 min-w-0">
                 <span class="block text-xs font-bold text-walnut-800 leading-snug">${item.title}</span>
                 <span class="block text-xs text-walnut-500 leading-snug mt-0.5">${item.body}</span>
@@ -315,7 +315,7 @@ function showGroupedReminderModal(items) {
     <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-walnut-900/30 backdrop-blur-[2px]" id="reminderOverlay">
       <div class="w-full max-w-md max-h-[85vh] bg-white rounded-2xl border border-honey-200 shadow-2xl overflow-hidden fade-anim flex flex-col">
         <div class="bg-gradient-to-br from-honey-600 to-honey-700 text-white p-4 flex items-center gap-2.5 flex-shrink-0">
-          <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg flex-shrink-0">🔔</span>
+          <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0"><i data-lucide="bell" class="w-5 h-5"></i></span>
           <div class="min-w-0">
             <p class="font-bold text-sm">照護提醒通知</p>
             <p class="text-xs text-honey-100">共 ${items.length} 件事項需要留意</p>
@@ -352,21 +352,21 @@ function getPendingReminderList() {
   const nowForBell = new Date();
   const hhForBell = nowForBell.getHours().toString().padStart(2, "0");
   getHourPendingCareItems(hhForBell, nowForBell).forEach(item =>
-    list.push({ icon: '⏰', tone: 'red', text: `${hhForBell}:00 ${item.label}`,
+    list.push({ icon: 'alarm-clock', tone: 'red', text: `${hhForBell}:00 ${item.label}`,
                 action: () => { switchMainTab('tab-record'); jumpToHour(hhForBell); } }));
   const todayStrForBell = getTodayDateStr();
   CareMasterDB.todayTasks.filter(t => !t.done && (t.date || todayStrForBell) === todayStrForBell).forEach(t =>
-    list.push({ icon: '📌', tone: 'red', text: `${t.time} ${t.title}`, action: () => switchMainTab('tab-handover') }));
+    list.push({ icon: 'pin', tone: 'red', text: `${t.time} ${t.title}`, action: () => switchMainTab('tab-handover') }));
   CareMasterDB.shoppingList.filter(s => !s.done).forEach(s => {
     const st = getShoppingDateStatus(s);
     if (st.unknown || st.daysLeft > 3) return;
-    list.push({ icon: '🛒', tone: st.daysLeft <= 1 ? 'red' : 'honey', text: `${s.item}（${st.text}）`, action: () => switchMainTab('tab-handover') });
+    list.push({ icon: 'shopping-cart', tone: st.daysLeft <= 1 ? 'red' : 'honey', text: `${s.item}（${st.text}）`, action: () => switchMainTab('tab-handover') });
   });
   refreshDisposalDates();
   CareMasterDB.disposals.filter(d => d.daysLeft <= 3).forEach(d =>
-    list.push({ icon: '🔄', tone: d.daysLeft <= 1 ? 'red' : 'honey', text: `${d.name}（${disposalDaysText(d)}）`, action: () => switchMainTab('tab-disposal') }));
+    list.push({ icon: 'refresh-cw', tone: d.daysLeft <= 1 ? 'red' : 'honey', text: `${d.name}（${disposalDaysText(d)}）`, action: () => switchMainTab('tab-disposal') }));
   if (chatUnreadCount > 0) {
-    list.push({ icon: '💬', tone: 'plum', text: `培雅有 ${chatUnreadCount} 則未讀訊息`, action: () => toggleChatDrawer() });
+    list.push({ icon: 'message-circle', tone: 'plum', text: `培雅有 ${chatUnreadCount} 則未讀訊息`, action: () => toggleChatDrawer() });
   }
   return list;
 }
@@ -396,10 +396,10 @@ function toggleReminderPanel() {
   if (!isHidden) { panel.classList.add("hidden"); return; }
   const list = getPendingReminderList();
   panel.innerHTML = list.length === 0
-    ? `<div class="p-5 text-center text-xs text-walnut-400">目前沒有待處理的提醒 🎉</div>`
+    ? `<div class="p-5 text-center text-xs text-walnut-400">目前沒有待處理的提醒 </div>`
     : list.map((item, idx) => `
         <button onclick="reminderPanelItemClick(${idx})" class="w-full text-left px-4 py-2.5 flex items-center gap-2.5 hover:bg-honey-50 border-b border-walnut-100 last:border-0 transition-colors">
-          <span class="text-base">${item.icon}</span>
+          <span class="flex-shrink-0">${UiIcon.html(item.icon, "w-4 h-4")}</span>
           <span class="text-xs text-walnut-700 flex-1">${item.text}</span>
           <span class="w-1.5 h-1.5 rounded-full ${item.tone === 'red' ? 'bg-red-500' : (item.tone === 'plum' ? 'bg-plum-500' : 'bg-honey-500')}"></span>
         </button>

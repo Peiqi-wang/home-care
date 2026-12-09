@@ -111,15 +111,15 @@ function renderHourCareItems(hour) {
 
 // 6-3. 分類標題文字（除了「目前需執行」以外，其餘頁籤共用同一組標題＋數量＋清單）
 const CATEGORY_HEADING = {
-  full:   "📋 全部照護項目",
-  meds:   "💊 給藥",
-  intake: "🥛 水跟牛奶",
-  vitals: "❤️ 生命徵象",
-  output: "🚽 排泄引流 (尿/便/引流)",
-  sleep:  "🛏️ 睡眠",
-  mental: "🧠 精神狀態",
-  care:   "🧼 身體日常 (翻身/清潔/傷口/胸腔)",
-  note:   "📝 備註"
+  full:   "全部照護項目",
+  meds:   "給藥",
+  intake: "水跟牛奶",
+  vitals: "生命徵象",
+  output: "排泄引流 (尿/便/引流)",
+  sleep:  "睡眠",
+  mental: "精神狀態",
+  care:   "身體日常 (翻身/清潔/傷口/胸腔)",
+  note:   "備註"
 };
 
 // 依目前分類更新標題文字／圖示／數量／空狀態提示／「全部照護項目」清單是否顯示
@@ -187,26 +187,26 @@ const CARE_ITEM_LABELS = {
 
 // 每個照護項目的圖示與完整編號標題，與「照護登錄」卡片上的一致，讓提醒彈窗直接顯示同樣的樣子
 const CARE_ITEM_META = {
-  water:  { icon: "💧", title: "水 (Water)" },
-  milk:   { icon: "🥛", title: "牛奶 (Milk)" },
-  iv:     { icon: "💉", title: "IV（點滴）輸液紀錄" },
-  meds:   { icon: "💊", title: "藥物／INHL 處置" },
-  sugar:  { icon: "🩸", title: "血糖／胰島素施打" },
-  vitals: { icon: "❤️", title: "生命徵象" },
-  urine:  { icon: "🚽", title: "排尿紀錄" },
-  stool:  { icon: "💩", title: "排便與排氣" },
-  drain:  { icon: "🧪", title: "引流（Drainage）" },
-  turn:   { icon: "🔄", title: "翻身姿勢" },
-  clean:  { icon: "🧼", title: "身體清潔" },
-  wounds: { icon: "🩹", title: "傷口換藥管理" },
-  mental: { icon: "🧠", title: "精神活動" },
-  belly:  { icon: "👐", title: "按摩" },
-  procMassage: { icon: "🤲", title: "處置按摩（手腳／腹部）" },
-  edema:  { icon: "🦶", title: "四肢水腫評估" },
-  chest:  { icon: "🫁", title: "胸腔治療" },
-  sleep:  { icon: "🛏️", title: "睡眠" },
-  symptoms: { icon: "🤒", title: "症狀" },
-  note:   { icon: "📝", title: "備註（其他）" }
+  water:  { icon: "droplet", title: "水 (Water)" },
+  milk:   { icon: "milk", title: "牛奶 (Milk)" },
+  iv:     { icon: "syringe", title: "IV（點滴）輸液紀錄" },
+  meds:   { icon: "pill", title: "藥物／INHL 處置" },
+  sugar:  { icon: "droplets", title: "血糖／胰島素施打" },
+  vitals: { icon: "heart-pulse", title: "生命徵象" },
+  urine:  { icon: "toilet", title: "排尿紀錄" },
+  stool:  { icon: "toilet", title: "排便與排氣" },
+  drain:  { icon: "flask-conical", title: "引流（Drainage）" },
+  turn:   { icon: "refresh-cw", title: "翻身姿勢" },
+  clean:  { icon: "bath", title: "身體清潔" },
+  wounds: { icon: "bandage", title: "傷口換藥管理" },
+  mental: { icon: "brain", title: "精神活動" },
+  belly:  { icon: "hand", title: "按摩" },
+  procMassage: { icon: "hand-heart", title: "處置按摩（手腳／腹部）" },
+  edema:  { icon: "footprints", title: "四肢水腫評估" },
+  chest:  { icon: "wind", title: "胸腔治療" },
+  sleep:  { icon: "bed", title: "睡眠" },
+  symptoms: { icon: "thermometer", title: "症狀" },
+  note:   { icon: "notebook-pen", title: "備註（其他）" }
 };
 
 // 某個照護項目「是否已實際完成」＝該項自己的紀錄已保存（有 execTime）

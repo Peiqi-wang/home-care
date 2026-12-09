@@ -212,7 +212,7 @@
     let el = document.getElementById("cloudPill");
     if (!el) { el = document.createElement("div"); el.id = "cloudPill"; document.body && document.body.appendChild(el); }
     el.className = `cloud-pill ${kind}`;
-    el.textContent = (kind === "ok" ? "☁️ " : kind === "saving" ? "⏳ " : "⚠️ ") + text;
+    el.textContent = (kind === "ok" ? "" : kind === "saving" ? "" : "") + text;
     el.style.opacity = "1";
     clearTimeout(pillTimer);
     if (kind === "ok") pillTimer = setTimeout(() => { el.style.opacity = "0.55"; }, 2500);
@@ -225,7 +225,7 @@
     const bar = document.createElement("div");
     bar.style.cssText = "position:fixed;z-index:9999;left:50%;bottom:12px;transform:translateX(-50%);background:#FFFBEB;color:#92400E;border:1px solid #FCD34D;border-radius:9999px;padding:8px 16px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap";
     bar.innerHTML = libFailed
-      ? "⚠️ 無法連線雲端，目前為示範模式（資料不會儲存）"
+      ? "無法連線雲端，目前為示範模式（資料不會儲存）"
       : `示範模式・資料不會儲存　<a href="login.html?next=${PAGE}" style="color:#1D4ED8;text-decoration:underline">登入使用正式資料</a>`;
     document.body.appendChild(bar);
   }
@@ -644,7 +644,7 @@
       if (/violates|invalid input|check constraint|permission denied|row-level security|超出合理範圍/i.test(msg)) {
         if (/row-level security|permission denied/i.test(msg) && await kickIfDisabled()) return false;
         setPill("err", `雲端拒絕儲存（${label}）：${translateErr(msg)}`);
-        toast(`⚠️ 雲端未儲存：${translateErr(msg)}`);
+        toast(`雲端未儲存：${translateErr(msg)}`);
         return true;
       }
       throw e;
@@ -730,13 +730,13 @@
         } catch (e) {
           if (OfflineQueue.isNetworkError(e)) break;
           OfflineQueue.remove(item.id);
-          toast(`⚠️ 暫存的紀錄（${item.label || "照護紀錄"}）雲端沒有收下：${translateErr(e.message || String(e))}`);
+          toast(`暫存的紀錄（${item.label || "照護紀錄"}）雲端沒有收下：${translateErr(e.message || String(e))}`);
         }
       }
       const left = offlineCount();
       if (sent && released) {
         setPill(left ? "err" : "ok", left ? `已補送 ${sent} 筆，還有 ${left} 筆等網路` : `恢復連線，已補送 ${sent} 筆暫存紀錄`);
-        if (!left) toast(`✅ 已補送 ${sent} 筆暫存在這台裝置的紀錄`);
+        if (!left) toast(`已補送 ${sent} 筆暫存在這台裝置的紀錄`);
       }
       if (left) scheduleOfflineFlush();
       return sent;
@@ -1136,7 +1136,7 @@
         return { patient_id: PID(), starts_at: isoAt(d, `${s}:00`), ends_at: end.toISOString(), staff_id: staffIdByName(DB.scheduleByDate[d][k]) };
       });
       const missing = Object.keys(SLOT_HOURS).filter(k => DB.scheduleByDate[d][k] && !staffIdByName(DB.scheduleByDate[d][k]));
-      if (missing.length) { toast(`⚠️ ${DB.scheduleByDate[d][missing[0]]} 還沒存進人員名單，排班稍後再存`); continue; }
+      if (missing.length) { toast(`${DB.scheduleByDate[d][missing[0]]} 還沒存進人員名單，排班稍後再存`); continue; }
       const ok = !rows.length || await guarded(`${d} 排班`, () => q(Cloud.sb.from("shifts").upsert(rows, { onConflict: "patient_id,starts_at" })));
       if (ok) snap.schedule[d] = now;
     }
@@ -1253,8 +1253,8 @@
       }
     } catch (e) { console.error(e); }
     if (!open && !IS_FRAME) {
-      toast(`💬 ${name}：${String(row.body).slice(0, 20)}`);
-      try { if (typeof window.sendDeviceNotification === "function") window.sendDeviceNotification(`💬 ${name} 傳來新訊息`, row.body); } catch (e) {}
+      toast(`${name}：${String(row.body).slice(0, 20)}`);
+      try { if (typeof window.sendDeviceNotification === "function") window.sendDeviceNotification(`${name} 傳來新訊息`, row.body); } catch (e) {}
     }
   }
 
@@ -1365,9 +1365,9 @@
   }
   // 寫入：成功回傳 true；005 還沒跑就提醒
   async function profileWrite(label, fn) {
-    if (!has.profile) { toast("⚠️ 資料庫還沒更新（請先執行 005-patient-profile.sql），這項設定暫時無法儲存"); return false; }
+    if (!has.profile) { toast("資料庫還沒更新（請先執行 005-patient-profile.sql），這項設定暫時無法儲存"); return false; }
     try { const ok = await guarded(label, fn); if (ok) await loadProfile(); return ok; }
-    catch (e) { console.error(e); toast(`⚠️ 雲端未儲存：${translateErr(e.message || String(e))}`); return false; }
+    catch (e) { console.error(e); toast(`雲端未儲存：${translateErr(e.message || String(e))}`); return false; }
   }
   Cloud.loadHistoryRange = loadHistoryRange;
 
@@ -1456,7 +1456,7 @@
     if (typeof window.confirmNurseLogout === "function") {
       window.confirmNurseLogout = function () {
         window.showAppModal({
-          icon: "🚪", tone: "red", title: "確定要登出嗎？", body: "已儲存的紀錄都在雲端，下次登入會看到",
+          icon: "log-out", tone: "red", title: "確定要登出嗎？", body: "已儲存的紀錄都在雲端，下次登入會看到",
           confirmLabel: "確定登出", cancelLabel: "取消", onConfirm: () => Cloud.signOut()
         });
       };

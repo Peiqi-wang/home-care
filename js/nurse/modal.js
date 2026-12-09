@@ -17,7 +17,7 @@ const appModalTones = {
 // 共用的彈窗，確認、提示、要輸入東西都用這個
 function showAppModal(opts) {
   const {
-    icon = '⚠️', tone = 'honey', title, body = '',
+    icon = 'triangle-alert', tone = 'honey', title, body = '',
     confirmLabel = '確定', cancelLabel = '取消', showCancel = true,
     withInput = false, multiline = false, inputType = 'text', inputValue = '', inputPlaceholder = '',
     onConfirm = null, onCancel = null
@@ -39,7 +39,7 @@ function showAppModal(opts) {
     <div class="fixed inset-0 z-[70] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-walnut-900/40 backdrop-blur-[2px]" id="appModalOverlay">
       <div class="w-full max-w-sm bg-white rounded-2xl warm-card-lg overflow-hidden fade-anim">
         <div class="bg-gradient-to-br ${style.grad} text-white p-4 flex items-center gap-2.5">
-          <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg flex-shrink-0">${icon}</span>
+          <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0">${UiIcon.html(icon, "w-5 h-5")}</span>
           <p class="font-bold text-sm leading-snug">${esc(title)}</p>
         </div>
         <div class="p-4">

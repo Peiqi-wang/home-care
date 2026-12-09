@@ -98,7 +98,7 @@ function deleteStaffAdmin(id) {
   const p = CareMasterDB.staffProfiles.find(x => x.id === id);
   if (!p) return;
   showAppModal({
-    icon: '🗑️', tone: 'red', title: `確定刪除人員？`,
+    icon: 'trash-2', tone: 'red', title: `確定刪除人員？`,
     body: `【${p.name}】刪除後將自人員名單移除${p.profileId ? "，也不能再登入" : ""}（過去排班和照護紀錄仍會保留姓名）。之後想復職，用同一個名字重新新增即可。`,
     confirmLabel: '確定刪除', cancelLabel: '取消',
     onConfirm: () => {
@@ -176,7 +176,7 @@ function saveScheduleForDate() {
 
   if (isToday) {
     showAppModal({
-      icon: '🔁', tone: 'plum', title: '確定變更今天的值班人員？',
+      icon: 'repeat', tone: 'plum', title: '確定變更今天的值班人員？',
       body: `${changes.join('\n')}\n\n變更後，這些時段的紀錄將以新人員作為執行人員，請確認無誤再繼續。`,
       confirmLabel: '確定變更', cancelLabel: '取消',
       onConfirm: applyChanges

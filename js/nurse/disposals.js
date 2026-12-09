@@ -74,7 +74,7 @@ function adjustDisposalDate(name) {
   if (!d) return;
   const todayStr = CareModel.ymd(new Date());
   showAppModal({
-    icon: '🔄', tone: 'honey', title: `調整【${name}】更換日期`,
+    icon: 'refresh-cw', tone: 'honey', title: `調整【${name}】更換日期`,
     body: `目前週期：${d.cycle}\n請選擇實際更換日期，系統會自動重新計算下次更換日期與剩餘天數，並保留歷史紀錄`,
     withInput: true, inputType: 'date', inputValue: todayStr,
     confirmLabel: '確定更新', cancelLabel: '取消',
@@ -94,7 +94,7 @@ function adjustDisposalDate(name) {
       renderDisposals();
       refreshOverviewStats();
       showToast(`已成功更新【${name}】！下次更換：${nextDate}（${disposalDaysText(d)}）`);
-      notifyParentCareEdit('🔄', `調整【${name}】更換日期`, `更新為 ${val}，操作人員：${nurse}`, nurse);
+      notifyParentCareEdit('refresh-cw', `調整【${name}】更換日期`, `更新為 ${val}，操作人員：${nurse}`, nurse);
     }
   });
 }

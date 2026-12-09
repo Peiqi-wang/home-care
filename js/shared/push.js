@@ -26,7 +26,7 @@ window.PushSetup = (function () {
   function showIosGuide() {
     const body = "iPhone／iPad 要先把網站加到主畫面才能收通知：\n1. 用 Safari 打開這個網站\n2. 按下方的「分享」按鈕（方框加向上箭頭）\n3. 選「加入主畫面」\n4. 從主畫面的「安心居家照護」圖示打開，登入後再按一次「開啟手機通知」";
     if (typeof window.showAppModal === "function") {
-      window.showAppModal({ icon: "📲", title: "先加入主畫面", body, confirmLabel: "知道了", cancelLabel: "關閉", onConfirm: () => {} });
+      window.showAppModal({ icon: "smartphone", title: "先加入主畫面", body, confirmLabel: "知道了", cancelLabel: "關閉", onConfirm: () => {} });
     } else alert(body);
   }
 
@@ -75,9 +75,9 @@ window.PushSetup = (function () {
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(await publicKey()) });
       await claim(sub);
       await Cloud.sb.rpc("push_test");
-      notify("✅ 手機通知已開啟，馬上會收到一則測試通知");
+      notify("手機通知已開啟，馬上會收到一則測試通知");
     } catch (e) {
-      notify("⚠️ 手機通知開啟失敗：" + (e.message || e));
+      notify("手機通知開啟失敗：" + (e.message || e));
     }
     render();
   }

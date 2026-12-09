@@ -33,33 +33,33 @@ function computeAbnormalReadings() {
   cd.hours.forEach((hourLabel, idx) => {
     const bt = cd.bt[idx];
     if (bt != null) {
-      if (bt >= VITAL_THRESHOLDS.bt.dangerMax) push('danger', '🌡️', `體溫過高：${hourLabel} 測得 ${bt}°C`, `超出安全範圍（正常 ${VITAL_THRESHOLDS.bt.sysMin}–${VITAL_THRESHOLDS.bt.sysMax}°C），建議留意感染或發炎徵象`, `bt-${idx}`);
-      else if (bt >= VITAL_THRESHOLDS.bt.warnMin) push('warn', '🌡️', `體溫偏高：${hourLabel} 測得 ${bt}°C`, `略高於一般體溫，建議持續觀察`, `bt-${idx}`);
+      if (bt >= VITAL_THRESHOLDS.bt.dangerMax) push('danger', 'thermometer', `體溫過高：${hourLabel} 測得 ${bt}°C`, `超出安全範圍（正常 ${VITAL_THRESHOLDS.bt.sysMin}–${VITAL_THRESHOLDS.bt.sysMax}°C），建議留意感染或發炎徵象`, `bt-${idx}`);
+      else if (bt >= VITAL_THRESHOLDS.bt.warnMin) push('warn', 'thermometer', `體溫偏高：${hourLabel} 測得 ${bt}°C`, `略高於一般體溫，建議持續觀察`, `bt-${idx}`);
     }
     const spo2 = cd.spo2[idx];
     if (spo2 != null) {
-      if (spo2 < VITAL_THRESHOLDS.spo2.dangerBelow) push('danger', '🫁', `血氧過低：${hourLabel} 測得 ${spo2}%`, `低於 ${VITAL_THRESHOLDS.spo2.dangerBelow}%，建議立即評估是否需供氧或就醫`, `spo2-${idx}`);
-      else if (spo2 < VITAL_THRESHOLDS.spo2.warnBelow) push('warn', '🫁', `血氧偏低：${hourLabel} 測得 ${spo2}%`, `低於 ${VITAL_THRESHOLDS.spo2.warnBelow}%，建議持續監測`, `spo2-${idx}`);
+      if (spo2 < VITAL_THRESHOLDS.spo2.dangerBelow) push('danger', 'wind', `血氧過低：${hourLabel} 測得 ${spo2}%`, `低於 ${VITAL_THRESHOLDS.spo2.dangerBelow}%，建議立即評估是否需供氧或就醫`, `spo2-${idx}`);
+      else if (spo2 < VITAL_THRESHOLDS.spo2.warnBelow) push('warn', 'wind', `血氧偏低：${hourLabel} 測得 ${spo2}%`, `低於 ${VITAL_THRESHOLDS.spo2.warnBelow}%，建議持續監測`, `spo2-${idx}`);
     }
     const bp = cd.bpSystolic[idx];
     if (bp != null) {
-      if (bp >= VITAL_THRESHOLDS.bp.dangerAbove) push('danger', '❤️', `血壓過高：${hourLabel} 收縮壓 ${bp}`, `超過 ${VITAL_THRESHOLDS.bp.dangerAbove} mmHg，建議儘速評估`, `bp-${idx}`);
-      else if (bp >= VITAL_THRESHOLDS.bp.warnAbove) push('warn', '❤️', `血壓偏高：${hourLabel} 收縮壓 ${bp}`, `超過 ${VITAL_THRESHOLDS.bp.warnAbove} mmHg，建議留意`, `bp-${idx}`);
-      else if (bp < VITAL_THRESHOLDS.bp.warnBelow) push('warn', '❤️', `血壓偏低：${hourLabel} 收縮壓 ${bp}`, `低於 ${VITAL_THRESHOLDS.bp.warnBelow} mmHg，建議留意`, `bp-${idx}`);
+      if (bp >= VITAL_THRESHOLDS.bp.dangerAbove) push('danger', 'heart-pulse', `血壓過高：${hourLabel} 收縮壓 ${bp}`, `超過 ${VITAL_THRESHOLDS.bp.dangerAbove} mmHg，建議儘速評估`, `bp-${idx}`);
+      else if (bp >= VITAL_THRESHOLDS.bp.warnAbove) push('warn', 'heart-pulse', `血壓偏高：${hourLabel} 收縮壓 ${bp}`, `超過 ${VITAL_THRESHOLDS.bp.warnAbove} mmHg，建議留意`, `bp-${idx}`);
+      else if (bp < VITAL_THRESHOLDS.bp.warnBelow) push('warn', 'heart-pulse', `血壓偏低：${hourLabel} 收縮壓 ${bp}`, `低於 ${VITAL_THRESHOLDS.bp.warnBelow} mmHg，建議留意`, `bp-${idx}`);
     }
     const sugar = cd.sugar[idx];
     if (sugar != null) {
-      if (sugar >= VITAL_THRESHOLDS.sugar.dangerAbove) push('danger', '🩸', `血糖過高：${hourLabel} 測得 ${sugar}`, `超過 ${VITAL_THRESHOLDS.sugar.dangerAbove} mg/dL，建議依醫囑處置並持續追蹤`, `sugar-${idx}`);
-      else if (sugar <= VITAL_THRESHOLDS.sugar.dangerBelow) push('danger', '🩸', `血糖過低：${hourLabel} 測得 ${sugar}`, `低於 ${VITAL_THRESHOLDS.sugar.dangerBelow} mg/dL，有低血糖風險，建議立即處理`, `sugar-${idx}`);
-      else if (sugar >= VITAL_THRESHOLDS.sugar.warnAbove) push('warn', '🩸', `血糖偏高：${hourLabel} 測得 ${sugar}`, `超過 ${VITAL_THRESHOLDS.sugar.warnAbove} mg/dL，建議持續追蹤`, `sugar-${idx}`);
+      if (sugar >= VITAL_THRESHOLDS.sugar.dangerAbove) push('danger', 'droplets', `血糖過高：${hourLabel} 測得 ${sugar}`, `超過 ${VITAL_THRESHOLDS.sugar.dangerAbove} mg/dL，建議依醫囑處置並持續追蹤`, `sugar-${idx}`);
+      else if (sugar <= VITAL_THRESHOLDS.sugar.dangerBelow) push('danger', 'droplets', `血糖過低：${hourLabel} 測得 ${sugar}`, `低於 ${VITAL_THRESHOLDS.sugar.dangerBelow} mg/dL，有低血糖風險，建議立即處理`, `sugar-${idx}`);
+      else if (sugar >= VITAL_THRESHOLDS.sugar.warnAbove) push('warn', 'droplets', `血糖偏高：${hourLabel} 測得 ${sugar}`, `超過 ${VITAL_THRESHOLDS.sugar.warnAbove} mg/dL，建議持續追蹤`, `sugar-${idx}`);
     }
     const pulse = cd.pulse[idx];
     if (pulse != null && (pulse < VITAL_THRESHOLDS.pulse.sysMin || pulse > VITAL_THRESHOLDS.pulse.sysMax)) {
-      push('warn', '❤️', `脈搏異常：${hourLabel} 測得 ${pulse}`, `超出安全範圍（${VITAL_THRESHOLDS.pulse.sysMin}–${VITAL_THRESHOLDS.pulse.sysMax} 次/分）`, `pulse-${idx}`);
+      push('warn', 'heart-pulse', `脈搏異常：${hourLabel} 測得 ${pulse}`, `超出安全範圍（${VITAL_THRESHOLDS.pulse.sysMin}–${VITAL_THRESHOLDS.pulse.sysMax} 次/分）`, `pulse-${idx}`);
     }
     const resp = cd.resp[idx];
     if (resp != null && (resp < VITAL_THRESHOLDS.resp.sysMin || resp > VITAL_THRESHOLDS.resp.sysMax)) {
-      push('warn', '🫁', `呼吸異常：${hourLabel} 測得 ${resp}`, `超出安全範圍（${VITAL_THRESHOLDS.resp.sysMin}–${VITAL_THRESHOLDS.resp.sysMax} 次/分）`, `resp-${idx}`);
+      push('warn', 'wind', `呼吸異常：${hourLabel} 測得 ${resp}`, `超出安全範圍（${VITAL_THRESHOLDS.resp.sysMin}–${VITAL_THRESHOLDS.resp.sysMax} 次/分）`, `resp-${idx}`);
     }
   });
   return items;
@@ -87,7 +87,7 @@ function renderRiskCards(containerId, limit) {
     const meta = riskLevelMeta[r.level];
     return `
     <div class="p-3 rounded-xl border ${meta.bg} ${meta.border} flex items-start gap-2.5">
-      <span class="text-base flex-shrink-0">${r.icon}</span>
+      <span class="flex-shrink-0">${UiIcon.html(r.icon, "w-4 h-4")}</span>
       <div class="min-w-0">
         <p class="text-xs font-bold text-walnut-800">${r.title}</p>
         <p class="text-xs text-walnut-500 leading-snug mt-0.5">${r.body}</p>

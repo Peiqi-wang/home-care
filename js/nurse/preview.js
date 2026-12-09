@@ -44,43 +44,43 @@ function buildRecordEntries(rec) {
   };
   const r = rec;
 
-  if (hasVal(r.water.actual)) push(r.water, 'water', '💧', '水', waterRecordText(r.water));
+  if (hasVal(r.water.actual)) push(r.water, 'water', 'droplet', '水', waterRecordText(r.water));
   if (hasMilkActual(r.milk))
-    push(r.milk, 'milk', '🥛', '牛奶', milkRecordText(r.milk));
+    push(r.milk, 'milk', 'milk', '牛奶', milkRecordText(r.milk));
   if (hasVal(r.iv.type) || hasVal(r.iv.custom) || hasVal(r.iv.ml))
-    push(r.iv, 'iv', '💉', 'IV／點滴', hasVal(r.iv.type) ? r.iv.type : `${r.iv.custom || ''} ${r.iv.ml || ''}`.trim());
+    push(r.iv, 'iv', 'syringe', 'IV／點滴', hasVal(r.iv.type) ? r.iv.type : `${r.iv.custom || ''} ${r.iv.ml || ''}`.trim());
   if ((Array.isArray(r.meds.items) && r.meds.items.length) || hasVal(r.meds.note))
-    push(r.meds, 'meds', '💊', '藥物／INHL', `${(r.meds.items || []).join('、') || '未勾選藥物'}（共 ${(r.meds.items || []).length} 項）${hasVal(r.meds.note) ? '｜備註：' + r.meds.note : ''}`);
+    push(r.meds, 'meds', 'pill', '藥物／INHL', `${(r.meds.items || []).join('、') || '未勾選藥物'}（共 ${(r.meds.items || []).length} 項）${hasVal(r.meds.note) ? '｜備註：' + r.meds.note : ''}`);
   if (hasVal(r.glucose.sugar) || hasVal(r.glucose.insulin))
-    push(r.glucose, 'sugar', '🩸', '血糖／胰島素', `血糖 ${hasVal(r.glucose.sugar) ? r.glucose.sugar + ' mg/dL' : '—'}｜胰島素 ${hasVal(r.glucose.insulin) ? r.glucose.insulin : '—'}`);
+    push(r.glucose, 'sugar', 'droplets', '血糖／胰島素', `血糖 ${hasVal(r.glucose.sugar) ? r.glucose.sugar + ' mg/dL' : '—'}｜胰島素 ${hasVal(r.glucose.insulin) ? r.glucose.insulin : '—'}`);
   const vitalTxt = [['bp','BP'],['hr','HR'],['bt','BT'],['rr','RR'],['spo2','SpO₂']]
     .filter(([k]) => hasVal(r.vitals[k]))
     .map(([k, lb]) => `${lb} ${r.vitals[k]}${k === 'bt' ? '°C' : ''}`).join('、');
-  if (vitalTxt) push(r.vitals, 'vitals', '❤️', '生命徵象', vitalTxt);
+  if (vitalTxt) push(r.vitals, 'vitals', 'heart-pulse', '生命徵象', vitalTxt);
   if (hasVal(r.urine.amount))
-    push(r.urine, 'urine', '🚽', '排尿', `${r.urine.amount} c.c.（${r.urine.color || '未選'}／沉澱 ${r.urine.sediment || '未選'}）${hasVal(r.urine.custom) ? '／' + r.urine.custom : ''}`);
+    push(r.urine, 'urine', 'toilet', '排尿', `${r.urine.amount} c.c.（${r.urine.color || '未選'}／沉澱 ${r.urine.sediment || '未選'}）${hasVal(r.urine.custom) ? '／' + r.urine.custom : ''}`);
   if (hasStoolRecord(r.stool))
-    push(r.stool, 'stool', '💩', '排便', `${r.stool.amount || '—'}（性質 ${r.stool.nature || '未選'}／排氣 ${r.stool.gas || '未選'}）${hasVal(r.stool.custom) ? '／' + r.stool.custom : ''}${stoolMassageText(r.stool)}`);
+    push(r.stool, 'stool', 'toilet', '排便', `${r.stool.amount || '—'}（性質 ${r.stool.nature || '未選'}／排氣 ${r.stool.gas || '未選'}）${hasVal(r.stool.custom) ? '／' + r.stool.custom : ''}${stoolMassageText(r.stool)}`);
   if (hasDrainRecord(r.drainage))
-    push(r.drainage, 'drain', '🧪', '引流', drainRecordText(r.drainage));
-  if (hasVal(r.turn.position)) push(r.turn, 'turn', '🔄', '翻身', r.turn.position);
+    push(r.drainage, 'drain', 'flask-conical', '引流', drainRecordText(r.drainage));
+  if (hasVal(r.turn.position)) push(r.turn, 'turn', 'refresh-cw', '翻身', r.turn.position);
   if (Array.isArray(r.clean.items) && r.clean.items.length)
-    push(r.clean, 'clean', '🧼', '身體清潔', r.clean.items.join('、'));
+    push(r.clean, 'clean', 'bath', '身體清潔', r.clean.items.join('、'));
   if (Array.isArray(r.wounds.items) && r.wounds.items.length)
-    push(r.wounds, 'wounds', '🩹', '傷口／塗藥', r.wounds.items.join('；'));
-  push(r.mental, 'mental', '🧠', '精神活動', mentalRecordText(r.mental));
-  if (r.sleep) push(r.sleep, 'sleep', '🛏️', '睡眠', sleepRecordText(r.sleep));
-  if (hasSymptomRecord(r.symptoms)) push(r.symptoms, 'symptoms', '🤒', '症狀', symptomsRecordText(r.symptoms));
-  push(r.belly, 'belly', '👐', '按摩', bellyRecordText(r.belly));
-  if (r.procMassage) push(r.procMassage, 'procMassage', '🤲', '處置按摩', procMassageRecordText(r.procMassage));
+    push(r.wounds, 'wounds', 'bandage', '傷口／塗藥', r.wounds.items.join('；'));
+  push(r.mental, 'mental', 'brain', '精神活動', mentalRecordText(r.mental));
+  if (r.sleep) push(r.sleep, 'sleep', 'bed', '睡眠', sleepRecordText(r.sleep));
+  if (hasSymptomRecord(r.symptoms)) push(r.symptoms, 'symptoms', 'thermometer', '症狀', symptomsRecordText(r.symptoms));
+  push(r.belly, 'belly', 'hand', '按摩', bellyRecordText(r.belly));
+  if (r.procMassage) push(r.procMassage, 'procMassage', 'hand-heart', '處置按摩', procMassageRecordText(r.procMassage));
   if (EDEMA_PARTS.some(({ key }) => hasVal(r.edema[key])))
-    push(r.edema, 'edema', '🦶', '水腫', formatEdemaText(r.edema));
+    push(r.edema, 'edema', 'footprints', '水腫', formatEdemaText(r.edema));
   if ((Array.isArray(r.chest.steam) && r.chest.steam.length) || hasVal(r.chest.note)) {
     const hasSuction = (r.chest.steam || []).includes('抽痰');
-    push(r.chest, 'chest', '🫁', '胸腔治療',
+    push(r.chest, 'chest', 'wind', '胸腔治療',
       `${(r.chest.steam || []).join('、') || '未勾選處置'}${hasSuction ? `｜抽痰 ${r.chest.suctionAmount || '未選'}／${r.chest.suctionColor || '未選'}／${r.chest.suctionDensity || '未選'}` : ''}${hasVal(r.chest.note) ? '｜' + r.chest.note : ''}`);
   }
-  if (hasVal(r.note)) push(r.noteMeta, 'note', '📝', '備註（其他）', r.note);
+  if (hasVal(r.note)) push(r.noteMeta, 'note', 'notebook-pen', '備註（其他）', r.note);
 
   return entries;
 }
@@ -110,8 +110,8 @@ const PREVIEW_CATEGORY_STYLE = {
 };
 // 一天分四段，紀錄多的時候比較好找
 const PREVIEW_PERIODS = [
-  { from: 0, to: 6, label: "凌晨", icon: "🌙" }, { from: 6, to: 12, label: "上午", icon: "🌅" },
-  { from: 12, to: 18, label: "下午", icon: "☀️" }, { from: 18, to: 24, label: "晚上", icon: "🌆" }
+  { from: 0, to: 6, label: "凌晨", icon: "moon" }, { from: 6, to: 12, label: "上午", icon: "sunrise" },
+  { from: 12, to: 18, label: "下午", icon: "sun" }, { from: 18, to: 24, label: "晚上", icon: "sunset" }
 ];
 
 // 紀錄預覽：上面是各類筆數，下面依凌晨／上午／下午／晚上分段的時間軸，每筆只寫實際執行時間（不另外寫時段整點）
@@ -120,7 +120,7 @@ function renderPreviewList() {
   const box = document.getElementById("previewTimelineList");
   if (!box) return;
   if (entries.length === 0) {
-    box.innerHTML = `<div class="py-10 text-center"><p class="text-3xl mb-2">📋</p><p class="text-sm text-walnut-400">今天還沒有照護紀錄</p></div>`;
+    box.innerHTML = `<div class="py-10 text-center"><p class="flex justify-center mb-2 text-walnut-300">${UiIcon.html("clipboard-list", "w-8 h-8")}</p><p class="text-sm text-walnut-400">今天還沒有照護紀錄</p></div>`;
     return;
   }
   const sorted = entries.slice().sort((a, b) => (parsePreviewTime(a.execTime) ?? 0) - (parsePreviewTime(b.execTime) ?? 0));
@@ -141,7 +141,7 @@ function renderPreviewList() {
       <div class="relative" style="padding-left:26px">
         <span class="absolute w-3 h-3 rounded-full ${dot} ring-4 ring-white" style="left:4px;top:20px"></span>
         <div class="bg-white rounded-2xl border border-walnut-200 px-3 py-2.5 flex items-start gap-3 shadow-sm">
-          <span class="w-9 h-9 rounded-xl ${bg} ${fg} flex items-center justify-center text-lg flex-shrink-0">${e.icon}</span>
+          <span class="w-9 h-9 rounded-xl ${bg} ${fg} flex items-center justify-center flex-shrink-0">${UiIcon.html(e.icon, "w-5 h-5")}</span>
           <div class="min-w-0 flex-1">
             <p class="flex items-baseline gap-2 leading-snug">
               <span class="font-mono font-bold text-base text-honey-700">${e.execTime}</span>
@@ -160,7 +160,7 @@ function renderPreviewList() {
     return `
       <section>
         <p class="flex items-center gap-2 text-sm font-bold text-walnut-700 mb-2">
-          <span>${p.icon}</span>${p.label}<span class="text-xs font-normal text-walnut-400">${String(p.from).padStart(2, "0")}:00–${String(p.to).padStart(2, "0")}:00・${list.length} 筆</span>
+          ${UiIcon.html(p.icon, "w-4 h-4")}${p.label}<span class="text-xs font-normal text-walnut-400">${String(p.from).padStart(2, "0")}:00–${String(p.to).padStart(2, "0")}:00・${list.length} 筆</span>
         </p>
         <div class="relative space-y-2">
           <span class="absolute w-0.5 bg-walnut-200 rounded-full" style="left:9px;top:12px;bottom:12px"></span>

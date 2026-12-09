@@ -21,7 +21,7 @@ const STAFF_SLOT_KEYS = ["00-08", "08-20", "20-24"];
 // 按下確定單純是導回角色選擇（登入）首頁 index.html
 function confirmNurseLogout() {
   showAppModal({
-    icon: '🚪', tone: 'red', title: '確定要登出嗎？',
+    icon: 'log-out', tone: 'red', title: '確定要登出嗎？',
     body: '將返回角色選擇首頁若還有資料正在填寫但尚未按「儲存」，離開後不會保留',
     confirmLabel: '確定登出', cancelLabel: '取消',
     onConfirm: () => { window.location.href = 'index.html'; }
