@@ -1540,7 +1540,7 @@
       callAll(["renderShiftStatus", "renderOverviewAll", "renderRiskAlerts", "renderGlucoseAnalysis", "renderOverviewVitals", "renderAiTrainingRules",
         "renderPeiyaChatMessages", "updatePeiyaChatBadge", "refreshOverviewStats", "refreshBellBadge", "renderAdminTasks", "renderStaffRoster",
         "renderWeekScheduleOverview", "renderSupplementList", "renderAssignedHours", "renderGuideAdmin", "renderIvOptions", "renderSymptomOptions",
-        "renderPeiyaMedList", "renderDefaultMedTimes", "renderNewMedHours", "renderMilkNoteInput", "renderPeiyaDashboard"]);
+        "renderPeiyaMedList", "renderDefaultMedTimes", "renderNewMedHours", "renderMilkNoteInput", "renderPeiyaDashboard", "loadAccounts"]);
       try { if (typeof scheduleSelectedDate !== "undefined" && scheduleSelectedDate && typeof renderScheduleGrid === "function") renderScheduleGrid(scheduleSelectedDate); } catch (e) {}
     }
     try { if (window.lucide) lucide.createIcons(); } catch (e) {}
