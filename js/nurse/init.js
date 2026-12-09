@@ -97,6 +97,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initReminderEngine();
   initDeviceNotifications();   // 瀏覽器/裝置通知中心：要有使用者授權才會真的跳出系統通知
   refreshOverviewStats();
+  restoreMainTab();   // 重新整理後回到上次看的那一頁
   lucide.createIcons();
   // 一進頁面就把 24H 時間軸捲動到「現在時段」按鈕的位置，讓 activeHour（已預設為目前小時）在畫面上看得到，
   // 不用使用者自己滑動或手動點「現在時段」按鈕；用 setTimeout 是因為時間軸按鈕剛由 renderTimeline() 建立，

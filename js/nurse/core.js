@@ -107,7 +107,15 @@ function switchMainTab(tabId) {
   if (tabId === 'tab-history') renderHistoryView();
   if (tabId === 'tab-care-guide') renderCareGuide();
   if (tabId === 'tab-dashboard') renderDashboard();
+  try { sessionStorage.setItem("nurse_active_tab", tabId); } catch (e) {}   // 重新整理後回到同一頁
   window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+// 重新整理後回到上次看的那一頁（只記在這個瀏覽器分頁，關掉再開就從首頁開始）
+function restoreMainTab() {
+  let tabId = null;
+  try { tabId = sessionStorage.getItem("nurse_active_tab"); } catch (e) {}
+  if (tabId && document.getElementById(tabId) && document.getElementById(`btn-${tabId}`)) switchMainTab(tabId);
 }
 
 // 通用收合／展開：點按鈕切換內容區塊顯示，箭頭圖示同步翻轉
