@@ -19,6 +19,9 @@ const msg = document.getElementById("msg");
 const show = (text, kind) => { msg.textContent = text; msg.className = `msg ${kind}`; };
 
 const params = new URLSearchParams(location.search);
+// 從首頁「護理師登入」「培雅學姊登入」進來，標題跟著換
+const AS_TITLE = { nurse: "護理師登入", admin: "培雅學姊登入" }[params.get("as")];
+if (AS_TITLE) document.getElementById("formTitle").textContent = AS_TITLE;
 const next = params.get("next");
 try { const m = sessionStorage.getItem("login_msg"); if (m) { show(m, "err"); sessionStorage.removeItem("login_msg"); } } catch (e) {}
 
@@ -63,7 +66,7 @@ function setMode(m) {
   const c = MODES[m];
   const form = document.getElementById("loginForm");
   form.dataset.mode = m;
-  document.getElementById("formTitle").textContent = c.title;
+  document.getElementById("formTitle").textContent = (m === "login" && AS_TITLE) || c.title;
   document.getElementById("formSub").textContent = c.sub;
   document.getElementById("submitBtn").textContent = c.btn;
   document.getElementById("passwordLabel").textContent = c.pw;

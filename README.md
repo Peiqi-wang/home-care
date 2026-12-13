@@ -21,7 +21,6 @@ css/
   peiya.css       培雅頁
   family.css      家屬頁
 js/
-  home.js         首頁的互動（選身分、輸入代碼的視窗）
   login.js        登入
   shared/         三個頁面都會用到的
     demo-data.js      示範用的假資料
