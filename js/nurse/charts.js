@@ -82,13 +82,13 @@ function refreshMedNameSelectors() {
   if (medSel) {
     const keep = medSel.value;
     medSel.innerHTML = names.length
-      ? names.map(n => `<option value="${n}">${n}</option>`).join("")
+      ? names.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join("")
       : `<option value="">（目前沒有藥物紀錄）</option>`;
     if (names.includes(keep)) medSel.value = keep;
   }
   const feverSel = document.getElementById("feverMedSelect");
   if (feverSel) {
-    feverSel.innerHTML = `<option value="">（不標記）</option>` + names.map(n => `<option value="${n}">${n}</option>`).join("");
+    feverSel.innerHTML = `<option value="">（不標記）</option>` + names.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join("");
     feverSel.value = names.includes(feverMedName) ? feverMedName : "";
     if (!names.includes(feverMedName)) feverMedName = "";
   }

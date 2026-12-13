@@ -43,7 +43,7 @@ function loadHourData(h) {
   document.getElementById("waterPlanBadge").innerText = waterPlanSet ? `常規: ${rec.water.plan}cc` : "常規未設定";
   if (rec.water.peiyaAssigned) {
     document.getElementById("waterPeiyaBadge").innerText = `培雅指定: ${rec.water.peiyaAssigned} cc`;
-    document.getElementById("waterPeiyaVal").innerHTML = `${rec.water.peiyaAssigned} c.c.` + (rec.water.peiyaAssignedAt ? `<span class="block text-xs font-normal text-peiyaGray mt-0.5">於 ${rec.water.peiyaAssignedAt} 指定</span>` : '');
+    document.getElementById("waterPeiyaVal").innerHTML = `${escHtml(rec.water.peiyaAssigned)} c.c.` + (rec.water.peiyaAssignedAt ? `<span class="block text-xs font-normal text-peiyaGray mt-0.5">於 ${escHtml(rec.water.peiyaAssignedAt)} 指定</span>` : '');
   } else {
     document.getElementById("waterPeiyaBadge").innerText = "無指定";
     document.getElementById("waterPeiyaVal").innerText = "無指定";

@@ -261,7 +261,7 @@ const procMassageRecordText = (m) => {
 function updateWaterSummary(w) {
   const el = document.getElementById("waterActualStatus");
   if (w.actual !== null && w.actual !== "") {
-    el.innerHTML = `<b class="text-walnut-900">實際記錄：${waterRecordText(w)}</b> (${metaText(w)})`;
+    el.innerHTML = `<b class="text-walnut-900">實際記錄：${escHtml(waterRecordText(w))}</b> (${metaText(w)})`;
   } else {
     el.innerText = "實際填寫：未填寫";
   }
@@ -271,7 +271,7 @@ function updateWaterSummary(w) {
 function updateMilkSummary(m) {
   const el = document.getElementById("milkActualStatus");
   if (hasMilkActual(m)) {
-    el.innerHTML = `<b class="text-walnut-900">實際記錄：${milkRecordText(m)}</b> (${metaText(m)})`;
+    el.innerHTML = `<b class="text-walnut-900">實際記錄：${escHtml(milkRecordText(m))}</b> (${metaText(m)})`;
   } else {
     el.innerText = "尚未填寫牛奶實際量";
   }
@@ -316,11 +316,11 @@ function renderMedsListForHour(h) {
       <label class="p-2.5 rounded-xl border flex items-center space-x-2 cursor-pointer transition-all ${
         isDue ? 'bg-honey-50 border-honey-300 font-bold' : 'bg-white border-walnut-200'
       }">
-        <input type="checkbox" data-med-name="${m.name}" ${isChecked ? 'checked' : ''} class="rounded text-honey-600">
+        <input type="checkbox" data-med-name="${escHtml(m.name)}" ${isChecked ? 'checked' : ''} class="rounded text-honey-600">
         <div>
-          <span class="text-xs text-walnut-800 block">${m.name}${m.addedByPeiya ? ' <span class="text-xs font-bold text-plum-700 bg-plum-50 border border-plum-100 px-1 rounded">培雅設定</span>' : ''}</span>
-          <span class="text-xs text-walnut-400 font-mono">${m.freq}</span>
-          <span class="text-xs block ${(Array.isArray(m.hours) && m.hours.length) ? 'text-plum-700 font-bold' : 'text-walnut-400'}">${medTimeText(m)}</span>
+          <span class="text-xs text-walnut-800 block">${escHtml(m.name)}${m.addedByPeiya ? ' <span class="text-xs font-bold text-plum-700 bg-plum-50 border border-plum-100 px-1 rounded">培雅設定</span>' : ''}</span>
+          <span class="text-xs text-walnut-400 font-mono">${escHtml(m.freq)}</span>
+          <span class="text-xs block ${(Array.isArray(m.hours) && m.hours.length) ? 'text-plum-700 font-bold' : 'text-walnut-400'}">${escHtml(medTimeText(m))}</span>
         </div>
       </label>
     `;
@@ -333,6 +333,6 @@ function renderIvPresetOptions(selected) {
   if (!sel) return;
   const opts = ["其他"].concat((CareMasterDB.ivPresetOptions || []).filter(o => o && o !== "其他"));
   if (selected && !opts.includes(selected)) opts.push(selected);   // 舊紀錄的選項被刪除後仍能顯示
-  sel.innerHTML = opts.map(o => `<option value="${String(o).replace(/"/g, "&quot;")}">${o}</option>`).join("");
+  sel.innerHTML = opts.map(o => `<option value="${escHtml(o)}">${escHtml(o)}</option>`).join("");
   sel.value = selected || "其他";
 }

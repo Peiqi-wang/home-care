@@ -97,7 +97,7 @@ function saveSingleItem(itemKey) {
       const range = (startDate || endDate) ? `｜${startDate || "—"}～${endDate || "—"}` : "";
       rec.iv.type = (name ? (ml ? `${name} ${ml}ML` : name) : (ml ? `${ml}ML` : "")) + range;
       stampRecordMeta(rec.iv, time, nurse);
-      document.getElementById("ivSummaryStatus").innerHTML = `<b class="text-walnut-900">已給藥：${rec.iv.type}</b> (${time} ${nurse})`;
+      document.getElementById("ivSummaryStatus").innerHTML = `<b class="text-walnut-900">已給藥：${escHtml(rec.iv.type)}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【IV 點滴】${rec.iv.type} (${time} ${nurse})`);
       break;
     }
@@ -110,7 +110,7 @@ function saveSingleItem(itemKey) {
       rec.meds.items = items;
       rec.meds.note = (document.getElementById("inputMedsNote").value || "").trim();
       stampRecordMeta(rec.meds, time, nurse);
-      document.getElementById("medsSummaryStatus").innerHTML = `<b class="text-walnut-900">已執行 ${items.length} 項</b>${rec.meds.note ? `・備註：${rec.meds.note}` : ""} (${time} ${nurse})`;
+      document.getElementById("medsSummaryStatus").innerHTML = `<b class="text-walnut-900">已執行 ${escHtml(items.length)} 項</b>${escHtml(rec.meds.note ? `・備註：${rec.meds.note}` : "")} (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【${activeHour}:00 藥物處置】共 ${items.length} 項 (${time} ${nurse})`);
       break;
     }
@@ -127,7 +127,7 @@ function saveSingleItem(itemKey) {
       rec.glucose.sugar = sugar;
       rec.glucose.insulin = insulin;
       stampRecordMeta(rec.glucose, time, nurse);
-      document.getElementById("sugarSummaryStatus").innerHTML = `<b class="text-walnut-900">血糖: ${sugar} mg/dL ｜ 胰島素: ${insulin}</b> (${time} ${nurse})`;
+      document.getElementById("sugarSummaryStatus").innerHTML = `<b class="text-walnut-900">血糖: ${escHtml(sugar)} mg/dL ｜ 胰島素: ${escHtml(insulin)}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【血糖/胰島素】${sugar} / ${insulin} (${time} ${nurse})`);
       break;
     }
@@ -147,7 +147,7 @@ function saveSingleItem(itemKey) {
       rec.vitals.bp = bp; rec.vitals.hr = hr; rec.vitals.bt = bt;
       rec.vitals.rr = rr; rec.vitals.spo2 = spo2;
       stampRecordMeta(rec.vitals, time, nurse);
-      document.getElementById("vitalsSummaryStatus").innerHTML = `<b class="text-walnut-900">BP ${bp}, HR ${hr}, BT ${bt}°C, RR ${rr}, SpO₂ ${spo2}</b> (${time} ${nurse})`;
+      document.getElementById("vitalsSummaryStatus").innerHTML = `<b class="text-walnut-900">BP ${escHtml(bp)}, HR ${escHtml(hr)}, BT ${escHtml(bt)}°C, RR ${escHtml(rr)}, SpO₂ ${escHtml(spo2)}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【生命徵象】BP:${bp} BT:${bt}°C (${time} ${nurse})`);
       break;
     }
@@ -162,7 +162,7 @@ function saveSingleItem(itemKey) {
       rec.urine.amount = amount; rec.urine.color = color;
       rec.urine.sediment = sediment; rec.urine.custom = custom;
       stampRecordMeta(rec.urine, time, nurse);
-      document.getElementById("urineSummaryStatus").innerHTML = `<b class="text-walnut-900">排尿: ${amount} c.c. (${color || '未選'}／沉澱 ${sediment || '未選'})${custom ? '／' + custom : ''}</b> (${time} ${nurse})`;
+      document.getElementById("urineSummaryStatus").innerHTML = `<b class="text-walnut-900">排尿: ${escHtml(amount)} c.c. (${escHtml(color || '未選')}／沉澱 ${escHtml(sediment || '未選')})${escHtml(custom ? '／' + custom : '')}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【排尿紀錄】${amount} c.c. (${time} ${nurse})`);
       break;
     }
@@ -180,7 +180,7 @@ function saveSingleItem(itemKey) {
       rec.stool.amount = amount; rec.stool.nature = nature;
       rec.stool.gas = gas; rec.stool.custom = custom;
       stampRecordMeta(rec.stool, time, nurse);
-      document.getElementById("stoolSummaryStatus").innerHTML = `<b class="text-walnut-900">排便: ${amount || '—'} (性質 ${nature || '未選'}／排氣 ${gas || '未選'})${custom ? '／' + custom : ''}${stoolMassageText(rec.stool)}</b> (${time} ${nurse})`;
+      document.getElementById("stoolSummaryStatus").innerHTML = `<b class="text-walnut-900">排便: ${escHtml(amount || '—')} (性質 ${escHtml(nature || '未選')}／排氣 ${escHtml(gas || '未選')})${escHtml(custom ? '／' + custom : '')}${escHtml(stoolMassageText(rec.stool))}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【排便紀錄】${amount} (${time} ${nurse})`);
       break;
     }
@@ -206,7 +206,7 @@ function saveSingleItem(itemKey) {
         amount: pChecked ? document.getElementById("inputDrainPtcdAmt").value : ""
       };
       stampRecordMeta(rec.drainage, time, nurse);
-      document.getElementById("drainSummaryStatus").innerHTML = `<b class="text-walnut-900">${drainRecordText(rec.drainage)}</b> (${time} ${nurse})`;
+      document.getElementById("drainSummaryStatus").innerHTML = `<b class="text-walnut-900">${escHtml(drainRecordText(rec.drainage))}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       renderMonthlyTable();   // 引流紀錄變動後，月表的引流欄同步反映最新實際資料
       showToast(`已儲存【引流紀錄】${drainRecordText(rec.drainage)} (${time} ${nurse})`);
       break;
@@ -217,7 +217,7 @@ function saveSingleItem(itemKey) {
       const time = getRecordExecTime(activeHour, "inputTurnTime");
       rec.turn.position = position;
       stampRecordMeta(rec.turn, time, nurse);
-      document.getElementById("turnSummaryStatus").innerHTML = `<b class="text-walnut-900">翻身姿勢：${position}</b> (${time} ${nurse})`;
+      document.getElementById("turnSummaryStatus").innerHTML = `<b class="text-walnut-900">翻身姿勢：${escHtml(position)}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【翻身紀錄】${position} (${time} ${nurse})`);
       break;
     }
@@ -228,7 +228,7 @@ function saveSingleItem(itemKey) {
       rec.clean.items = items;
       stampRecordMeta(rec.clean, time, nurse);
       document.getElementById("cleanSummaryStatus").innerHTML =
-        `<b class="text-walnut-900">${items.length ? items.join('、') : '未勾選項目'}</b> (${time} ${nurse})`;
+        `<b class="text-walnut-900">${escHtml(items.length ? items.join('、') : '未勾選項目')}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【身體清潔】共 ${items.length} 項 (${time} ${nurse})`);
       break;
     }
@@ -250,7 +250,7 @@ function saveSingleItem(itemKey) {
       stampRecordMeta(rec.wounds, time, nurse);
       renderWoundsList();
       document.getElementById("woundSummaryStatus").innerHTML =
-        `<b class="text-walnut-900">已換藥 ${applied.length} 處</b> (${time} ${nurse})`;
+        `<b class="text-walnut-900">已換藥 ${escHtml(applied.length)} 處</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【傷口換藥】共 ${applied.length} 處 (${time} ${nurse})`);
       break;
     }
@@ -267,7 +267,7 @@ function saveSingleItem(itemKey) {
       rec.mental.place = place;
       rec.mental.activities = activities;
       stampRecordMeta(rec.mental, time, nurse);
-      document.getElementById("mentalSummaryStatus").innerHTML = `<b class="text-walnut-900">${mentalRecordText(rec.mental)}</b> (${time} ${nurse})`;
+      document.getElementById("mentalSummaryStatus").innerHTML = `<b class="text-walnut-900">${escHtml(mentalRecordText(rec.mental))}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【精神活動】${mentalRecordText(rec.mental)} (${time} ${nurse})`);
       break;
     }
@@ -280,7 +280,7 @@ function saveSingleItem(itemKey) {
       rec.belly.gas = "";   // 一般按摩不記排氣量
       stampRecordMeta(rec.belly, time, nurse);
       document.getElementById("bellySummaryStatus").innerHTML =
-        `<b class="text-walnut-900">${bellyRecordText(rec.belly)}</b> (${time} ${nurse})`;
+        `<b class="text-walnut-900">${escHtml(bellyRecordText(rec.belly))}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【按摩】${parts.join("、")} (${time} ${nurse})`);
       break;
     }
@@ -293,7 +293,7 @@ function saveSingleItem(itemKey) {
       rec.procMassage.gas = parts.includes("腹部") ? document.getElementById("selectProcMassageGas").value : "";
       stampRecordMeta(rec.procMassage, time, nurse);
       document.getElementById("procMassageSummaryStatus").innerHTML =
-        `<b class="text-walnut-900">${procMassageRecordText(rec.procMassage)}</b> (${time} ${nurse})`;
+        `<b class="text-walnut-900">${escHtml(procMassageRecordText(rec.procMassage))}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【處置按摩】${procMassageRecordText(rec.procMassage)} (${time} ${nurse})`);
       break;
     }
@@ -308,7 +308,7 @@ function saveSingleItem(itemKey) {
       });
       stampRecordMeta(rec.edema, time, nurse);
       document.getElementById("edemaSummaryStatus").innerHTML =
-        `<b class="text-walnut-900">水腫 ${formatEdemaText(rec.edema)}</b> (${time} ${nurse})`;
+        `<b class="text-walnut-900">水腫 ${escHtml(formatEdemaText(rec.edema))}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【四肢水腫評估】${formatEdemaText(rec.edema)} (${time} ${nurse})`);
       break;
     }
@@ -331,7 +331,7 @@ function saveSingleItem(itemKey) {
         ? `抽痰 ${rec.chest.suctionAmount}／${rec.chest.suctionColor}／${rec.chest.suctionDensity}`
         : "未執行抽痰";
       document.getElementById("chestSummaryStatus").innerHTML =
-        `<b class="text-walnut-900">${steam.length ? steam.join('、') : '未勾選處置'}｜${suctionText}</b> (${time} ${nurse})`;
+        `<b class="text-walnut-900">${escHtml(steam.length ? steam.join('、') : '未勾選處置')}｜${escHtml(suctionText)}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【胸腔治療】${suctionText} (${time} ${nurse})`);
       break;
     }
@@ -346,7 +346,7 @@ function saveSingleItem(itemKey) {
       rec.sleep.other = other;
       stampRecordMeta(rec.sleep, time, nurse);
       document.getElementById("sleepSummaryStatus").innerHTML =
-        `<b class="text-walnut-900">${sleepRecordText(rec.sleep)}</b> (${time} ${nurse})`;
+        `<b class="text-walnut-900">${escHtml(sleepRecordText(rec.sleep))}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【睡眠】${sleepRecordText(rec.sleep)} (${time} ${nurse})`);
       break;
     }
@@ -357,7 +357,7 @@ function saveSingleItem(itemKey) {
       Object.assign(rec.symptoms, collected);
       stampRecordMeta(rec.symptoms, time, nurse);
       document.getElementById("symptomsSummaryStatus").innerHTML =
-        `<b class="text-walnut-900">${symptomsRecordText(rec.symptoms)}</b> (${time} ${nurse})`;
+        `<b class="text-walnut-900">${escHtml(symptomsRecordText(rec.symptoms))}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【症狀】${symptomsRecordText(rec.symptoms)} (${time} ${nurse})`);
       break;
     }
@@ -366,7 +366,7 @@ function saveSingleItem(itemKey) {
       const time = getRecordExecTime(activeHour);
       rec.note = val;
       stampRecordMeta(rec.noteMeta, time, nurse); // 備註本身是字串，metadata 存於 noteMeta
-      document.getElementById("noteSummaryStatus").innerHTML = `<b class="text-walnut-900">${val ? '已填寫備註（其他）' : '備註（其他）已清空'}</b> (${time} ${nurse})`;
+      document.getElementById("noteSummaryStatus").innerHTML = `<b class="text-walnut-900">${escHtml(val ? '已填寫備註（其他）' : '備註（其他）已清空')}</b> (${escHtml(time)} ${escHtml(nurse)})`;
       showToast(`已儲存【${activeHour}:00 備註（其他）】(${time} ${nurse})`);
       break;
     }

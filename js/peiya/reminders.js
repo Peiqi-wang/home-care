@@ -22,8 +22,8 @@ function showGroupedAlertModal(items) {
           return `
           <button onclick="groupedAlertItemClick(${idx})" class="w-full text-left flex items-start gap-2.5 p-2 rounded-xl hover:bg-plum-50 transition-colors">
             <span class="flex-1 min-w-0">
-              <span class="block text-xs font-bold text-walnut-800 leading-snug">${item.title}</span>
-              <span class="block text-xs text-walnut-500 leading-snug mt-0.5">${item.body}</span>
+              <span class="block text-xs font-bold text-walnut-800 leading-snug">${escHtml(item.title)}</span>
+              <span class="block text-xs text-walnut-500 leading-snug mt-0.5">${escHtml(item.body)}</span>
             </span>
             <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-walnut-300 flex-shrink-0 mt-0.5"></i>
           </button>`;

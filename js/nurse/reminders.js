@@ -300,8 +300,8 @@ function showGroupedReminderModal(items) {
             <button onclick="groupedReminderItemClick(${idx})" class="w-full text-left flex items-start gap-2.5 p-2 rounded-xl hover:bg-honey-50 transition-colors">
               <span class="flex-shrink-0 mt-0.5">${UiIcon.html(item.icon, "w-4 h-4")}</span>
               <span class="flex-1 min-w-0">
-                <span class="block text-xs font-bold text-walnut-800 leading-snug">${item.title}</span>
-                <span class="block text-xs text-walnut-500 leading-snug mt-0.5">${item.body}</span>
+                <span class="block text-xs font-bold text-walnut-800 leading-snug">${escHtml(item.title)}</span>
+                <span class="block text-xs text-walnut-500 leading-snug mt-0.5">${escHtml(item.body)}</span>
               </span>
               <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-walnut-300 flex-shrink-0 mt-0.5"></i>
             </button>`;
@@ -400,7 +400,7 @@ function toggleReminderPanel() {
     : list.map((item, idx) => `
         <button onclick="reminderPanelItemClick(${idx})" class="w-full text-left px-4 py-2.5 flex items-center gap-2.5 hover:bg-honey-50 border-b border-walnut-100 last:border-0 transition-colors">
           <span class="flex-shrink-0">${UiIcon.html(item.icon, "w-4 h-4")}</span>
-          <span class="text-xs text-walnut-700 flex-1">${item.text}</span>
+          <span class="text-xs text-walnut-700 flex-1">${escHtml(item.text)}</span>
           <span class="w-1.5 h-1.5 rounded-full ${item.tone === 'red' ? 'bg-red-500' : (item.tone === 'plum' ? 'bg-plum-500' : 'bg-honey-500')}"></span>
         </button>
       `).join('');

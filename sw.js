@@ -2,13 +2,13 @@
    安心居家照護管理平台 — sw.js（Service Worker）
    1. 推播：伺服器（Supabase Edge Function「push」）送來的通知，App 關著也會出現在通知列
    2. 頁面內的提醒：頁面開著時呼叫 registration.showNotification()（iOS 一定要走這條）
-   3. 沒網路也打得開：網頁檔案和外部程式庫先上網抓最新的，抓不到才用上次存下來的
+   3. 沒網路也打得開：網頁檔案和字型先上網抓最新的，抓不到才用上次存下來的
       （Supabase 的資料請求不經過這裡，資料一律從雲端來）
    ========================================================================== */
 
-const CACHE = 'care-shell-v1';
-// 這些外部程式庫也要存一份，沒網路時頁面才跑得起來
-const CDN_HOSTS = ['cdn.tailwindcss.com', 'unpkg.com', 'cdn.jsdelivr.net'];
+const CACHE = 'care-shell-v2';
+// 程式庫都放在本站 js/vendor；外部只剩字型，也存一份，沒網路時字才不會跑掉
+const CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', () => {
   self.skipWaiting();

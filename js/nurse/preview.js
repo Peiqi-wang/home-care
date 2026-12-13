@@ -144,11 +144,11 @@ function renderPreviewList() {
           <span class="w-9 h-9 rounded-xl ${bg} ${fg} flex items-center justify-center flex-shrink-0">${UiIcon.html(e.icon, "w-5 h-5")}</span>
           <div class="min-w-0 flex-1">
             <p class="flex items-baseline gap-2 leading-snug">
-              <span class="font-mono font-bold text-base text-honey-700">${e.execTime}</span>
-              <span class="text-sm font-extrabold text-walnut-900 whitespace-nowrap">${e.label}</span>
-              ${e.operator ? `<span class="ml-auto text-xs text-walnut-400 whitespace-nowrap">${e.operator}</span>` : ""}
+              <span class="font-mono font-bold text-base text-honey-700">${escHtml(e.execTime)}</span>
+              <span class="text-sm font-extrabold text-walnut-900 whitespace-nowrap">${escHtml(e.label)}</span>
+              ${e.operator ? `<span class="ml-auto text-xs text-walnut-400 whitespace-nowrap">${escHtml(e.operator)}</span>` : ""}
             </p>
-            <p class="text-sm text-walnut-700 leading-snug mt-0.5 break-words">${e.text}</p>
+            <p class="text-sm text-walnut-700 leading-snug mt-0.5 break-words">${escHtml(e.text)}</p>
           </div>
         </div>
       </div>`;

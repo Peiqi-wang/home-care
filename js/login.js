@@ -40,6 +40,7 @@ async function routeByRole(userId) {
     throw new Error("帳號尚未開通或已停用，請聯絡培雅");
   }
   show(`歡迎，${prof.display_name}！正在進入…`, "ok");
+  try { localStorage.setItem("care_last_active", String(Date.now())); } catch (e) {}   // 剛登入，閒置計時從現在算
   const home = { admin: "peiya.html", nurse: "nurse.html", family: "family.html" }[prof.role] || "nurse.html";
   const allowedNext = prof.role === "admin" ? ["peiya.html", "nurse.html"] : prof.role === "nurse" ? ["nurse.html"] : [];
   location.replace(next && allowedNext.includes(next) ? next : home);
@@ -56,9 +57,9 @@ if (sb && !next && !/type=recovery/.test(location.hash)) {
 // 切換卡片上的畫面：login／signup／forgot／reset
 const MODES = {
   login:  { title: "帳號登入", sub: "護理師、培雅與家屬請用 Email 和密碼登入", btn: "登入", pw: "密碼", pw2: false, showPw: true, links: ["signup", "forgot"] },
-  signup: { title: "第一次使用：設定密碼", sub: "請輸入培雅幫你登記的 Email，設定一組密碼（至少 6 個字）", btn: "設定密碼", pw: "設定密碼", pw2: true, showPw: true, links: ["login"] },
+  signup: { title: "第一次使用：設定密碼", sub: "請輸入培雅幫你登記的 Email，設定一組密碼（至少 8 個字，英文和數字都要有）", btn: "設定密碼", pw: "設定密碼", pw2: true, showPw: true, links: ["login"] },
   forgot: { title: "忘記密碼", sub: "輸入你的 Email，我們會寄一封重設密碼的信給你", btn: "寄重設信", pw: "", pw2: false, showPw: false, links: ["login"] },
-  reset:  { title: "設定新密碼", sub: "請輸入新的密碼（至少 6 個字）", btn: "儲存新密碼", pw: "新密碼", pw2: true, showPw: true, links: [] }
+  reset:  { title: "設定新密碼", sub: "請輸入新的密碼（至少 8 個字，英文和數字都要有）", btn: "儲存新密碼", pw: "新密碼", pw2: true, showPw: true, links: [] }
 };
 let mode = "login";
 function setMode(m) {
@@ -91,9 +92,10 @@ if (sb) sb.auth.onAuthStateChange((event, session) => {
   }
 });
 
-// 兩次密碼要一樣、至少 6 個字
+// 兩次密碼要一樣、至少 8 個字、要有英文也要有數字
 function checkNewPassword(pw) {
-  if (pw.length < 6) throw new Error("密碼至少要 6 個字");
+  if (pw.length < 8) throw new Error("密碼至少要 8 個字");
+  if (!/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) throw new Error("密碼要同時有英文字母和數字");
   if (pw !== document.getElementById("password2").value) throw new Error("兩次輸入的密碼不一樣");
 }
 
@@ -105,6 +107,9 @@ async function doSignup(email, password) {
   if (error) {
     if (/registered|already/i.test(error.message)) throw new Error("這個 Email 已經設定過密碼，請直接登入；忘記密碼請按「忘記密碼」");
     if (/signups? not allowed|disabled/i.test(error.message)) throw new Error("網站目前沒有開放設定密碼，請聯絡培雅");
+    if (/not_invited|database error saving new user/i.test(error.message)) throw new Error("這個 Email 還沒有被培雅邀請，請先請培雅在「帳號管理」幫你開帳號");
+    if (/rate limit|too many|security purposes/i.test(error.message)) throw new Error("嘗試太多次了，請等幾分鐘再試");
+    if (/weak|pwned|leaked/i.test(error.message)) throw new Error("這組密碼太常見或曾經外洩，請換一組比較難猜的");
     throw error;
   }
   // Supabase 對已經有帳號的 Email 不會報錯，而是回傳沒有 identities 的使用者
@@ -150,7 +155,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     if (mode === "forgot") { await doForgot(email); btn.disabled = false; btn.textContent = label; return; }
     if (mode === "reset") { await doReset(password); return; }
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(/Invalid login/i.test(error.message) ? "Email 或密碼錯誤（第一次使用請按「第一次使用？設定密碼」）" : /not confirmed/i.test(error.message) ? "這個帳號還沒完成 Email 驗證，請到信箱按確認信裡的連結" : /banned/i.test(error.message) ? "這個帳號已停用（離職），如需復職請聯絡培雅" : error.message);
+    if (error) throw new Error(/Invalid login/i.test(error.message) ? "Email 或密碼錯誤（第一次使用請按「第一次使用？設定密碼」）" : /not confirmed/i.test(error.message) ? "這個帳號還沒完成 Email 驗證，請到信箱按確認信裡的連結" : /banned/i.test(error.message) ? "這個帳號已停用（離職），如需復職請聯絡培雅" : /rate limit|too many/i.test(error.message) ? "嘗試太多次了，請等幾分鐘再試" : error.message);
     await routeByRole(data.user.id);
   } catch (err) {
     show(err.message || String(err), "err");

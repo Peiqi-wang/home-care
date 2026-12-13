@@ -2,6 +2,8 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://gdtraptwrjsmkceulvpi.supabase.co wss://gdtraptwrjsmkceulvpi.supabase.co; frame-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -11,8 +13,9 @@
   <meta name="theme-color" content="#F6FAFE">
   <title>安心居家照護｜登入</title>
   <link rel="stylesheet" href="css/home.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/vendor/supabase.js"></script>
   <link rel="stylesheet" href="css/login.css">
+  <script src="js/shared/session-guard.js"></script>
 </head>
 <body class="page">
   <div class="page__glow" aria-hidden="true"><div class="page__glow-blob"></div></div>

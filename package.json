@@ -1,0 +1,16 @@
+{
+  "name": "home-care",
+  "private": true,
+  "description": "建置用：把外部套件複製到 js/vendor、產生 Tailwind CSS。網站本身不需要 Node 就能跑",
+  "scripts": {
+    "build": "npm run vendor && npm run css",
+    "vendor": "cp node_modules/@supabase/supabase-js/dist/umd/supabase.js js/vendor/supabase.js && cp node_modules/chart.js/dist/chart.umd.min.js js/vendor/chart.umd.min.js && cp node_modules/lucide/dist/umd/lucide.min.js js/vendor/lucide.min.js",
+    "css": "tailwindcss -c tailwind.config.js -i css/tailwind.src.css -o css/tw-main.css --minify && tailwindcss -c tailwind.family.config.js -i css/tailwind.src.css -o css/tw-family.css --minify"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "chart.js": "4.6.2",
+    "lucide": "1.88.0",
+    "tailwindcss": "3.4.19"
+  }
+}

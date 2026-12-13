@@ -26,7 +26,7 @@ function renderAiChat() {
   document.getElementById("aiChatContainer").innerHTML = aiChatHistory.map(m => `
     <div class="flex flex-col ${m.sender === 'peiya' ? 'items-end' : 'items-start'}">
       <span class="text-xs text-walnut-400 mb-0.5">${m.sender === 'peiya' ? pEsc(CareModel.me() || '我') : 'AI 助理'}</span>
-      <div class="p-2.5 rounded-2xl max-w-[85%] text-xs whitespace-pre-line ${m.sender === 'peiya' ? 'bg-plum-600 text-white' : 'bg-white border border-plum-100 text-walnut-800'}">${m.text}</div>
+      <div class="p-2.5 rounded-2xl max-w-[85%] text-xs whitespace-pre-line ${m.sender === 'peiya' ? 'bg-plum-600 text-white' : 'bg-white border border-plum-100 text-walnut-800'}">${escHtml(m.text)}</div>
     </div>`).join('');
   const box = document.getElementById("aiChatContainer");
   box.scrollTop = box.scrollHeight;
@@ -84,12 +84,12 @@ function renderAiTrainingRules() {
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1 mb-1">
               <span class="text-xs font-bold px-1.5 py-0.5 rounded-full ${meta.badge}">${meta.label}</span>
-              ${r.trigger.split(',').map(k => `<span class="text-xs font-bold bg-plum-600 text-white px-1.5 py-0.5 rounded-full">${k.trim()}</span>`).join('')}
+              ${r.trigger.split(',').map(k => `<span class="text-xs font-bold bg-plum-600 text-white px-1.5 py-0.5 rounded-full">${escHtml(k.trim())}</span>`).join('')}
             </div>
-            <p class="text-walnut-700 leading-snug">${r.response}</p>
-            <p class="text-xs text-walnut-400 mt-1">${r.createdBy || '培雅'} 於 ${r.createdAt} 訓練</p>
+            <p class="text-walnut-700 leading-snug">${escHtml(r.response)}</p>
+            <p class="text-xs text-walnut-400 mt-1">${escHtml(r.createdBy || '培雅')} 於 ${escHtml(r.createdAt)} 訓練</p>
           </div>
-          <button onclick="deleteAiTrainingRule('${r.id}')" class="text-walnut-300 hover:text-red-600 flex-shrink-0 p-1" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          <button onclick="deleteAiTrainingRule('${escJsAttr(r.id)}')" class="text-walnut-300 hover:text-red-600 flex-shrink-0 p-1" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
         </div>
       </div>`;
       }).join('');

@@ -102,7 +102,7 @@ function renderAssignedHours() {
     return `<div class="p-2.5 rounded-xl bg-plum-50/60 border border-plum-100 text-xs flex items-center justify-between gap-2">
       <span><span class="font-mono font-bold text-plum-700">${p.date === todayStr ? "今天" : esc(p.date)} ${esc(p.hour)}:00</span> · ${UiIcon.html(meta.icon, "w-3.5 h-3.5 inline-block align-[-2px]")} ${esc(meta.label)}：<b class="text-walnut-800">${esc(p.value)}${meta.unit ? " " + meta.unit : ""}</b></span>
       <span class="flex items-center gap-1.5 flex-shrink-0"><span class="text-xs font-bold text-plum-600 bg-white px-1.5 py-0.5 rounded-full">${p.date === todayStr ? "等護理師頁收到" : "排定中"}</span>
-      <button type="button" onclick="cancelHourAssignment('${esc(p.id)}')" class="text-xs font-bold text-red-500 hover:text-red-700 px-1.5">取消</button></span>
+      <button type="button" onclick="cancelHourAssignment('${escJsAttr(p.id)}')" class="text-xs font-bold text-red-500 hover:text-red-700 px-1.5">取消</button></span>
     </div>`;
   }).join("");
   el.innerHTML = (today.length || pending.length)

@@ -12,10 +12,10 @@ function renderHouseworks() {
   purgeExpiredDoneItems(CareMasterDB.houseworks);
   const sorted = CareMasterDB.houseworks.slice().sort((a, b) => (a.done === b.done) ? 0 : (a.done ? 1 : -1));
   container.innerHTML = sorted.map(h => `
-    <div data-key="${h.id}" class="flex items-center space-x-2 p-2 rounded-xl border text-xs transition-colors ${h.done ? 'bg-honey-50/60 border-honey-100' : 'bg-walnut-50 border-walnut-200'}">
+    <div data-key="${escHtml(h.id)}" class="flex items-center space-x-2 p-2 rounded-xl border text-xs transition-colors ${h.done ? 'bg-honey-50/60 border-honey-100' : 'bg-walnut-50 border-walnut-200'}">
       <label class="flex items-center space-x-2 flex-1 cursor-pointer min-w-0">
-        <input type="checkbox" ${h.done ? 'checked' : ''} onchange="toggleHousework('${h.id}')" class="rounded text-honey-600 flex-shrink-0">
-        <span class="truncate ${h.done ? 'line-through text-walnut-400' : 'text-walnut-700'}">${h.task}</span>
+        <input type="checkbox" ${h.done ? 'checked' : ''} onchange="toggleHousework('${escJsAttr(h.id)}')" class="rounded text-honey-600 flex-shrink-0">
+        <span class="truncate ${h.done ? 'line-through text-walnut-400' : 'text-walnut-700'}">${escHtml(h.task)}</span>
       </label>
     </div>
   `).join('');
@@ -49,7 +49,7 @@ function renderCareGuide() {
   box.innerHTML = list.map(h => `
     <li class="flex items-start gap-2 p-2.5 rounded-xl bg-walnut-50 border border-walnut-200 text-walnut-700">
       <span class="text-honey-600 font-bold flex-shrink-0">・</span>
-      <span class="leading-relaxed">${h.task}</span>
+      <span class="leading-relaxed">${escHtml(h.task)}</span>
     </li>`).join('');
 }
 
@@ -118,18 +118,18 @@ function renderTodayTasks() {
     const taskMinutes = th * 60 + tm;
     const isOverdue = !t.done && nowMinutes >= taskMinutes;
     return `
-    <div data-key="${t.id}" class="p-2.5 rounded-xl ${t.done ? 'bg-honey-50/60 border border-honey-100' : (isOverdue ? 'bg-red-50 border border-red-300' : (t.isUrgent ? 'bg-red-50 border border-red-200' : 'bg-walnut-50 border'))} text-xs space-y-1 transition-colors">
+    <div data-key="${escHtml(t.id)}" class="p-2.5 rounded-xl ${t.done ? 'bg-honey-50/60 border border-honey-100' : (isOverdue ? 'bg-red-50 border border-red-300' : (t.isUrgent ? 'bg-red-50 border border-red-200' : 'bg-walnut-50 border'))} text-xs space-y-1 transition-colors">
       <div class="flex items-center justify-between">
-        <span class="font-bold ${t.done ? 'line-through text-walnut-400' : 'text-walnut-800'}">${t.title}</span>
+        <span class="font-bold ${t.done ? 'line-through text-walnut-400' : 'text-walnut-800'}">${escHtml(t.title)}</span>
         <span class="flex items-center gap-1">
           ${isOverdue ? '<span class="text-xs font-bold text-white bg-red-600 px-1.5 py-0.5 rounded-full animate-pulse">已逾時</span>' : ''}
-          <span class="text-xs font-mono text-red-600 font-bold">${t.time}</span>
+          <span class="text-xs font-mono text-red-600 font-bold">${escHtml(t.time)}</span>
         </span>
       </div>
-      ${(t.note && t.source !== 'disposal') ? `<p class="text-xs text-walnut-500">${t.note}</p>` : ''}
-      <p class="text-xs text-peiyaGray flex items-center justify-between gap-2"><span>${t.source === 'disposal' ? '固定處置到期，自動加入' : `培雅於 ${t.assignedAt || '--'} 指定`}</span>${(IS_ADMIN_MODE && t.source !== 'disposal') ? `<button type="button" onclick="deleteTaskFromAdmin('${t.id}')" class="text-xs font-bold text-walnut-400 hover:text-red-600">刪除</button>` : ''}</p>
+      ${(t.note && t.source !== 'disposal') ? `<p class="text-xs text-walnut-500">${escHtml(t.note)}</p>` : ''}
+      <p class="text-xs text-peiyaGray flex items-center justify-between gap-2"><span>${escHtml(t.source === 'disposal' ? '固定處置到期，自動加入' : `培雅於 ${t.assignedAt || '--'} 指定`)}</span>${(IS_ADMIN_MODE && t.source !== 'disposal') ? `<button type="button" onclick="deleteTaskFromAdmin('${escJsAttr(t.id)}')" class="text-xs font-bold text-walnut-400 hover:text-red-600">刪除</button>` : ''}</p>
       <label class="flex items-center space-x-1.5 pt-1 cursor-pointer">
-        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodayTask('${t.id}')" class="rounded text-honey-600">
+        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodayTask('${escJsAttr(t.id)}')" class="rounded text-honey-600">
         <span class="text-xs font-semibold text-walnut-600">標記完成</span>
       </label>
     </div>

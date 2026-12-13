@@ -35,8 +35,8 @@ function renderShiftStatus() {
     const isCurrent = k === currentKey;
     return `
     <div class="flex items-center justify-between p-2.5 rounded-xl ${isCurrent ? 'bg-plum-50 border border-plum-200' : 'bg-walnut-50 border border-walnut-100'}">
-      <span class="font-mono font-bold ${isCurrent ? 'text-plum-700' : 'text-walnut-500'}">${s.label}</span>
-      <span class="font-bold ${isCurrent ? 'text-plum-800' : 'text-walnut-600'}">${CareModel.onDutyNurse(k)}${isCurrent ? ' ・值班中' : ''}</span>
+      <span class="font-mono font-bold ${isCurrent ? 'text-plum-700' : 'text-walnut-500'}">${escHtml(s.label)}</span>
+      <span class="font-bold ${isCurrent ? 'text-plum-800' : 'text-walnut-600'}">${escHtml(CareModel.onDutyNurse(k))}${isCurrent ? ' ・值班中' : ''}</span>
     </div>`;
   }).join('');
   // 「值班中」看排班表（登入後 getNurseForNow 會變成登入的人，不能拿來顯示值班）
@@ -55,7 +55,7 @@ function renderOverviewAll() {
     noteBox.innerHTML = Object.keys(overviewSlotLabels).map(slot => `
       <div class="bg-walnut-50 rounded-xl p-2.5 border-l-4 ${overviewSlotColors[slot]}">
         <p class="text-xs font-bold ${overviewSlotColors[slot].split(' ')[1]} mb-0.5">${overviewSlotLabels[slot]}</p>
-        <p class="text-xs text-walnut-700 leading-relaxed">${overviewNotes[slot] || '（尚無交班紀錄）'}</p>
+        <p class="text-xs text-walnut-700 leading-relaxed">${escHtml(overviewNotes[slot] || '（尚無交班紀錄）')}</p>
       </div>`).join('');
   }
   document.getElementById("overviewAiSummaryBox").innerText = CareMasterDB.handover.aiSummary;

@@ -89,8 +89,8 @@ function renderRiskCards(containerId, limit) {
     <div class="p-3 rounded-xl border ${meta.bg} ${meta.border} flex items-start gap-2.5">
       <span class="flex-shrink-0">${UiIcon.html(r.icon, "w-4 h-4")}</span>
       <div class="min-w-0">
-        <p class="text-xs font-bold text-walnut-800">${r.title}</p>
-        <p class="text-xs text-walnut-500 leading-snug mt-0.5">${r.body}</p>
+        <p class="text-xs font-bold text-walnut-800">${escHtml(r.title)}</p>
+        <p class="text-xs text-walnut-500 leading-snug mt-0.5">${escHtml(r.body)}</p>
       </div>
     </div>`;
   }).join('');

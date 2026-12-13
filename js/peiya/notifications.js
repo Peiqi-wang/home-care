@@ -150,7 +150,7 @@ function renderNotificationFeed(containerId, limit) {
 
   // 通知的 key 可能包含護理師訊息內容的片段，理論上可能出現單引號，
   // 塞進 onclick="...('key')" 這種行內屬性前先跳脫，避免把 HTML 弄壞
-  const esc = (str) => String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  const esc = escJsAttr;
 
   // 一則通知長怎樣
   function renderItem(n, checked) {
@@ -166,9 +166,9 @@ function renderNotificationFeed(containerId, limit) {
         <span class="flex-1 min-w-0">
           <span class="flex items-center gap-1.5">
             <span class="text-xs font-bold ${meta.text} px-1.5 py-0.5 rounded-full bg-white/70">${meta.label}</span>
-            <span class="text-xs font-bold ${checked ? 'text-walnut-500 line-through' : 'text-walnut-800'} leading-snug truncate">${n.title}</span>
+            <span class="text-xs font-bold ${checked ? 'text-walnut-500 line-through' : 'text-walnut-800'} leading-snug truncate">${escHtml(n.title)}</span>
           </span>
-          <span class="block text-xs text-walnut-500 leading-snug mt-1">${checked ? `已勾選・${notifCheckedAgoText(n.checkedAt)}` : n.body}</span>
+          <span class="block text-xs text-walnut-500 leading-snug mt-1">${escHtml(checked ? `已勾選・${notifCheckedAgoText(n.checkedAt)}` : n.body)}</span>
         </span>
         ${checked ? '' : '<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-walnut-300 flex-shrink-0 mt-1"></i>'}
       </button>
@@ -238,7 +238,7 @@ function renderBellPanelContent() {
             <button onclick="bellPanelItemClick(${idx})" class="flex-1 min-w-0 text-left flex items-start gap-2.5">
               <span class="flex-1 min-w-0">
                 <span class="text-xs font-bold ${meta.text} block">${meta.label}</span>
-                <span class="text-xs text-walnut-700 block leading-snug">${item.title}</span>
+                <span class="text-xs text-walnut-700 block leading-snug">${escHtml(item.title)}</span>
               </span>
             </button>
           </div>`;

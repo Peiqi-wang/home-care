@@ -215,7 +215,7 @@ function renderHistoryDaySummary(dateStr) {
         ${Object.keys(HANDOVER_SLOT_LABELS).map(slot => `
         <div class="space-y-0.5">
           <p class="text-xs font-bold text-honey-700">${HANDOVER_SLOT_LABELS[slot]}</p>
-          <p class="text-sm text-walnut-700 leading-relaxed">${(handover.nurseNotes && handover.nurseNotes[slot]) || '（未留下交班文字紀錄）'}</p>
+          <p class="text-sm text-walnut-700 leading-relaxed">${escHtml((handover.nurseNotes && handover.nurseNotes[slot]) || '（未留下交班文字紀錄）')}</p>
         </div>`).join('')}
       </div>
     </details>` : '';
@@ -229,7 +229,7 @@ function renderHistoryDaySummary(dateStr) {
         </span>
         <i data-lucide="chevron-down" class="w-4 h-4 text-plum-400 transition-transform group-open:rotate-180"></i>
       </summary>
-      <p class="text-sm text-walnut-600 leading-relaxed whitespace-pre-line mt-2">${handover.aiSummary}</p>
+      <p class="text-sm text-walnut-600 leading-relaxed whitespace-pre-line mt-2">${escHtml(handover.aiSummary)}</p>
     </details>` : '';
 
   const handoverHtml = nurseNoteHtml + aiSummaryHtml;
@@ -260,12 +260,12 @@ function renderHistoryTimeline(dateStr) {
     const isPeiya = (e.source === "peiya");
     return `
     <div class="px-3 py-2.5 rounded-2xl border flex items-start gap-3 ${isPeiya ? 'bg-plum-50/60 border-plum-200' : 'bg-white border-walnut-200'}">
-      <span class="font-mono font-bold text-sm w-[48px] flex-shrink-0 pt-0.5 ${isPeiya ? 'text-plum-700' : 'text-honey-700'}">${e.time}</span>
+      <span class="font-mono font-bold text-sm w-[48px] flex-shrink-0 pt-0.5 ${isPeiya ? 'text-plum-700' : 'text-honey-700'}">${escHtml(e.time)}</span>
       <div class="min-w-0 flex-1">
-        <p class="text-sm font-extrabold text-walnut-900 leading-snug">${e.type}${isPeiya ? ' <span class="ml-1 align-middle text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-plum-600 text-white">培雅指定</span>' : ''}</p>
-        ${e.content ? `<p class="text-sm text-walnut-700 leading-snug mt-0.5 break-words">${e.content}</p>` : ''}
+        <p class="text-sm font-extrabold text-walnut-900 leading-snug">${escHtml(e.type)}${isPeiya ? ' <span class="ml-1 align-middle text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-plum-600 text-white">培雅指定</span>' : ''}</p>
+        ${e.content ? `<p class="text-sm text-walnut-700 leading-snug mt-0.5 break-words">${escHtml(e.content)}</p>` : ''}
       </div>
-      <span class="text-xs text-walnut-400 whitespace-nowrap flex-shrink-0 pt-0.5">${e.operator || ''}</span>
+      <span class="text-xs text-walnut-400 whitespace-nowrap flex-shrink-0 pt-0.5">${escHtml(e.operator || '')}</span>
     </div>`;
   }).join('');
 }

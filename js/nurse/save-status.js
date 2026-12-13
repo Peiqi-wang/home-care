@@ -9,7 +9,7 @@
 //       舊資料若沒有 metadata，顯示「未紀錄」，不得複製其他項目的執行人員
 function metaText(meta) {
   if (!meta || (!meta.execTime && !meta.operator)) return "未紀錄";
-  return `${meta.execTime || "未紀錄"} ${meta.operator || "未紀錄"}`;
+  return escHtml(`${meta.execTime || "未紀錄"} ${meta.operator || "未紀錄"}`);
 }
 
 // 卡片下方的摘要：有紀錄顯示內容，沒有顯示提示字
@@ -124,7 +124,7 @@ function initSaveStateWatchers() {
 
 // 更新每張卡片下方的摘要
 function renderItemSummaries(rec) {
-  const b = (t) => `<b class="text-walnut-900">${t}</b>`;
+  const b = (t) => `<b class="text-walnut-900">${escHtml(t)}</b>`;
 
   setSummary("ivSummaryStatus",
     `${b(`已給藥：${rec.iv.type}`)} (${metaText(rec.iv)})`,
@@ -132,7 +132,7 @@ function renderItemSummaries(rec) {
     "尚未填寫");
 
   setSummary("medsSummaryStatus",
-    `${b(`已執行 ${(rec.meds.items || []).length} 項`)}${hasVal(rec.meds.note) ? `・備註：${rec.meds.note}` : ""} (${metaText(rec.meds)})`,
+    `${b(`已執行 ${(rec.meds.items || []).length} 項`)}${hasVal(rec.meds.note) ? `・備註：${escHtml(rec.meds.note)}` : ""} (${metaText(rec.meds)})`,
     (Array.isArray(rec.meds.items) && rec.meds.items.length > 0) || hasVal(rec.meds.note),
     "依時段與星期自動勾選，確認後請儲存");
 

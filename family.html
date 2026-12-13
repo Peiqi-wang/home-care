@@ -2,23 +2,24 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://gdtraptwrjsmkceulvpi.supabase.co wss://gdtraptwrjsmkceulvpi.supabase.co; frame-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <script src="js/shared/font-size.js"></script>
   <title>安心居家照護 · 家屬看板</title>
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/vendor/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/vendor/supabase.js"></script>
+  <script src="js/vendor/lucide.min.js"></script>
+  <script src="js/shared/escape.js"></script>
   <script src="js/shared/icons.js"></script>
   <script src="js/shared/demo-data.js"></script>
   <script src="js/shared/offline-queue.js"></script>
   <script src="js/shared/cloud-sync.js"></script>
+  <script src="js/shared/session-guard.js"></script>
   <script src="js/shared/care-model.js"></script>
-
-  <script src="js/family/tailwind-theme.js"></script>
+  <link rel="stylesheet" href="css/tw-family.css">
   <link rel="stylesheet" href="css/family.css">
 </head>
 <body class="min-h-screen text-walnut-800">

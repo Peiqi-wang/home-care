@@ -42,8 +42,8 @@ function renderStaffRoster() {
         <p class="font-bold text-walnut-800 truncate">${escapeStaffText(p.name)}${staffLoginBadge(p)}</p>
       </div>
       <div class="flex items-center gap-1.5 flex-shrink-0">
-        <button onclick="toggleStaffActive('${p.id}')" title="${p.active ? '按一下改成離職' : '按一下改回在職'}" class="text-xs font-bold px-2.5 py-1 rounded-full transition-colors ${p.active ? 'bg-honey-100 text-honey-700 hover:bg-honey-200' : 'bg-walnut-200 text-walnut-500 hover:bg-walnut-300'}">${p.active ? '在職' : '離職'}</button>
-        <button onclick="deleteStaffAdmin('${p.id}')" class="text-walnut-300 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-lg transition-colors" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+        <button onclick="toggleStaffActive('${escJsAttr(p.id)}')" title="${p.active ? '按一下改成離職' : '按一下改回在職'}" class="text-xs font-bold px-2.5 py-1 rounded-full transition-colors ${p.active ? 'bg-honey-100 text-honey-700 hover:bg-honey-200' : 'bg-walnut-200 text-walnut-500 hover:bg-walnut-300'}">${p.active ? '在職' : '離職'}</button>
+        <button onclick="deleteStaffAdmin('${escJsAttr(p.id)}')" class="text-walnut-300 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-lg transition-colors" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
       </div>
     </div>`;
   }).join('') || '<p class="text-xs text-walnut-400 text-center py-4">尚無人員資料</p>';
@@ -125,7 +125,7 @@ function renderScheduleGrid(dateStr) {
     const names = CareMasterDB.staffList.slice();
     if (sched[k] && !names.includes(sched[k])) names.unshift(sched[k]);   // 已經不在名單上的人，舊排班還是要看得到
     const options = `<option value="" ${sched[k] ? '' : 'selected'}>（未排班）</option>` +
-      names.map(n => `<option value="${n}" ${n === sched[k] ? 'selected' : ''}>${n}</option>`).join('');
+      names.map(n => `<option value="${escHtml(n)}" ${n === sched[k] ? 'selected' : ''}>${escHtml(n)}</option>`).join('');
     const isCurrent = isToday && k === currentKey;
     const meta = SLOT_META[k];
     return `
@@ -243,7 +243,7 @@ function renderWeekScheduleOverview() {
             <div class="flex items-center gap-1 text-xs ${isToday ? 'text-plum-700' : 'text-walnut-500'}">
               <i data-lucide="${SLOT_META[k].icon}" class="w-3 h-3 flex-shrink-0 ${isToday ? 'text-plum-400' : 'text-walnut-300'}"></i>
               <span class="font-bold flex-shrink-0">${SLOT_META[k].short}</span>
-              <span class="truncate">${sched[k] || "—"}</span>
+              <span class="truncate">${escHtml(sched[k] || "—")}</span>
             </div>`).join('')}
         </div>
       </button>`);

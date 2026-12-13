@@ -1,6 +1,11 @@
 -- =====================================================================
 -- 新增護理師／家屬，並指派給病人
--- 1. Authentication → Users → Add user 先建立帳號（勾 Auto Confirm User）
+-- 建議直接用網站：培雅頁「後台設定 → 帳號管理」，不用跑這份
+-- 一定要從後台加的話：
+-- 0. 跑過 010 之後，沒被邀請的 Email 建不了帳號，先執行這行（改 Email）：
+--    insert into public.account_invites (patient_id, email, display_name, role)
+--    select id, 'nurse@example.com', '陳雅婷', 'nurse' from public.patients where archived_at is null order by created_at limit 1;
+-- 1. Authentication → Users → Add user 建立帳號（勾 Auto Confirm User）
 -- 2. 改下面三個值，整份執行
 -- 護理師的電話請在網站培雅頁「排班」→ 護理人員名單填寫
 -- =====================================================================

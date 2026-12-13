@@ -52,6 +52,6 @@ function renderSupplementList() {
     : `<p class="text-xs font-bold text-walnut-500 mt-2 mb-1">已儲存的補充資訊：</p>` +
       peiyaSupplementNotes.map(n => `
         <div class="text-xs text-walnut-600 bg-white/70 border border-plum-100 rounded-lg px-2.5 py-1.5 mt-1">
-          <span class="font-mono text-plum-600 font-bold">${n.time}</span> ${n.text}
+          <span class="font-mono text-plum-600 font-bold">${escHtml(n.time)}</span> ${escHtml(n.text)}
         </div>`).join('');
 }

@@ -169,9 +169,9 @@ function renderStaffDropdown(slotKey) {
     ? CareMasterDB.staffList
     : [slot.nurse, ...CareMasterDB.staffList];
   host.innerHTML = names.map(n => `
-    <button type="button" onclick="selectStaffDropdown('${slotKey}', '${n}')"
+    <button type="button" onclick="selectStaffDropdown('${escJsAttr(slotKey)}', '${escJsAttr(n)}')"
       class="w-full flex items-center justify-between gap-2 px-3 py-2 text-xs text-left hover:bg-honey-50 transition-colors ${n === slot.nurse ? 'text-honey-700 font-bold bg-honey-50/60' : 'text-walnut-700 font-medium'}">
-      <span>${n}</span>
+      <span>${escHtml(n)}</span>
       ${n === slot.nurse ? '<i data-lucide="check" class="w-3.5 h-3.5 text-honey-600 flex-shrink-0"></i>' : ''}
     </button>
   `).join("");

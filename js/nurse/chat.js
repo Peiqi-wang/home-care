@@ -8,13 +8,13 @@ function renderChatMessages() {
     // 系統通知（置中顯示）
     if (m.sender === 'system') {
       return `<div class="flex justify-center">
-        <div class="px-2.5 py-1 rounded-full bg-plum-50 border border-plum-100 text-xs text-plum-700 font-bold">${m.time} ${m.text}</div>
+        <div class="px-2.5 py-1 rounded-full bg-plum-50 border border-plum-100 text-xs text-plum-700 font-bold">${escHtml(m.time)} ${escHtml(m.text)}</div>
       </div>`;
     }
     return `
     <div class="flex flex-col ${m.sender === 'nurse' ? 'items-end' : 'items-start'}">
-      <span class="text-xs text-walnut-400 mb-0.5">${m.name} ${m.time}</span>
-      <div class="p-2.5 rounded-2xl max-w-[85%] text-xs ${m.sender === 'nurse' ? 'bg-honey-600 text-white' : 'bg-white border text-walnut-800'}">${m.text}</div>
+      <span class="text-xs text-walnut-400 mb-0.5">${escHtml(m.name)} ${escHtml(m.time)}</span>
+      <div class="p-2.5 rounded-2xl max-w-[85%] text-xs ${m.sender === 'nurse' ? 'bg-honey-600 text-white' : 'bg-white border text-walnut-800'}">${escHtml(m.text)}</div>
     </div>`;
   }).join('');
   const box = document.getElementById("chatMsgContainer");

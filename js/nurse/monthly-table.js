@@ -83,7 +83,7 @@ function renderMonthlyTable() {
       <td class="p-2.5 font-mono font-bold text-honey-700">${has ? calc.intake : "—"}</td>
       <td class="p-2.5 font-mono">${n(row.u)}</td>
       <td class="p-2.5 font-mono">${n(row.s)}</td>
-      <td class="p-2.5 text-walnut-400" style="min-width:14rem">${getDrainTextForDate(row.date)}</td>
+      <td class="p-2.5 text-walnut-400" style="min-width:14rem">${escHtml(getDrainTextForDate(row.date))}</td>
       <td class="p-2.5 font-mono font-bold text-rose-700">${has ? calc.output : "—"}</td>
       <td class="p-2.5 font-mono font-bold text-walnut-900">${has ? calc.total : "—"}</td>
     </tr>`;

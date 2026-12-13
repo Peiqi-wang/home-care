@@ -23,13 +23,13 @@ function renderWoundsList() {
       const woundOintments = Array.isArray(w.ointments) ? w.ointments : [];
       const lastDressing = (Array.isArray(w.history) && w.history.length) ? w.history[0] : null;
       const historyHtml = (Array.isArray(w.history) && w.history.length)
-        ? w.history.map(hh => `<li>${hh.date} ${hh.time}　${(hh.ointments || []).join('、') || '—'}　${hh.operator}</li>`).join('')
+        ? w.history.map(hh => `<li>${escHtml(hh.date)} ${escHtml(hh.time)}　${escHtml((hh.ointments || []).join('、') || '—')}　${escHtml(hh.operator)}</li>`).join('')
         : `<li class="italic">尚無塗藥紀錄</li>`;
       return `
     <div class="bg-white p-3 rounded-xl border ${healed ? 'border-green-300 bg-green-50/40' : 'border-walnut-200'} space-y-2">
       <div class="flex justify-between items-center">
-        <span class="font-bold text-walnut-800">${w.location}</span>
-        <select onchange="onWoundStatusChange('${w.id}', this.value)"
+        <span class="font-bold text-walnut-800">${escHtml(w.location)}</span>
+        <select onchange="onWoundStatusChange('${escJsAttr(w.id)}', this.value)"
           class="text-xs font-bold px-2 py-0.5 rounded border cursor-pointer ${healed ? 'text-green-700 bg-green-50 border-green-300' : 'text-red-600 bg-red-50 border-red-200'}">
           <option value="未癒合" ${healed ? '' : 'selected'}>未癒合 (延續)</option>
           <option value="已癒合" ${healed ? 'selected' : ''}>已癒合</option>
@@ -37,18 +37,18 @@ function renderWoundsList() {
       </div>
       <div class="space-y-1">
         <span class="text-walnut-500 text-xs">使用藥膏（可複選）:</span>
-        <div class="flex flex-wrap gap-1.5" data-wound-ointments="${w.id}">
+        <div class="flex flex-wrap gap-1.5" data-wound-ointments="${escHtml(w.id)}">
           ${CareMasterDB.availableOintments.map(o => `
             <label class="px-2 py-1 rounded-lg border text-xs cursor-pointer transition-colors ${
               woundOintments.includes(o) ? 'bg-honey-50 border-honey-300 text-honey-800 font-bold' : 'bg-white border-walnut-200 text-walnut-600'
             } ${healed ? 'opacity-50 pointer-events-none' : ''}">
-              <input type="checkbox" value="${o}" ${woundOintments.includes(o) ? 'checked' : ''} ${healed ? 'disabled' : ''} class="hidden" onchange="onWoundOintmentToggle('${w.id}', this)"> ${o}
+              <input type="checkbox" value="${escHtml(o)}" ${woundOintments.includes(o) ? 'checked' : ''} ${healed ? 'disabled' : ''} class="hidden" onchange="onWoundOintmentToggle('${escJsAttr(w.id)}', this)"> ${escHtml(o)}
             </label>`).join('')}
         </div>
       </div>
       <div class="text-xs text-walnut-400 space-y-0.5">
-        <p class="text-xs font-bold text-honey-700">上次換藥時間: ${lastDressing ? `${lastDressing.date} ${lastDressing.time}` : '尚無換藥紀錄'}</p>
-        <p>建立日期: ${w.createdDate || '—'}${healed ? `　癒合日期: ${w.healedDate}` : ''}</p>
+        <p class="text-xs font-bold text-honey-700">上次換藥時間: ${escHtml(lastDressing ? `${lastDressing.date} ${lastDressing.time}` : '尚無換藥紀錄')}</p>
+        <p>建立日期: ${escHtml(w.createdDate || '—')}${escHtml(healed ? `　癒合日期: ${w.healedDate}` : '')}</p>
         <p class="font-bold text-walnut-500">歷次塗藥紀錄（${Array.isArray(w.history) ? w.history.length : 0} 筆）</p>
         <ul class="list-disc pl-4 space-y-0.5 max-h-20 overflow-y-auto">${historyHtml}</ul>
       </div>
@@ -72,11 +72,11 @@ function renderOintmentManageList() {
   if (!box) return;
   box.innerHTML = CareMasterDB.availableOintments.map(o => `
     <span class="inline-flex items-center gap-1 pl-2 pr-1 py-1 rounded-lg border border-walnut-200 bg-white text-xs text-walnut-700">
-      ${o}
-      <button type="button" onclick="renameOintment('${o.replace(/'/g, "\\'")}')" title="編輯名稱" class="p-0.5 rounded hover:bg-honey-50 hover:text-honey-700 text-walnut-400">
+      ${escHtml(o)}
+      <button type="button" onclick="renameOintment('${escJsAttr(o)}')" title="編輯名稱" class="p-0.5 rounded hover:bg-honey-50 hover:text-honey-700 text-walnut-400">
         <i data-lucide="pencil" class="w-3 h-3"></i>
       </button>
-      <button type="button" onclick="deleteOintment('${o.replace(/'/g, "\\'")}')" title="刪除" class="p-0.5 rounded hover:bg-red-50 hover:text-red-600 text-walnut-400">
+      <button type="button" onclick="deleteOintment('${escJsAttr(o)}')" title="刪除" class="p-0.5 rounded hover:bg-red-50 hover:text-red-600 text-walnut-400">
         <i data-lucide="trash-2" class="w-3 h-3"></i>
       </button>
     </span>`).join('');

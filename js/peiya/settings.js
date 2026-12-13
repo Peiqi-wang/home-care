@@ -28,8 +28,8 @@ function renderGuideAdmin() {
     <li class="flex items-start gap-2 p-3 rounded-xl bg-walnut-50 border border-walnut-200">
       <span class="text-honey-600 font-bold">・</span>
       <span class="flex-1 leading-relaxed text-walnut-800">${pEsc(h.task)}</span>
-      <button onclick="editGuideAdmin('${h.id}')" class="text-walnut-400 hover:text-plum-700" title="編輯"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-      <button onclick="deleteGuideAdmin('${h.id}')" class="text-walnut-400 hover:text-red-600" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+      <button onclick="editGuideAdmin('${escJsAttr(h.id)}')" class="text-walnut-400 hover:text-plum-700" title="編輯"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+      <button onclick="deleteGuideAdmin('${escJsAttr(h.id)}')" class="text-walnut-400 hover:text-red-600" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
     </li>`).join("") : `<li class="text-walnut-400 italic">目前尚無照護指引</li>`;
   safeCreateIcons();
 }

@@ -120,7 +120,7 @@ function renderCustomSymptomRows(list) {
   const items = Array.isArray(list) ? list : [];
   box.innerHTML = items.map((it, i) => `
     <div class="flex items-center gap-2 custom-symptom-row">
-      <input type="text" value="${String(it && it.name || "").replace(/"/g, '&quot;')}" placeholder="請輸入其他症狀名稱"
+      <input type="text" value="${escHtml(it && it.name || "")}" placeholder="請輸入其他症狀名稱"
              class="custom-symptom-name flex-1 min-w-0 p-1.5 border border-walnut-300 rounded-lg focus:outline-none">
       <button type="button" onclick="removeCustomSymptomRow(${i})" class="text-xs font-bold text-walnut-400 hover:text-red-600 flex-shrink-0">移除</button>
     </div>`).join("");
@@ -298,7 +298,7 @@ function renderMentalActivities(place, checkedList) {
   }
   box.innerHTML = options.map(opt => `
     <label class="px-2.5 py-1.5 rounded-xl border bg-white cursor-pointer hover:bg-honey-50 transition-colors">
-      <input type="checkbox" value="${opt}" ${checkedList.includes(opt) ? 'checked' : ''}> ${opt}
+      <input type="checkbox" value="${escHtml(opt)}" ${checkedList.includes(opt) ? 'checked' : ''}> ${escHtml(opt)}
     </label>
   `).join('');
 }
