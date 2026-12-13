@@ -858,6 +858,7 @@
   // 選項清單：資料庫的 list_key ↔ 頁面的欄位（藥膏護理師也能改，其他只有管理者能改）
   const OPTION_LISTS = { ointments: "availableOintments", ivPresets: "ivPresetOptions", extraSymptoms: "extraSymptomOptions" };
   const rosterById = {};   // staff_roster.id → { name, ... }（含已移除的，舊排班才查得到名字）
+  const rosterDbIdByLocal = {};   // 這次開頁後才新增的人員：畫面用的暫時 id → 資料庫 id（刪除時要用）
   let supervisorRow = null;
   // 聊天室的身分：管理者＝培雅，其他＝護理師
   const chatRole = uid => profileRole[uid] === "admin" ? "peiya" : "nurse";
@@ -1178,6 +1179,7 @@
     for (let i = 0; i < list.length; i++) {
       const p = list[i], k = rosterKey(p, i);
       seen.add(p.id);
+      if (isUuid(p.dbId)) rosterDbIdByLocal[p.id] = p.dbId;
       if (snap.roster[p.id] === k) continue;
       const ok = await guarded(`人員【${p.name}】`, async () => {
         // 有帳號的人只存「是哪個帳號」，姓名從帳號來
@@ -1189,6 +1191,7 @@
         else {
           const ins = await q(Cloud.sb.from("staff_roster").insert(Object.assign(row, { patient_id: PID(), profile_id: p.profileId || null })).select("*").single());
           p.dbId = ins.id;
+          rosterDbIdByLocal[p.id] = ins.id;
           rosterById[ins.id] = Object.assign({}, ins, { displayName: p.name });
         }
       });
@@ -1196,7 +1199,8 @@
     }
     for (const id of Object.keys(snap.roster)) {
       if (seen.has(id)) continue;
-      const ok = !isUuid(id) || await guarded("移除人員", () => q(Cloud.sb.from("staff_roster").update({ removed_at: new Date().toISOString() }).eq("id", id)));
+      const dbId = isUuid(id) ? id : rosterDbIdByLocal[id];
+      const ok = !dbId || await guarded("移除人員", () => q(Cloud.sb.from("staff_roster").update({ removed_at: new Date().toISOString() }).eq("id", dbId)));
       if (ok) delete snap.roster[id];
     }
   }
