@@ -626,7 +626,7 @@ CareMasterDB.aiTrainingRules = [
       }
     });
 
-    // 給藥（照醫囑時段，偶爾少給一項），讓「藥物使用頻率」圖有範例資料
+    // 給藥（照醫囑時段，偶爾少給一項），讓歷史紀錄、退燒藥標記有範例資料
     Object.keys(DEMO_MEDS_BY_HOUR).forEach(h => {
       const items = DEMO_MEDS_BY_HOUR[h].filter(() => rng() > 0.08);
       if (items.length) events.push({ date: dateStr, time: `${h}:${mm()}`, type: "藥物／INHL", category: "藥物", content: `${items.join("、")}（共 ${items.length} 項）`, operator: staffOf(), source: "nurse", itemKey: "meds" });

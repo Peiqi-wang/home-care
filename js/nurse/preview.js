@@ -175,7 +175,6 @@ let vitalsChartInstance = null;
 let glucoseInsulinChartInstance = null;
 let spo2ChartInstance = null;
 let diastolicChartInstance = null;
-let medFreqChartInstance = null;
 // 退燒藥標記：純圖表顯示設定，由使用者從「實際出現過的藥名」中選擇，
 // 不回寫任何藥物資料、不建立全域藥物分類、不依藥名自行推論藥物類別
 let feverMedName = "";
