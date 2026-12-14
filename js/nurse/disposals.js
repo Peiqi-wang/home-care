@@ -80,6 +80,8 @@ function adjustDisposalDate(name) {
     confirmLabel: '確定更新', cancelLabel: '取消',
     onConfirm: (val) => {
       if (!val) { showToast('請選擇日期後再確定'); return; }
+      // 更換日期只能是今天或以前
+      if (val > CareModel.ymd(new Date())) { showToast('更換日期不能選未來的日期，請選今天或以前'); adjustDisposalDate(name); return; }
       const nurse = getNurseForNow(); // 以現在真實時間值班的護理師作為操作人員
       const now = new Date();
       const nowStr = `${val} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
@@ -97,4 +99,7 @@ function adjustDisposalDate(name) {
       notifyParentCareEdit('refresh-cw', `調整【${name}】更換日期`, `更新為 ${val}，操作人員：${nurse}`, nurse);
     }
   });
+  // 日曆上未來的日期直接不能點
+  const inp = document.getElementById('appModalInput');
+  if (inp) inp.max = todayStr;
 }
