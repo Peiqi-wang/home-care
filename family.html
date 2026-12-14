@@ -28,51 +28,78 @@
   <div class="bg-blob blob-2"></div>
   <div class="bg-blob blob-3"></div>
 
-  <div class="max-w-xl mx-auto px-4 py-8 space-y-4 content-layer">
-
-    <!-- 字級大小：長輩、家屬看不清楚可以放大 -->
-    <div class="flex justify-end -mb-2">
-      <button type="button" data-font-size-btn onclick="cycleFontSize()" class="font-size-btn h-10 px-4 rounded-2xl bg-white/90 border border-walnut-200 text-walnut-700 warm-card text-sm" title="字級大小"></button>
-    </div>
-
-    <!-- 頂部：病人名字、今天日期、最後一次量測時間 -->
-    <div class="rounded-3xl p-6 warm-card fade-in text-white"
-         style="background: linear-gradient(135deg, #5C97CB 0%, #96477F 100%);">
-      <p class="text-xs text-white/80" id="dateLabel">—</p>
-      <h1 class="text-2xl font-bold mt-1"><span id="patientNameLabel">奶奶</span>的健康數據</h1>
-      <p class="mt-3 inline-flex items-center gap-1.5 text-sm bg-white/15 rounded-full px-3 py-1" id="lastMeasuredText">正在載入…</p>
-    </div>
-
-    <!-- 最新量測：每一項最近一次的數值，和一般參考範圍比對 -->
-    <section class="bg-white rounded-3xl p-5 warm-card fade-in delay-1">
-      <div class="flex items-baseline justify-between mb-3">
-        <h2 class="text-base font-bold text-walnut-800">最新量測</h2>
-        <span class="text-xs text-walnut-400">顏色依一般成人參考範圍</span>
+  <!-- 上方：網站名稱、字級、登出 -->
+  <header class="content-layer max-w-6xl mx-auto px-4 sm:px-6 pt-5 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <span class="w-10 h-10 rounded-2xl bg-white/90 warm-card flex items-center justify-center text-plum-500"><i data-lucide="house-heart" class="w-5 h-5"></i></span>
+      <div>
+        <p class="text-base font-bold text-walnut-800 leading-tight">安心居家照護</p>
+        <p class="text-xs text-walnut-400">家屬看板</p>
       </div>
-      <div id="latestTiles" class="grid grid-cols-2 gap-3"></div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" data-font-size-btn onclick="cycleFontSize()" class="font-size-btn h-10 px-4 rounded-2xl bg-white/90 border border-walnut-200 text-walnut-700 warm-card text-sm" title="字級大小"></button>
+      <button type="button" id="familyLogout" onclick="Cloud.signOut()" class="hidden h-10 px-3 rounded-2xl bg-white/90 border border-walnut-200 text-walnut-600 warm-card text-sm items-center gap-1.5" title="登出"><i data-lucide="log-out" class="w-4 h-4"></i><span class="hidden sm:inline">登出</span></button>
+    </div>
+  </header>
+
+  <main class="content-layer max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- 今天好不好：一句話說明今天的狀況，旁邊是最後更新、今天攝取、下一次返診 -->
+    <section class="hero rounded-[2rem] p-6 sm:p-8 text-white fade-in">
+      <div class="grid lg:grid-cols-[1.4fr_1fr] gap-6 items-center">
+        <div>
+          <p class="text-sm text-white/80" id="dateLabel">—</p>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold mt-1"><span id="patientNameLabel">奶奶</span>今天好嗎？</h1>
+          <div id="statusLine" class="mt-4 inline-flex items-start gap-2.5 rounded-2xl bg-white/15 backdrop-blur px-4 py-3 text-base font-semibold"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2 sm:gap-2.5" id="heroStats"></div>
+      </div>
     </section>
 
-    <!-- 今天的進出量 -->
-    <section class="bg-white rounded-3xl p-5 warm-card fade-in delay-1">
-      <h2 class="text-base font-bold text-walnut-800 mb-3">今天的進出量</h2>
-      <div id="todayIo" class="grid grid-cols-2 gap-3"></div>
+    <!-- 最新量測：每一項最近一次的數值＋這 7 天的小走勢，點一格看詳細變化 -->
+    <section class="fade-in delay-1">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3 px-1">
+        <h2 class="text-xl font-bold text-walnut-800">最新量測</h2>
+        <span class="text-xs text-walnut-400">顏色依一般成人參考範圍・小線條是最近 7 天每天的平均・點一格看詳細</span>
+      </div>
+      <div id="latestTiles" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
     </section>
+
+    <div class="grid lg:grid-cols-2 gap-5 fade-in delay-2">
+      <!-- 今天吃喝與排出 -->
+      <section class="bg-white/95 rounded-3xl p-5 sm:p-6 warm-card">
+        <h2 class="text-xl font-bold text-walnut-800 flex items-center gap-2"><i data-lucide="glass-water" class="w-5 h-5 text-honey-600"></i>今天吃喝與排出</h2>
+        <div id="todayIo" class="mt-4 space-y-4"></div>
+      </section>
+      <!-- 這 7 天：每一項有幾次超出參考範圍 -->
+      <section class="bg-white/95 rounded-3xl p-5 sm:p-6 warm-card">
+        <h2 class="text-xl font-bold text-walnut-800 flex items-center gap-2"><i data-lucide="calendar-check" class="w-5 h-5 text-plum-500"></i>這 7 天的狀況</h2>
+        <div id="weekSummary" class="mt-4 space-y-2"></div>
+      </section>
+    </div>
 
     <!-- 趨勢：選時間區間、選項目，看每天平均 -->
-    <section class="bg-white rounded-3xl p-5 warm-card fade-in delay-2 space-y-3">
-      <h2 class="text-base font-bold text-walnut-800">最近的變化</h2>
-      <div id="familyRangePicker"></div>
+    <section id="trendCard" class="bg-white/95 rounded-3xl p-5 sm:p-6 warm-card space-y-4 fade-in delay-2" style="scroll-margin-top: 1rem">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-xl font-bold text-walnut-800 flex items-center gap-2"><i data-lucide="trending-up" class="w-5 h-5 text-honey-600"></i>最近的變化</h2>
+        <div id="familyRangePicker"></div>
+      </div>
       <div id="metricTabs" class="flex flex-wrap gap-1.5"></div>
-      <p class="text-xs text-walnut-400" id="trendNote"></p>
-      <div class="h-56"><canvas id="trendChart"></canvas></div>
-      <div class="pt-3 border-t border-walnut-100">
-        <p class="text-sm font-bold text-walnut-700 mb-1">每天的進出量 <span class="text-xs font-normal text-walnut-400">（c.c.）</span></p>
-        <div class="h-48"><canvas id="ioChart"></canvas></div>
+      <div class="grid lg:grid-cols-[1.6fr_1fr] gap-5">
+        <div>
+          <p class="text-xs text-walnut-400 mb-2" id="trendNote"></p>
+          <div class="h-64 sm:h-72"><canvas id="trendChart"></canvas></div>
+        </div>
+        <div class="lg:border-l lg:border-walnut-100 lg:pl-5">
+          <p class="text-sm font-bold text-walnut-700 mb-2">每天的進出量 <span class="text-xs font-normal text-walnut-400">（c.c.）</span></p>
+          <div class="h-64 sm:h-72"><canvas id="ioChart"></canvas></div>
+        </div>
       </div>
     </section>
 
-    <p class="text-center text-xs text-walnut-400 pt-2">數據由居家護理團隊量測後即時更新・參考範圍只是一般標準，實際狀況請以護理師、醫師說明為準</p>
-  </div>
+    <p class="text-center text-xs text-walnut-400 pt-1 pb-6">數據由居家護理團隊量測後自動更新・參考範圍只是一般標準，實際狀況請以護理師、醫師說明為準</p>
+  </main>
 
   <script src="js/family/board.js"></script>
 </body>
