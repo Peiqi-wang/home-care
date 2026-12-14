@@ -332,6 +332,13 @@
     box.innerHTML = `
       <div class="flex flex-wrap items-center gap-1.5 text-xs">
         <div class="flex flex-wrap gap-1" data-r="btns">${o.presets.map(p => `<button type="button" data-k="${p}" class="px-2.5 py-1 rounded-lg border font-bold whitespace-nowrap transition-colors">${RANGE_LABEL[p] || p + " 天"}</button>`).join("")}</div>
+        <div data-r="custom" class="hidden flex-wrap items-center gap-1">
+          <input type="date" data-r="cs" max="${todayStr}" class="px-1 py-0.5 border border-walnut-300 rounded-lg font-mono">
+          <span class="text-walnut-400">～</span>
+          <input type="date" data-r="ce" max="${todayStr}" class="px-1 py-0.5 border border-walnut-300 rounded-lg font-mono">
+          <button type="button" data-r="apply" class="px-2.5 py-1 rounded-lg ${on} border font-bold">套用</button>
+          <span data-r="err" class="text-red-600 font-bold empty:hidden"></span>
+        </div>
         ${o.arrows ? `<div class="flex items-center gap-1" data-r="nav">
           <button type="button" data-nav="-1" class="w-7 h-7 rounded-lg border border-walnut-200 text-walnut-500 hover:border-walnut-400 font-bold" title="往前">‹</button>
           <span data-r="label" class="font-mono font-bold text-walnut-700 min-w-[8.5rem] text-center"></span>
@@ -339,13 +346,7 @@
         </div>` : `<span data-r="label" class="font-mono font-bold text-walnut-500"></span>`}
         <span data-r="loading" class="hidden text-walnut-400">載入中…</span>
       </div>
-      <div data-r="custom" class="hidden flex-wrap items-center gap-1.5 text-xs mt-1.5">
-        <input type="date" data-r="cs" max="${todayStr}" class="p-1 border border-walnut-300 rounded-lg font-mono">
-        <span class="text-walnut-400">～</span>
-        <input type="date" data-r="ce" max="${todayStr}" class="p-1 border border-walnut-300 rounded-lg font-mono">
-        <button type="button" data-r="apply" class="px-2.5 py-1 rounded-lg ${on} border font-bold">套用</button>
-        <span data-r="err" class="text-red-600 font-bold"></span>
-      </div>`;
+`;
     const q = sel => box.querySelector(`[data-r="${sel}"]`);
     let seq = 0;
     async function fire() {
@@ -353,7 +354,7 @@
       box.querySelectorAll("[data-k]").forEach(b => { b.className = `px-2.5 py-1 rounded-lg border font-bold whitespace-nowrap transition-colors ${b.dataset.k === st.key ? on : off}`; });
       q("custom").classList.toggle("hidden", st.key !== "custom");
       q("custom").classList.toggle("flex", st.key === "custom");
-      const nav = q("nav"); if (nav) nav.classList.toggle("invisible", st.key === "custom");
+      const nav = q("nav"); if (nav) nav.classList.toggle("hidden", st.key === "custom");   // 自訂時日期欄接在按鈕右邊，不留左右箭頭的空位
       q("label").textContent = rangeText(r);
       q("cs").value = st.custom.start; q("ce").value = st.custom.end;
       try { sessionStorage.setItem("range:" + key, JSON.stringify({ key: st.key, custom: st.custom })); } catch (e) {}

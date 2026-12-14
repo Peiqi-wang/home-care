@@ -6,7 +6,7 @@
       （Supabase 的資料請求不經過這裡，資料一律從雲端來）
    ========================================================================== */
 
-const CACHE = 'care-shell-v2';
+const CACHE = 'care-shell-v3';
 // 程式庫都放在本站 js/vendor；外部只剩字型，也存一份，沒網路時字才不會跑掉
 const CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -24,6 +24,7 @@ self.addEventListener('activate', (event) => {
 });
 
 // 先上網抓，抓到就順便存一份；抓不到（沒網路）就拿存著的
+// 本站檔案每次都跟伺服器確認是不是最新版（不用瀏覽器暫存的舊檔），網站更新後重新整理就生效
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -32,7 +33,7 @@ self.addEventListener('fetch', (event) => {
   if (!mine && !CDN_HOSTS.includes(url.hostname)) return;
   event.respondWith((async () => {
     try {
-      const res = await fetch(req);
+      const res = await fetch(mine ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : req);
       if (res && (res.ok || res.type === 'opaque')) {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
