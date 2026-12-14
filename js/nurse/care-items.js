@@ -165,7 +165,41 @@ function filterCategory(cat) {
     }
   });
   applyCategoryFilter();
+  // 選到的分類捲進畫面裡
+  const cur = document.getElementById(`cat-${cat}`);
+  if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
 }
+
+// 分類列放不下時，按左右箭頭捲動（電腦沒辦法用手指滑）
+function scrollCategoryBar(dir) {
+  const bar = document.getElementById('catBar');
+  if (bar) bar.scrollBy({ left: dir * Math.max(200, bar.clientWidth * 0.6), behavior: 'smooth' });
+}
+
+// 還有東西在左邊／右邊沒露出來，才顯示那一邊的箭頭
+function updateCategoryArrows() {
+  const bar = document.getElementById('catBar');
+  if (!bar) return;
+  const left = bar.scrollLeft > 4;
+  const right = bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4;
+  [['catScrollL', left], ['catScrollR', right]].forEach(([id, show]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('hidden', !show);
+    el.classList.toggle('flex', show);
+  });
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const bar = document.getElementById('catBar');
+  if (!bar) return;
+  bar.addEventListener('scroll', updateCategoryArrows, { passive: true });
+  // 視窗大小改變、切回這個分頁（從看不見變看得見）都重新判斷
+  // 字型載入完按鈕變寬，也要重新判斷
+  if (window.ResizeObserver) { const ro = new ResizeObserver(updateCategoryArrows); ro.observe(bar); Array.from(bar.children).forEach(c => ro.observe(c)); }
+  else window.addEventListener('resize', updateCategoryArrows);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateCategoryArrows);
+  updateCategoryArrows();
+});
 
 // 依上面選的分類頁籤，把不相干的卡片藏起來
 function applyCategoryFilter() {
