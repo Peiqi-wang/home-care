@@ -29,7 +29,7 @@ js/
     cloud-sync.js     接資料庫：登入檢查、載入資料、自動存檔、即時同步
     tailwind-theme.js 顏色、字型這些共用設定（產生 Tailwind 時用）
     escape.js         把使用者輸入的文字變成純文字，防止被當程式執行
-    session-guard.js  閒置 30 分鐘自動登出（護理師不登出）、防止別的網站把頁面嵌進去
+    session-guard.js  閒置 30 分鐘自動登出（護理師、培雅不登出）、防止別的網站把頁面嵌進去
   vendor/         圖示、圖表、Supabase 的程式自己存一份（npm run vendor 產生）
   nurse/          護理師頁，依功能拆成一個一個檔案
   peiya/          培雅頁，同上
