@@ -56,7 +56,7 @@ if (sb && !next && !/type=recovery/.test(location.hash)) {
 
 // 切換卡片上的畫面：login／signup／forgot／reset
 const MODES = {
-  login:  { title: "帳號登入", sub: "護理師、培雅與家屬請用 Email 和密碼登入", btn: "登入", pw: "密碼", pw2: false, showPw: true, links: ["signup", "forgot"] },
+  login:  { title: "帳號登入", sub: "請用 Email 和密碼登入（Gmail 只要打 @ 前面）", btn: "登入", pw: "密碼", pw2: false, showPw: true, links: ["signup", "forgot"] },
   signup: { title: "第一次使用：設定密碼", sub: "請輸入培雅幫你登記的 Email，設定一組密碼（至少 8 個字，英文和數字都要有）", btn: "設定密碼", pw: "設定密碼", pw2: true, showPw: true, links: ["login"] },
   forgot: { title: "忘記密碼", sub: "輸入你的 Email，我們會寄一封重設密碼的信給你", btn: "寄重設信", pw: "", pw2: false, showPw: false, links: ["login"] },
   reset:  { title: "設定新密碼", sub: "請輸入新的密碼（至少 8 個字，英文和數字都要有）", btn: "儲存新密碼", pw: "新密碼", pw2: true, showPw: true, links: [] }
@@ -80,15 +80,34 @@ function setMode(m) {
 }
 document.querySelectorAll("#switchLinks a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); setMode(a.dataset.go); }));
 
+// Email 欄：預設是 Gmail，只要打 @ 前面；打了 @ 就照打的完整 Email
+const emailInput = document.getElementById("email");
+function refreshEmailSuffix() {
+  emailInput.parentElement.classList.toggle("full", emailInput.value.includes("@"));
+}
+// 畫面上要用的 Email（沒打 @ 就補 @gmail.com）
+function readEmail() {
+  const v = emailInput.value.trim().toLowerCase();
+  if (!v) return "";
+  return v.includes("@") ? v : v + "@gmail.com";
+}
+// 把完整 Email 放進欄位：Gmail 只顯示 @ 前面
+function setEmailField(mail) {
+  const m = String(mail || "").trim();
+  emailInput.value = /@gmail\.com$/i.test(m) ? m.replace(/@gmail\.com$/i, "") : m;
+  refreshEmailSuffix();
+}
+emailInput.addEventListener("input", refreshEmailSuffix);
+
 // 網址 ?signup=1&email=...（培雅傳的通知）→ 直接打開設定密碼
 if (params.get("signup") === "1") setMode("signup");
-if (params.get("email")) document.getElementById("email").value = params.get("email");
+if (params.get("email")) setEmailField(params.get("email"));
 
 // 從重設密碼信點回來 → 設定新密碼
 if (sb) sb.auth.onAuthStateChange((event, session) => {
   if (event === "PASSWORD_RECOVERY") {
     setMode("reset");
-    if (session && session.user) document.getElementById("email").value = session.user.email || "";
+    if (session && session.user) setEmailField(session.user.email || "");
   }
 });
 
@@ -143,7 +162,7 @@ async function doReset(password) {
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!sb) return;
-  const email = document.getElementById("email").value.trim();
+  const email = readEmail();
   const password = document.getElementById("password").value;
   if (!email) { show("請輸入 Email", "err"); return; }
   if (mode !== "forgot" && !password) { show("請輸入密碼", "err"); return; }

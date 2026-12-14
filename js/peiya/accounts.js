@@ -1,8 +1,8 @@
 /* 培雅端｜帳號管理（後台設定頁最上面）
  *
- * 培雅填姓名、Email、身分（護理師／家屬）→ 建立邀請。
+ * 培雅填家屬的姓名、Email → 建立邀請（Email 只打 @ 前面就當作 Gmail）。
  * 對方到登入頁「第一次使用？設定密碼」用同一個 Email 設密碼，驗證完就自動開通。
- * 護理師一建立邀請就會出現在排班的人員名單，可以先排班。
+ * 護理師共用一個帳號，不在這裡開（名單在「排班」新增，登入後在護理師頁上方選自己）。
  * 資料都在資料庫（account_invites、profiles、patient_members），示範模式只顯示範例。
  */
 
@@ -95,7 +95,8 @@ function accountRow(a, i) {
 // 新增帳號：建立邀請（Email 已經有帳號的話直接開通）
 async function submitAccountInvite() {
   const name = document.getElementById("acName").value.trim();
-  const email = document.getElementById("acEmail").value.trim().toLowerCase();
+  let email = document.getElementById("acEmail").value.trim().toLowerCase();
+  if (email && !email.includes("@")) email += "@gmail.com";   // 只打 @ 前面就當作 Gmail
   const role = document.getElementById("acRole").value;
   if (!name) { showToast("請填姓名"); return; }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast("Email 格式不對"); return; }
@@ -150,20 +151,6 @@ async function removeFamilyAccount(uid, name) {
   if (error) { showToast(error.message); return; }
   showToast(`已移除 ${name}`);
   loadAccounts();
-}
-
-// 從排班的人員名單按「開帳號」：跳到帳號管理，姓名先填好
-function goAccountInvite(name) {
-  switchAdminTab("tab-settings");
-  const card = document.getElementById("accountsCard");
-  document.getElementById("acName").value = name || "";
-  document.getElementById("acRole").value = "nurse";
-  if (card) {
-    card.scrollIntoView({ behavior: "smooth", block: "start" });
-    card.classList.add("ring-2", "ring-plum-400");
-    setTimeout(() => card.classList.remove("ring-2", "ring-plum-400"), 1600);
-  }
-  setTimeout(() => document.getElementById("acEmail").focus(), 400);
 }
 
 document.addEventListener("DOMContentLoaded", () => {

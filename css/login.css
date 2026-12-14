@@ -19,3 +19,9 @@
 .switch-links a { color: #1D4ED8; font-weight: 700; text-decoration: none; }
 .switch-links a[hidden] { display: none; }
 .login-card [hidden] { display: none; }
+/* Email 欄：預設 Gmail，只要打 @ 前面；打了 @ 就當作完整 Email，後面的 @gmail.com 藏起來 */
+.email-box { position: relative; }
+.email-box input { padding-right: 118px; }
+.email-suffix { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; color: #64748B; pointer-events: none; }
+.email-box.full .email-suffix { display: none; }
+.email-box.full input { padding-right: 14px; }

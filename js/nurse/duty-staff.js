@@ -86,6 +86,9 @@ function syncStaffSlotUI() {
     const label = document.getElementById(`nurseBtnLabel-${key}`);
     if (!slot || !label) return;
     label.innerText = slot.nurse;
+    // 培雅排的班：名字旁邊加鎖頭
+    const lock = document.getElementById(`nurseLock-${key}`);
+    if (lock) lock.classList.toggle("hidden", !slot.locked);
   });
   updateActiveShiftRadio();
   syncOnDutyLabel();
@@ -152,9 +155,19 @@ function closeAllStaffDropdowns() {
   openStaffSlotKey = null;
 }
 
-// 點值班人員按鈕：開或關下拉選單
+// 護理師共用帳號登入中（培雅、示範模式不算）
+function isSharedNurseLogin() {
+  return !!(window.Cloud && Cloud.me && Cloud.me.role === "nurse");
+}
+
+// 點值班人員按鈕：開或關下拉選單（培雅排好的時段，護理師不能改）
 function toggleStaffDropdown(slotKey) {
   if (openStaffSlotKey === slotKey) { closeAllStaffDropdowns(); return; }
+  const slot = CareMasterDB.staffSlots[slotKey];
+  if (slot && slot.locked && isSharedNurseLogin()) {
+    showToast(`${slot.label} 培雅已經排班（${slot.nurse}），如需更改請聯絡培雅`);
+    return;
+  }
   openStaffSlotKey = slotKey;
   renderStaffDropdown(slotKey);
 }
@@ -168,6 +181,7 @@ function renderStaffDropdown(slotKey) {
   const names = CareMasterDB.staffList.includes(slot.nurse)
     ? CareMasterDB.staffList
     : [slot.nurse, ...CareMasterDB.staffList];
+  if (!CareMasterDB.staffList.length) { showToast("護理人員名單是空的，請培雅先在「排班」新增護理師"); return; }
   host.innerHTML = names.map(n => `
     <button type="button" onclick="selectStaffDropdown('${escJsAttr(slotKey)}', '${escJsAttr(n)}')"
       class="w-full flex items-center justify-between gap-2 px-3 py-2 text-xs text-left hover:bg-honey-50 transition-colors ${n === slot.nurse ? 'text-honey-700 font-bold bg-honey-50/60' : 'text-walnut-700 font-medium'}">
@@ -193,6 +207,13 @@ function selectStaffDropdown(slotKey, newNurse) {
   const slot = CareMasterDB.staffSlots[slotKey];
   if (!slot || newNurse === slot.nurse) return;
   const prevNurse = slot.nurse;
+  // 還沒排班的時段：直接選，不用再確認
+  if (prevNurse === "未排班") {
+    slot.nurse = newNurse;
+    syncStaffSlotUI();
+    showToast(`${slot.label} 值班護理師：${newNurse}`);
+    return;
+  }
   showAppModal({
     icon: 'refresh-cw', tone: 'plum', title: `確定修改 ${slot.label} 上班人員？`,
     body: `原人員：${prevNurse}\n新的人員：${newNurse}\n此時段的照護紀錄將以新人員作為實際執行者，其他時段不受影響`,
@@ -230,3 +251,22 @@ function renderHourSlotLabel(hour) {
   const slot = CareMasterDB.staffSlots[getStaffSlotKeyByHour(hour)];
   el.innerText = slot ? `(紀錄人員時段 ${slot.label}｜${slot.nurse})` : "";
 }
+
+// 7-6. 護理師共用帳號：現在這個時段還沒排班（培雅沒排、也還沒人選），就請護理師先選自己
+let dutyPromptedKey = null;
+function promptDutyNurseIfNeeded() {
+  if (!isSharedNurseLogin() || window.top !== window.self) return;
+  const key = getActiveDutySlotKey();
+  const slot = CareMasterDB.staffSlots[key];
+  if (!slot || slot.nurse !== "未排班" || dutyPromptedKey === key) return;
+  dutyPromptedKey = key;
+  if (!CareMasterDB.staffList.length) { showToast("護理人員名單是空的，請培雅先在「排班」新增護理師"); return; }
+  showToast(`請先選擇 ${slot.label} 的值班護理師（你是哪一位）`);
+  openStaffSlotKey = key;
+  renderStaffDropdown(key);
+}
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(promptDutyNurseIfNeeded, 800);
+  // 換班時間到了、下一段還沒人，也會再問一次
+  setInterval(promptDutyNurseIfNeeded, 60 * 1000);
+});

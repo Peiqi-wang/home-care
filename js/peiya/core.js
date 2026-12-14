@@ -48,13 +48,19 @@ function getNurseForNow() {
 let activeAdminTab = "tab-overview";
 let assignedItemsLog = []; // {hour, type, value, note, assignedAt}
 
+// 指定今日待辦：直接打開護理紀錄的「交班與待辦」，停在培雅新增任務的那一塊
+function openAssignTask() {
+  location.href = "nurse.html?admin=1#assign";
+}
+
 // 切換左邊的分頁
 function switchAdminTab(tabId) {
   // 已刪除的分頁（任務指定／家務與採購）一律導到「護理紀錄」，舊的通知連結點了也不會壞
   if (tabId === "tab-assign" || tabId === "tab-household") tabId = "tab-carelog";
+  // 護理紀錄：直接換成完整的護理師畫面（培雅也會值班，直接寫紀錄；上方有「返回培雅管理」）
+  if (tabId === "tab-carelog") { location.href = "nurse.html?admin=1#record"; return; }
   activeAdminTab = tabId;
   try { sessionStorage.setItem("peiya_active_tab", tabId); } catch (e) {}   // 重新整理後回到同一頁
-  if (tabId === "tab-carelog") reloadCarelogIfConfigChanged();
   if (tabId === "tab-overview") setTimeout(() => { renderOverviewVitals(); renderPeiyaDashboard(); }, 0);
   ["tab-overview", "tab-carelog", "tab-schedule", "tab-guide", "tab-ai", "tab-settings"].forEach(id => {
     document.getElementById(id).classList.toggle("hidden", id !== tabId);

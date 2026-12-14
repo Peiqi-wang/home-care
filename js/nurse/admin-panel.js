@@ -6,11 +6,29 @@
 
 // ===== 培雅指定任務（0914 會議：刪除培雅端「任務指定」分頁，改從管理端的護理師頁面直接新增）=====
 const IS_ADMIN_MODE = new URLSearchParams(location.search).get("admin") === "1";
-// 管理者登入時才把指派面板打開
+// 培雅才看得到指派面板：從培雅頁進來（?admin=1），或用培雅的帳號登入
 function initAdminAssignPanel() {
   const panel = document.getElementById("adminAssignPanel");
-  if (!panel || !IS_ADMIN_MODE) return;
+  const isAdmin = IS_ADMIN_MODE || !!(window.Cloud && Cloud.me && Cloud.me.role === "admin");
+  if (!panel || !isAdmin) return;
   panel.classList.remove("hidden");
+  // 從培雅頁「護理紀錄」進來：直接打開照護登錄
+  if (location.hash === "#record") {
+    setTimeout(() => {
+      if (typeof switchMainTab === "function") switchMainTab("tab-record");
+      history.replaceState(null, "", location.pathname + location.search);
+    }, 300);
+  }
+  // 從培雅頁「指定待辦」進來：直接到交班與待辦，游標放在任務內容
+  if (location.hash === "#assign") {
+    setTimeout(() => {
+      if (typeof switchMainTab === "function") switchMainTab("tab-handover");
+      panel.scrollIntoView({ block: "start" });
+      const input = document.getElementById("adminTaskTitle");
+      if (input) input.focus();
+      history.replaceState(null, "", location.pathname + location.search);
+    }, 300);
+  }
   const today = getTodayDateStr();
   const d = document.getElementById("adminTaskDate");
   if (d) d.value = getTodayDateStr();

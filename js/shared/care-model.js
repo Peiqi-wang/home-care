@@ -6,7 +6,7 @@
  *
  *   CareModel.onDutyNurse(key)   排班表上那一段的護理師（沒排＝「未排班」）
  *   CareModel.onDutyNow()        現在這個時段的值班護理師
- *   CareModel.me()               正在使用這個頁面的人（登入＝帳號名稱；示範＝現在的值班護理師）
+ *   CareModel.me()               正在使用這個頁面的人（培雅＝帳號名稱；護理師共用帳號、示範＝現在的值班護理師）
  *   CareModel.refreshDisposals() 依「上次更換日＋週期」重算下次更換日、剩幾天（台灣日期）
  *   CareModel.risks(offset)      風險評估（總覽、AI 分頁、通知共用同一套）
  *   CareModel.decisionNode()     AI 決策節點（由風險算出來）
@@ -50,6 +50,8 @@
   }
   function loggedIn() { return !!(window.Cloud && Cloud.me); }
   function me() {
+    // 護理師共用帳號：使用的人＝現在這個時段選的護理師
+    if (loggedIn() && Cloud.me.role === "nurse") { const n = onDutyNow(); return n !== "未排班" ? n : (Cloud.me.display_name || ""); }
     if (loggedIn()) return Cloud.me.display_name || "";
     // 示範模式：培雅頁的使用者就是照護主管；護理師頁才是值班護理師
     if (/peiya\.html/.test(location.pathname)) return supervisorName();
@@ -61,7 +63,7 @@
     const name = me();
     if (!name) return "您好";
     const role = loggedIn() ? Cloud.me.role : (/peiya\.html/.test(location.pathname) ? "admin" : "nurse");
-    return role === "nurse" ? `${name} 護理師` : name;
+    return role === "nurse" && !/護理師$/.test(name) ? `${name} 護理師` : name;
   }
   function supervisorName() { return (DB().patient && DB().patient.supervisor) || ""; }
 

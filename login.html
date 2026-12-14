@@ -38,7 +38,10 @@
         <h1 id="formTitle">帳號登入</h1>
         <p class="sub" id="formSub">護理師、培雅與家屬請用 Email 和密碼登入</p>
         <label for="email">Email</label>
-        <input id="email" type="email" autocomplete="username" inputmode="email" required>
+        <div class="email-box">
+          <input id="email" type="text" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="@ 前面的部分" required>
+          <span id="emailSuffix" class="email-suffix">@gmail.com</span>
+        </div>
         <div id="passwordBox">
           <label for="password" id="passwordLabel">密碼</label>
           <input id="password" type="password" autocomplete="current-password" required>

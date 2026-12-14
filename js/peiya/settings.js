@@ -2,7 +2,7 @@
  *
  * 照護指引：新增、編輯、刪除，護理師端只能看。
  * 後台設定：IV 點滴選項、額外症狀項目、培雅設定的藥物與給藥時間、各照護項目的分類。
- * 設定存檔後，「護理紀錄」分頁裡嵌入的護理師頁面會自動重新載入，套用新設定。
+ * 設定存檔後，護理師頁會即時套用新設定。
  */
 
 /* ==================================================================
@@ -331,13 +331,4 @@ function initSettingsTabs() {
     ? "這裡的設定存在資料庫，護理師頁會即時更新。"
     : "這裡的設定會同步到護理師頁面。目前是示範模式，設定只存在這台裝置的瀏覽器。";
   renderOverviewVitals();
-}
-
-// 後台設定改過之後，再切到「護理紀錄」時重新載入內嵌的護理師頁面，讓新設定生效
-let carelogFrameVersion = CareShared.savedAt();
-// 設定改過的話，嵌在裡面的護理紀錄頁重新載入
-function reloadCarelogIfConfigChanged() {
-  const f = document.getElementById("carelogFrame");
-  const v = CareShared.savedAt();
-  if (f && v !== carelogFrameVersion) { carelogFrameVersion = v; f.src = "nurse.html?admin=1&v=" + v; }
 }

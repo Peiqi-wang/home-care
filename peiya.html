@@ -322,7 +322,7 @@
         <div class="dash-card p-4 lg:col-span-4">
           <h3 class="dash-title">快速行動</h3>
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 min-[1360px]:grid-cols-3 gap-2.5 mt-3">
-            <button type="button" class="dash-action" onclick="switchAdminTab('tab-carelog')"><i data-lucide="list-plus" class="w-4 h-4 text-plum-600"></i>指定任務</button>
+            <button type="button" class="dash-action" onclick="openAssignTask()"><i data-lucide="list-plus" class="w-4 h-4 text-plum-600"></i>指定待辦</button>
             <button type="button" class="dash-action" onclick="switchAdminTab('tab-carelog')"><i data-lucide="clipboard-list" class="w-4 h-4 text-blue-500"></i>護理紀錄</button>
             <button type="button" class="dash-action" onclick="switchAdminTab('tab-schedule')"><i data-lucide="calendar-range" class="w-4 h-4 text-amber-500"></i>排班</button>
             <button type="button" class="dash-action" onclick="switchAdminTab('tab-guide')"><i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-500"></i>照護指引</button>
@@ -336,19 +336,8 @@
     <!-- ============================================================ -->
     <!-- TAB：護理紀錄（與護理師端完全相同的畫面，內含 7 個子分頁：照護登錄／交班與待辦／管路更換／數據圖表／每月總表／紀錄預覽／歷史資料） -->
     <!-- ============================================================ -->
-    <div id="tab-carelog" class="hidden space-y-3 fade-anim">
-      <div class="bg-white rounded-2xl p-3.5 border border-walnut-300 warm-card flex items-center justify-between flex-wrap gap-2">
-        <p class="text-xs text-walnut-500 flex items-center gap-1.5">
-          <i data-lucide="info" class="w-3.5 h-3.5 text-plum-500 flex-shrink-0"></i>
-          直接沿用護理師端同一套畫面（內含照護登錄、交班與待辦、管路更換、數據圖表、每月總表、紀錄預覽、歷史資料 7 個子分頁，可在下方切換），確保培雅看到與編輯的內容跟護理師端完全一致、不會兩邊出現落差。
-        </p>
-        <a href="nurse.html?admin=1" target="_blank" class="flex-shrink-0 flex items-center gap-1.5 text-xs font-bold text-plum-600 hover:text-plum-800 bg-plum-50 border border-plum-200 px-3 py-1.5 rounded-xl">
-          <i data-lucide="external-link" class="w-3.5 h-3.5"></i> 開新分頁全螢幕查看
-        </a>
-      </div>
-      <div class="bg-white rounded-2xl border border-walnut-300 warm-card overflow-hidden">
-        <iframe id="carelogFrame" src="nurse.html?admin=1" title="護理紀錄（與護理師端同步畫面）" class="w-full border-0" style="height: 84vh;"></iframe>
-      </div>
+    <!-- 護理紀錄：按了直接換成完整的護理師畫面（nurse.html?admin=1），這裡留空 -->
+    <div id="tab-carelog" class="hidden"></div>
     </div>
 
     <!-- 「任務指定」分頁：依 0914 會議紀錄刪除，改從「護理紀錄」分頁（管理端的護理師頁面）的「交班與待辦」直接新增 -->
@@ -430,20 +419,20 @@
       <p class="text-xs text-walnut-500 flex items-center gap-1.5"><i data-lucide="info" class="w-3.5 h-3.5 text-plum-500"></i> <span id="settingsModeNote">這裡的設定會同步到護理師頁面。</span></p>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-        <!-- 帳號管理：培雅在這裡開護理師／家屬的登入帳號，對方用同一個 Email 第一次登入時自己設密碼 -->
+        <!-- 帳號管理：培雅在這裡開家屬的登入帳號，對方用同一個 Email 第一次登入時自己設密碼（護理師共用一個帳號，不用開） -->
         <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-4 lg:col-span-2" id="accountsCard" style="scroll-margin-top: calc(var(--hdr, 72px) + 16px)">
           <div class="flex items-start justify-between gap-3 border-b border-walnut-100 pb-2.5">
             <div>
               <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5"><i data-lucide="key-round" class="w-4 h-4 text-plum-600"></i> 帳號管理</h3>
-              <p class="text-xs text-walnut-500 mt-1">新增護理師或家屬的登入帳號。對方第一次用這個 Email 登入時，自己設定密碼就能用。</p>
+              <p class="text-xs text-walnut-500 mt-1">新增家屬的登入帳號。對方第一次用這個 Email 登入時，自己設定密碼就能用。</p>
+              <p class="text-xs text-walnut-500 mt-0.5">護理師共用一個護理師帳號，不用另外開；護理師名單請在「排班」新增，護理師登入後在上方選自己。</p>
             </div>
             <span id="accountsCount" class="text-xs font-bold text-plum-700 bg-plum-50 px-2 py-0.5 rounded-full whitespace-nowrap"></span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-[1fr_1.4fr_auto_auto] gap-2 bg-walnut-50 p-3 rounded-2xl border border-walnut-200 text-xs">
             <input type="text" id="acName" placeholder="姓名，例如：王小美" autocomplete="off" class="min-w-0 p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300">
-            <input type="email" id="acEmail" inputmode="email" placeholder="Email（對方登入用）" autocomplete="off" class="min-w-0 p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300" onkeydown="if(event.key==='Enter') submitAccountInvite()">
+            <input type="text" id="acEmail" inputmode="email" placeholder="Email（Gmail 只要打 @ 前面）" autocomplete="off" class="min-w-0 p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300" onkeydown="if(event.key==='Enter') submitAccountInvite()">
             <select id="acRole" class="p-2.5 bg-white border border-walnut-200 rounded-xl font-bold text-walnut-700">
-              <option value="nurse">護理師</option>
               <option value="family">家屬</option>
             </select>
             <button type="button" id="acSubmit" onclick="submitAccountInvite()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"><i data-lucide="user-plus" class="w-4 h-4"></i> 新增帳號</button>
