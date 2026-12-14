@@ -79,6 +79,11 @@ body { background-color: #F1F8FD; background-image: radial-gradient(circle at 10
 #mainNavPanel .nav-brand { color: #fff; }
 #mainNavToggle { background: #173A73 !important; color: #fff !important; border-color: #0E2550 !important; }
 
+/* 側欄一律從狀態列下緣延伸到畫面最下面（不會只到一半、下面空一塊） */
+#mainNavPanel { height: calc(100dvh - var(--nav-top, 61px)); max-height: none !important; border-radius: 0 1rem 0 0 !important; display: flex; flex-direction: column; }
+#mainNavPanel > * { flex-shrink: 0; }
+#mainNavPanel .nav-foot { margin-top: auto; }
+
 /* 寬螢幕：側欄常駐時把主內容往右推，避免被側欄蓋住 */
 @media (min-width: 1024px) {
   body.nav-shift > main { margin-left: 15rem; margin-right: 1rem; max-width: none; width: auto; }

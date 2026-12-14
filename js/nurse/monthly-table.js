@@ -56,12 +56,28 @@ function initMonthlyTable() {
   });
 }
 
-// 畫總表：新的日期在上面；整天沒有任何進出量紀錄的日期顯示「—」
+// 日期排序：true＝新的在上面
+let monthlyNewestFirst = true;
+// 切換日期排序（新→舊／舊→新）
+function toggleMonthlySort() {
+  monthlyNewestFirst = !monthlyNewestFirst;
+  renderMonthlyTable();
+}
+
+// 畫總表：預設新的日期在上面、只列有紀錄的日子；勾掉「只看有紀錄的日子」就連空白的日子一起列（顯示「—」）
 function renderMonthlyTable() {
   const body = document.getElementById("monthlyTableBody");
   if (!body) return;
   if (!monthlyRange) { initMonthlyTable(); return; }
-  const rows = CareModel.range(monthlyRange.start, monthlyRange.end).reverse();
+  let rows = CareModel.range(monthlyRange.start, monthlyRange.end);
+  if (monthlyNewestFirst) rows.reverse();
+  const sortLabel = monthlyNewestFirst ? "新 → 舊" : "舊 → 新";
+  const sb = document.getElementById("monthlySortBtn");
+  if (sb) sb.innerHTML = `${UiIcon.html("arrow-up-down", "w-3.5 h-3.5")} 日期：${sortLabel}`;
+  const sa = document.getElementById("monthlySortArrow");
+  if (sa) sa.innerHTML = UiIcon.html(monthlyNewestFirst ? "arrow-down" : "arrow-up", "w-3.5 h-3.5");
+  const onlyEl = document.getElementById("monthlyOnlyRecorded");
+  const onlyRecorded = !onlyEl || onlyEl.checked;
   const n = v => v == null ? "—" : Math.round(v);
   const recorded = rows.filter(CareModel.hasIO);
   const sum = k => recorded.reduce((t, r) => t + (Number(r[k]) || 0), 0);
@@ -69,7 +85,9 @@ function renderMonthlyTable() {
   if (note) note.textContent = recorded.length
     ? `共 ${rows.length} 天，有紀錄 ${recorded.length} 天｜每日平均 Intake ${Math.round(recorded.reduce((t, r) => t + CareModel.intakeOf(r), 0) / recorded.length)}、Output ${Math.round(recorded.reduce((t, r) => t + CareModel.outputOf(r), 0) / recorded.length)} c.c.`
     : `共 ${rows.length} 天，這段期間沒有進出量紀錄`;
-  body.innerHTML = rows.map(row => {
+  const shown = onlyRecorded ? rows.filter(CareModel.hasIO) : rows;
+  if (!shown.length) { body.innerHTML = `<tr><td colspan="11" class="p-6 text-center text-walnut-400">這段期間沒有進出量紀錄</td></tr>`; return; }
+  body.innerHTML = shown.map(row => {
     const has = CareModel.hasIO(row);
     const calc = calcMonthlyRow(row);
     const isToday = row.date === getTodayDateStr();

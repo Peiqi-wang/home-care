@@ -1616,12 +1616,18 @@
         </div>
 
         <div id="monthlyRangePicker"></div>
-        <p id="monthlyRangeNote" class="text-xs text-walnut-500"></p>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p id="monthlyRangeNote" class="text-xs text-walnut-500"></p>
+          <div class="flex items-center gap-2 text-xs">
+            <label class="inline-flex items-center gap-1.5 font-bold text-walnut-600 cursor-pointer select-none"><input type="checkbox" id="monthlyOnlyRecorded" checked onchange="renderMonthlyTable()" class="w-4 h-4 accent-honey-600"> 只看有紀錄的日子</label>
+            <button type="button" id="monthlySortBtn" onclick="toggleMonthlySort()" class="px-3 py-1.5 rounded-xl border border-walnut-200 bg-white hover:border-honey-300 font-bold text-walnut-700 inline-flex items-center gap-1"></button>
+          </div>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left text-walnut-700">
             <thead class="bg-walnut-50 text-walnut-500 font-bold border-b">
               <tr>
-                <th class="p-2.5">日期</th>
+                <th class="p-2.5"><button type="button" onclick="toggleMonthlySort()" class="inline-flex items-center gap-1 font-bold hover:text-honey-700" title="點一下換排序">日期 <span id="monthlySortArrow"></span></button></th>
                 <th class="p-2.5">水 (cc)</th>
                 <th class="p-2.5">牛奶 (cc)</th>
                 <th class="p-2.5">IVF (cc)</th>
