@@ -111,16 +111,21 @@
       const { data: { session } } = await Cloud.sb.auth.getSession();
       if (!session) return goLogin("登入已過期，請重新登入");
       const uid = session.user.id;
-      const prof = await q(Cloud.sb.from("profiles").select("id, display_name, role").eq("id", uid).maybeSingle());
+      // 帳號、是否停用、病人這三件事互不相干，一起問資料庫（少等兩趟來回）
+      const [prof, disabled, patsFirst] = await Promise.all([
+        q(Cloud.sb.from("profiles").select("id, display_name, role").eq("id", uid).maybeSingle()),
+        isDisabled(),
+        soft(Cloud.sb.from("patients").select("*").is("archived_at", null).order("created_at").limit(1))
+      ]);
       if (!prof) return goLogin("找不到帳號資料");
       Cloud.me = prof;
-      if (prof.role === "pending" || await isDisabled()) return goLogin("帳號尚未開通或已停用，請聯絡培雅");
+      if (prof.role === "pending" || disabled) return goLogin("帳號尚未開通或已停用，請聯絡培雅");
       if (PAGE === "peiya.html" && prof.role !== "admin") { location.replace("nurse.html"); return; }
       if (PAGE === "nurse.html" && prof.role === "family") { location.replace("family.html"); return; }
 
       // 上次沒網路時暫存在這台裝置的紀錄，先送出去，等一下載入的資料才會包含它們
       if (offlineCount()) await flushOffline();
-      const pats = await q(Cloud.sb.from("patients").select("*").is("archived_at", null).order("created_at").limit(1));
+      const pats = patsFirst || await q(Cloud.sb.from("patients").select("*").is("archived_at", null).order("created_at").limit(1));
       if (!pats.length) throw new Error("目前沒有可存取的病人資料（請管理者先建立病人資料，或把你指派給病人）");
       Cloud.patient = pats[0];
 
@@ -304,6 +309,8 @@
   async function loadAll() {
     const sb = Cloud.sb, pid = PID();
     const since30 = dayStartIso(-29), since31 = dayStartIso(-30), todayStart = dayStartIso(0), tomorrow = dayStartIso(1);
+    // 病人資料、排班／聊天／傷口…不用等主要資料，先一起送出去抓，下面要用時再拿結果
+    const profileP = fetchProfileRow(), extrasP = fetchExtras();
 
     const [members, careRows, vitals, io, cfg, guides, tasks, handovers, tubes, meds] = await Promise.all([
       q(sb.from("patient_members").select("profiles(id, display_name, role)").eq("patient_id", pid)),
@@ -395,10 +402,10 @@
     buildDisposals(tubes);
 
     // ---- 病人資料、照護意願、家屬、決策紀錄 ----
-    await loadProfile();
+    await loadProfile(profileP);
 
     // 排班、採購、聊天室、傷口…（在下面「其他功能」那一段）
-    await loadExtras();
+    await loadExtras(extrasP);
   }
 
   // 換管紀錄：每一種管路取還沒移除的那筆當「目前」，同種類的全部當歷史
@@ -904,13 +911,13 @@
   // 只接受 2026-12-06 這種完整日期
   const validDate = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? v : null;
 
-  async function loadExtras() {
-    const sb = Cloud.sb, pid = PID(), DB = CareMasterDB, today = todayStr();
+  // 其他功能的資料：一次全部送出去抓（回傳 Promise）
+  function fetchExtras() {
+    const sb = Cloud.sb, pid = PID(), today = todayStr();
     const from = new Date(); from.setDate(from.getDate() - 14); from.setHours(0, 0, 0, 0);
     const to = new Date(); to.setDate(to.getDate() + 90); to.setHours(0, 0, 0, 0);
     const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
-
-    const [roster, shifts, shop, chat, assigns, supp, opts, wounds, woundLogs] = await Promise.all([
+    return Promise.all([
       soft(sb.from("staff_roster").select("*, profile:profiles!staff_roster_profile_id_fkey(display_name)").eq("patient_id", pid).order("sort_order").order("created_at")),
       soft(sb.from("shifts").select("id, starts_at, staff_id, created_by, updated_by").eq("patient_id", pid).gte("starts_at", from.toISOString()).lt("starts_at", to.toISOString())),
       soft(sb.from("shopping_items").select("*").eq("patient_id", pid).or(`done_at.is.null,done_at.gte.${weekAgo}`).order("created_at")),
@@ -921,6 +928,11 @@
       soft(sb.from("wounds").select("id, site, first_noted, healed_on, ointments, created_at").eq("patient_id", pid).order("created_at")),
       soft(sb.from("wound_assessments").select("id, wound_id, assessed_at, ointments, created_by, staff_name").eq("patient_id", pid).is("voided_at", null).order("assessed_at", { ascending: false }).limit(1000))
     ]);
+  }
+  // 把其他功能的資料放進畫面用的資料；prefetched 是先送出去的 fetchExtras()
+  async function loadExtras(prefetched) {
+    const DB = CareMasterDB, today = todayStr();
+    const [roster, shifts, shop, chat, assigns, supp, opts, wounds, woundLogs] = await (prefetched || fetchExtras());
 
     // ---- 人員名單：有帳號的人姓名從帳號來；有帳號但還沒在名單上的護理師先列出來（管理者打開時自動存進名單） ----
     has.roster = roster !== null;
@@ -1380,8 +1392,9 @@
   const FAMILY_DAYS = 90;
   async function loadFamily() {
     const p = Cloud.patient, pid = p.id;
-    await loadProfile();
-    const [vit, io] = await Promise.all([
+    // 病人資料、量測、進出量一起抓
+    const [, vit, io] = await Promise.all([
+      loadProfile(),
       soft(Cloud.sb.rpc("family_vitals", { pid, days: FAMILY_DAYS })),
       soft(Cloud.sb.rpc("family_io", { pid, days: FAMILY_DAYS }))
     ]);
@@ -1400,8 +1413,10 @@
       careLevel: p.care_level || "", nextVisitAt: p.next_visit_at || ""
     });
   }
-  async function loadProfile() {
-    const pat = await soft(Cloud.sb.from("patients").select("*").eq("id", PID()).maybeSingle());
+  const fetchProfileRow = () => soft(Cloud.sb.from("patients").select("*").eq("id", PID()).maybeSingle());
+  // 讀病人資料；prefetched 是先送出去的 fetchProfileRow()
+  async function loadProfile(prefetched) {
+    const pat = await (prefetched || fetchProfileRow());
     has.profile = !!pat && "care_level" in pat;
     applyPatientRow(pat || Cloud.patient);
   }
