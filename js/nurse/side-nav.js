@@ -49,7 +49,8 @@ function applyPinnedNav(onlyReposition) {
   const header = document.querySelector("body > header");
   const dock = document.getElementById("mainNavDock");
   if (header && dock) {
-    const top = Math.round(header.getBoundingClientRect().height);
+    // 用狀態列「下緣」的位置：狀態列變高（字級、值班名字換行）或被捲走時，側欄都會跟著貼齊
+    const top = Math.max(0, Math.round(header.getBoundingClientRect().bottom));
     dock.style.top = top + "px";
     document.documentElement.style.setProperty("--nav-top", top + "px");
   }
@@ -65,4 +66,8 @@ document.addEventListener("DOMContentLoaded", () => {
   setTimeout(renderDashboard, 0);
   window.matchMedia("(min-width: 1024px)").addEventListener("change", () => applyPinnedNav());
   window.addEventListener("resize", () => { clearTimeout(window.__navTopT); window.__navTopT = setTimeout(() => applyPinnedNav(true), 150); });
+  const header = document.querySelector("body > header");
+  if (header && window.ResizeObserver) new ResizeObserver(() => applyPinnedNav(true)).observe(header);
+  let raf = 0;
+  window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; applyPinnedNav(true); }); }, { passive: true });
 });

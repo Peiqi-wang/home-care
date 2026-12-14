@@ -61,13 +61,12 @@ function applyNewHourAssignments() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  // 只有從培雅端點進來（網址帶 ?admin=1）才顯示「返回培雅管理頁」按鈕；
-  // 護理師平常直接開這個頁面（沒有這個參數）完全看不到這顆按鈕，不會被導去培雅端
-  if (new URLSearchParams(location.search).get("admin") === "1") {
+  // 只有培雅帳號才顯示「返回培雅管理頁」按鈕（看登入的身分，不看網址）
+  if (isPeiyaUser()) {
     const backBtn = document.getElementById("backToPeiyaBtn");
     if (backBtn) backBtn.classList.remove("hidden");
   }
-  initAdminAssignPanel();       // 從培雅端進來（?admin=1）才顯示「培雅指定任務」面板
+  initAdminAssignPanel();       // 培雅帳號才顯示「培雅指定任務」面板
   refreshDisposalDates(); // 固定處置：先依 lastDate + cycleDays + 今天重新計算，再渲染任何畫面
   applyPendingHourAssignmentsForToday(); // 培雅指定給「今天」的測量／攝取數值排隊項目，先套用進今天的紀錄
   syncStaffSlotUI(); // 先依 CareMasterDB.staffSlots 同步三個人員時段，再渲染其餘畫面

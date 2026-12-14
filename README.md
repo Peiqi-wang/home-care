@@ -74,6 +74,7 @@ manifest.json     加到手機桌面用的設定
 | 檔案 | 在做什麼 |
 |---|---|
 | `core.js` | 共用小工具、分頁切換、誰在值班 |
+| `side-nav.js` | 左側選單：貼齊狀態列、寬螢幕可收起 |
 | `modal.js` | 共用彈窗 |
 | `overview.js` | 總覽頁 |
 | `overview-vitals.js` | 總覽頁的生命徵象圖 |
@@ -83,7 +84,7 @@ manifest.json     加到手機桌面用的設定
 | `quick-adjust.js` | 快速調整水量、牛奶量 |
 | `init.js` | 頁面打開時的初始化 |
 | `schedule.js` | 排班、護理人員名單 |
-| `settings.js` | 照護指引、IV 選項、症狀、藥物、項目歸類 |
+| `settings.js` | 照護指引、後台設定（藥物與給藥時間、每天的水和牛奶、牛奶注意事項、病人資料、IV／症狀選項） |
 | `risks.js` | 風險警示、血糖分析 |
 | `ai.js` | AI 助理（目前是照規則回答的示範版） |
 | `chat.js` | 聊天室 |

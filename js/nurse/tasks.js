@@ -127,7 +127,7 @@ function renderTodayTasks() {
         </span>
       </div>
       ${(t.note && t.source !== 'disposal') ? `<p class="text-xs text-walnut-500">${escHtml(t.note)}</p>` : ''}
-      <p class="text-xs text-peiyaGray flex items-center justify-between gap-2"><span>${escHtml(t.source === 'disposal' ? '固定處置到期，自動加入' : `培雅於 ${t.assignedAt || '--'} 指定`)}</span>${(IS_ADMIN_MODE && t.source !== 'disposal') ? `<button type="button" onclick="deleteTaskFromAdmin('${escJsAttr(t.id)}')" class="text-xs font-bold text-walnut-400 hover:text-red-600">刪除</button>` : ''}</p>
+      <p class="text-xs text-peiyaGray flex items-center justify-between gap-2"><span>${escHtml(t.source === 'disposal' ? '固定處置到期，自動加入' : `培雅於 ${t.assignedAt || '--'} 指定`)}</span>${(isPeiyaUser() && t.source !== 'disposal') ? `<button type="button" onclick="deleteTaskFromAdmin('${escJsAttr(t.id)}')" class="text-xs font-bold text-walnut-400 hover:text-red-600">刪除</button>` : ''}</p>
       <label class="flex items-center space-x-1.5 pt-1 cursor-pointer">
         <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodayTask('${escJsAttr(t.id)}')" class="rounded text-honey-600">
         <span class="text-xs font-semibold text-walnut-600">標記完成</span>

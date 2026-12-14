@@ -1,16 +1,20 @@
 /* 護理師端｜培雅內嵌時才出現的「指定任務」面板
  *
- * 培雅端的「護理紀錄」分頁是把這一頁用 iframe 嵌進去（網址帶 ?admin=1）。
- * 這時交班頁會多一個面板，培雅可以直接新增／刪除任務，或指定某個時段要喝多少水、要量什麼。
+ * 培雅帳號登入時，交班頁會多一個面板，培雅可以直接新增／刪除任務。
+ * 登入後只看帳號角色（資料庫裡的身分），網址加 ?admin=1 沒有用；網址參數只在沒登入的示範模式有效。
  */
 
 // ===== 培雅指定任務（0914 會議：刪除培雅端「任務指定」分頁，改從管理端的護理師頁面直接新增）=====
-const IS_ADMIN_MODE = new URLSearchParams(location.search).get("admin") === "1";
-// 培雅才看得到指派面板：從培雅頁進來（?admin=1），或用培雅的帳號登入
+const ADMIN_URL_FLAG = new URLSearchParams(location.search).get("admin") === "1";
+// 是不是培雅：登入了就只看帳號角色；示範模式（沒登入）才看網址參數
+function isPeiyaUser() {
+  if (window.Cloud && Cloud.me) return Cloud.me.role === "admin";
+  return ADMIN_URL_FLAG && !(window.CareModel && CareModel.loggedIn && CareModel.loggedIn());
+}
+// 培雅才看得到指派面板
 function initAdminAssignPanel() {
   const panel = document.getElementById("adminAssignPanel");
-  const isAdmin = IS_ADMIN_MODE || !!(window.Cloud && Cloud.me && Cloud.me.role === "admin");
-  if (!panel || !isAdmin) return;
+  if (!panel || !isPeiyaUser()) return;
   panel.classList.remove("hidden");
   // 從培雅頁「護理紀錄」進來：直接打開照護登錄
   if (location.hash === "#record") {

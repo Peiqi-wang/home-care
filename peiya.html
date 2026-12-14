@@ -121,7 +121,10 @@
         <i data-lucide="settings" class="w-4 h-4"></i> 後台設定
       </button>
     </div>
+    <button type="button" onclick="togglePeiyaNav()" class="pnav-close hidden lg:flex" title="收起選單"><i data-lucide="chevrons-left" class="w-4 h-4"></i> 收起選單</button>
   </nav>
+  <!-- 寬螢幕收起選單後，左邊這顆按鈕把選單打開 -->
+  <button type="button" id="pnavOpen" onclick="togglePeiyaNav()" aria-label="打開選單" title="打開選單" class="pnav-open"><i data-lucide="chevron-right" class="w-[18px] h-[18px]"></i></button>
 
   <!-- ================= 主內容容器 ================= -->
   <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 pb-28 flex-1 flex flex-col space-y-4">
@@ -415,133 +418,193 @@
     <!-- ============================================================ -->
     <!-- TAB：後台設定（0914 會議：IV 選項／藥物與給藥時間／症狀項目／照護項目歸類，由培雅自行設定） -->
     <!-- ============================================================ -->
-    <div id="tab-settings" class="hidden space-y-4 fade-anim">
-      <p class="text-xs text-walnut-500 flex items-center gap-1.5"><i data-lucide="info" class="w-3.5 h-3.5 text-plum-500"></i> <span id="settingsModeNote">這裡的設定會同步到護理師頁面。</span></p>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-        <!-- 帳號管理：培雅在這裡開家屬的登入帳號，對方用同一個 Email 第一次登入時自己設密碼（護理師共用一個帳號，不用開） -->
-        <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-4 lg:col-span-2" id="accountsCard" style="scroll-margin-top: calc(var(--hdr, 72px) + 16px)">
-          <div class="flex items-start justify-between gap-3 border-b border-walnut-100 pb-2.5">
-            <div>
-              <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5"><i data-lucide="key-round" class="w-4 h-4 text-plum-600"></i> 帳號管理</h3>
-              <p class="text-xs text-walnut-500 mt-1">新增家屬的登入帳號。對方第一次用這個 Email 登入時，自己設定密碼就能用。</p>
-              <p class="text-xs text-walnut-500 mt-0.5">護理師共用一個護理師帳號，不用另外開；護理師名單請在「排班」新增，護理師登入後在上方選自己。</p>
-            </div>
-            <span id="accountsCount" class="text-xs font-bold text-plum-700 bg-plum-50 px-2 py-0.5 rounded-full whitespace-nowrap"></span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-[1fr_1.4fr_auto_auto] gap-2 bg-walnut-50 p-3 rounded-2xl border border-walnut-200 text-xs">
-            <input type="text" id="acName" placeholder="姓名，例如：王小美" autocomplete="off" class="min-w-0 p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300">
-            <input type="text" id="acEmail" inputmode="email" placeholder="Email（Gmail 只要打 @ 前面）" autocomplete="off" class="min-w-0 p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300" onkeydown="if(event.key==='Enter') submitAccountInvite()">
-            <select id="acRole" class="p-2.5 bg-white border border-walnut-200 rounded-xl font-bold text-walnut-700">
-              <option value="family">家屬</option>
-            </select>
-            <button type="button" id="acSubmit" onclick="submitAccountInvite()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"><i data-lucide="user-plus" class="w-4 h-4"></i> 新增帳號</button>
-          </div>
-          <div id="accountsList" class="space-y-4"></div>
+    <!-- 後台設定：每一區都可以收合，按標題打開；右邊的小標籤是目前的設定摘要 -->
+    <div id="tab-settings" class="hidden space-y-5 fade-anim">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-walnut-900">後台設定</h2>
+          <p class="text-xs text-walnut-500 flex items-center gap-1.5 mt-0.5"><i data-lucide="info" class="w-3.5 h-3.5 text-plum-500"></i> <span id="settingsModeNote">這裡的設定會同步到護理師頁面。</span></p>
         </div>
-
-        <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
-          <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5 border-b border-walnut-100 pb-2.5"><i data-lucide="syringe" class="w-4 h-4 inline-block align-[-3px]"></i> IV 點滴選項</h3>
-          <p class="text-xs text-walnut-500">這裡新增的選項會出現在護理師的點滴項目下拉選單，護理師再填備註名稱、c.c. 與起迄日。</p>
-          <div class="flex gap-2">
-            <input type="text" id="newIvOption" placeholder="例如：白蛋白" onkeydown="if(event.key==='Enter') addIvOption()" class="flex-1 text-xs p-2.5 border border-walnut-200 rounded-xl">
-            <button onclick="addIvOption()" class="px-4 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">新增</button>
-          </div>
-          <div id="ivOptionList" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
-          <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5 border-b border-walnut-100 pb-2.5"><i data-lucide="thermometer" class="w-4 h-4 inline-block align-[-3px]"></i> 症狀項目</h3>
-          <p class="text-xs text-walnut-500">下方為目前的症狀項目；可再新增，並選擇記錄「次數」或「起迄時間」。</p>
-          <div class="flex flex-wrap gap-2">
-            <input type="text" id="newSymptomLabel" placeholder="症狀名稱，例如：皮膚癢" class="flex-1 min-w-[140px] text-xs p-2.5 border border-walnut-200 rounded-xl">
-            <select id="newSymptomType" class="text-xs p-2.5 border border-walnut-200 rounded-xl bg-white">
-              <option value="count">記錄次數</option>
-              <option value="time">記錄起迄時間</option>
-            </select>
-            <button onclick="addSymptomOption()" class="px-4 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">新增</button>
-          </div>
-          <div id="symptomOptionList" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3 lg:col-span-2">
-          <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5 border-b border-walnut-100 pb-2.5"><i data-lucide="pill" class="w-4 h-4 inline-block align-[-3px]"></i> 藥物與給藥時間</h3>
-          <p class="text-xs text-walnut-500">護理師端公版只有「其他」（護理師自行新增）；這裡設定的藥物會依給藥時間出現在護理師「藥物／INHL」的對應時段。</p>
-          <div class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-2 text-xs">
-            <div class="flex flex-wrap gap-2">
-              <input type="text" id="newPeiyaMedName" placeholder="藥名，例如：Cefazolin 1g" class="flex-1 min-w-[160px] p-2.5 border border-walnut-200 rounded-xl">
-              <select id="newPeiyaMedFreq" onchange="onPeiyaMedFreqChange()" class="p-2.5 border border-walnut-200 rounded-xl bg-white">
-                <option value="QD">QD</option><option value="QDAC">QDAC</option><option value="Bid">Bid</option><option value="Tid">Tid</option><option value="Qid">Qid</option><option value="Q-h">Q-h</option><option value="其他">其他</option>
-              </select>
-              <input type="text" id="newPeiyaMedFreqOther" placeholder="Q6h 或自訂頻率" class="hidden w-32 p-2.5 border border-walnut-200 rounded-xl">
-            </div>
-            <button onclick="addPeiyaMedication()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white font-bold">新增藥物</button>
-          </div>
-          <div>
-            <p class="text-xs font-bold text-walnut-500 mb-1">給藥時間（點選要給藥的整點）</p>
-            <div id="newPeiyaMedHours" class="grid grid-cols-8 sm:grid-cols-12 gap-1"></div>
-          </div>
-          <div id="peiyaMedList" class="space-y-2"></div>
-
-          <!-- 預設藥物（資料庫的醫囑＋護理師新增的藥）：培雅指定給藥時間後，護理師頁才會自動勾選與提醒 -->
-          <div class="pt-3 border-t border-walnut-100 space-y-2">
-            <p class="text-xs font-bold text-walnut-700">預設藥物的給藥時間</p>
-            <p class="text-xs text-walnut-500">點選整點指定給藥時間；星期都不選＝每天。沒有指定時間的藥，護理師頁只列出、不會自動勾選或提醒。</p>
-            <div id="defaultMedTimeList" class="space-y-2"></div>
-          </div>
-        </div>
-
-        <!-- 臨時指定：培雅隨時指定某天某個時段的水量、牛奶量、點滴、藥物或提醒，護理師頁那個時段會直接出現 -->
-        <div class="bg-white rounded-2xl p-5 border border-plum-200 warm-card space-y-3 lg:col-span-2" id="peiyaAssignCard">
-          <div>
-            <p class="text-sm font-bold text-walnut-800"><i data-lucide="pin" class="w-4 h-4 inline-block align-[-3px]"></i> 臨時指定（送到護理師頁）</p>
-            <p class="text-xs text-walnut-500 mt-1">突然要改量或加一項處置時用。指定今天的，護理師頁馬上出現在那個時段；指定其他天的，到了那天自動出現。</p>
-          </div>
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-            <label class="space-y-1 col-span-2 md:col-span-1"><span class="font-bold text-walnut-600 block">項目</span>
-              <select id="paType" onchange="onPeiyaAssignTypeChange()" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white font-bold">
-                <option value="water">水（c.c.）</option>
-                <option value="milk">牛奶（c.c.）</option>
-                <option value="iv">IV 點滴</option>
-                <option value="meds">藥物／INHL</option>
-                <option value="notice">測量／處置提醒</option>
-              </select></label>
-            <label class="space-y-1"><span class="font-bold text-walnut-600 block">日期</span>
-              <input id="paDate" type="date" class="w-full p-2.5 border border-walnut-200 rounded-xl font-mono"></label>
-            <label class="space-y-1"><span class="font-bold text-walnut-600 block">時段</span>
-              <select id="paHour" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white font-mono"></select></label>
-            <label class="space-y-1 col-span-2 md:col-span-1"><span class="font-bold text-walnut-600 block">內容</span>
-              <span class="flex items-center gap-1.5"><input id="paValue" type="text" class="w-full min-w-0 p-2.5 border border-walnut-200 rounded-xl" onkeydown="if(event.key==='Enter') submitPeiyaAssignment()"><span id="paUnit" class="text-xs text-walnut-500 font-bold flex-shrink-0"></span></span></label>
-          </div>
-          <button type="button" onclick="submitPeiyaAssignment()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">指定並送到護理師頁</button>
-          <div id="assignedHoursContainer" class="space-y-2 pt-2 border-t border-walnut-100"></div>
-        </div>
-
-        <!-- 病人資料：兩邊首頁的「病人基本資料／下一次返診」都讀這裡 -->
-        <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-4 lg:col-span-2" id="profileEditorCard" style="scroll-margin-top: calc(var(--hdr, 72px) + 16px)">
-          <div>
-            <p class="text-sm font-bold text-walnut-800"><i data-lucide="user-round" class="w-4 h-4 inline-block align-[-3px]"></i> 病人資料</p>
-            <p class="text-xs text-walnut-500 mt-1">這裡填的內容會顯示在護理師頁和培雅頁的首頁。</p>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <label class="space-y-1"><span class="font-bold text-walnut-600 block">照護等級</span>
-              <input id="pfCareLevel" type="text" placeholder="例如：居家全日照護" class="w-full p-2.5 border border-walnut-200 rounded-xl"></label>
-            <label class="space-y-1"><span class="font-bold text-walnut-600 block">下一次返診</span>
-              <input id="pfNextVisit" type="datetime-local" class="w-full p-2.5 border border-walnut-200 rounded-xl"></label>
-          </div>
-          <button type="button" onclick="saveProfileBasics()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">儲存病人資料</button>
-        </div>
-
-        <!-- 牛奶備註：護理師頁「牛奶」卡片上方直接看得到 -->
-        <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3 lg:col-span-2">
-          <p class="text-sm font-bold text-walnut-800 flex items-center gap-2"><i data-lucide="milk" class="w-4 h-4 inline-block align-[-3px]"></i> 牛奶備註</p>
-          <p class="text-xs text-walnut-500">寫給護理師的牛奶注意事項（例如沖泡方式、溫度、灌食速度），會顯示在護理師頁每個時段的牛奶卡片上。</p>
-          <textarea id="milkNoteInput" rows="3" placeholder="例如：DM 先溫水化開、灌食前先反抽、速度放慢" class="w-full text-xs p-2.5 border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300"></textarea>
-          <button onclick="saveMilkNote()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">儲存牛奶備註</button>
-        </div>
-
-        
+        <button type="button" onclick="toggleAllSettings()" id="setToggleAll" class="text-xs font-bold text-plum-700 bg-plum-50 hover:bg-plum-100 border border-plum-200 px-3 py-1.5 rounded-full">全部打開</button>
       </div>
+
+      <section class="space-y-2">
+        <p class="set-group">照護內容（常常會改）</p>
+        <details id="peiyaAssignCard" class="set-sec">
+          <summary class="set-sum">
+            <span class="set-ico set-ico--plum"><i data-lucide="pin" class="w-5 h-5"></i></span>
+            <span class="flex-1 min-w-0"><span class="set-title">臨時指定</span><span class="set-desc">只改某一天、某個時段：水量、牛奶量、點滴、藥物或提醒</span></span>
+            <span id="assignBadge" class="set-badge"></span>
+            <i data-lucide="chevron-down" class="set-chev w-5 h-5"></i>
+          </summary>
+          <div class="set-body">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+              <label class="space-y-1 col-span-2 md:col-span-1"><span class="font-bold text-walnut-600 block">1. 要指定什麼</span>
+                <select id="paType" onchange="onPeiyaAssignTypeChange()" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white font-bold">
+                  <option value="water">水（c.c.）</option>
+                  <option value="milk">牛奶（c.c.）</option>
+                  <option value="iv">IV 點滴</option>
+                  <option value="meds">藥物／INHL</option>
+                  <option value="notice">測量／處置提醒</option>
+                </select></label>
+              <label class="space-y-1"><span class="font-bold text-walnut-600 block">2. 哪一天</span>
+                <input id="paDate" type="date" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white font-mono"></label>
+              <label class="space-y-1"><span class="font-bold text-walnut-600 block">3. 幾點</span>
+                <select id="paHour" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white font-mono"></select></label>
+              <label class="space-y-1 col-span-2 md:col-span-1"><span class="font-bold text-walnut-600 block">4. 內容</span>
+                <span class="flex items-center gap-1.5"><input id="paValue" type="text" class="w-full min-w-0 p-2.5 border border-walnut-200 rounded-xl bg-white" onkeydown="if(event.key==='Enter') submitPeiyaAssignment()"><span id="paUnit" class="text-xs text-walnut-500 font-bold flex-shrink-0"></span></span></label>
+            </div>
+            <button type="button" onclick="submitPeiyaAssignment()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold w-full md:w-auto">送到護理師頁</button>
+            <div id="assignedHoursContainer" class="space-y-2 pt-3 border-t border-walnut-100"></div>
+          </div>
+        </details>
+        <details id="medCard" class="set-sec">
+          <summary class="set-sum">
+            <span class="set-ico set-ico--plum"><i data-lucide="pill" class="w-5 h-5"></i></span>
+            <span class="flex-1 min-w-0"><span class="set-title">藥物與給藥時間</span><span class="set-desc">每天要給的藥、幾點給</span></span>
+            <span id="medBadge" class="set-badge"></span>
+            <i data-lucide="chevron-down" class="set-chev w-5 h-5"></i>
+          </summary>
+          <div class="set-body">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs text-walnut-500">紫色的藥會在護理師頁那個時段自動出現並提醒；<span class="text-amber-700 font-bold">橘色＝還沒指定時間</span>，護理師頁只列出不提醒。</p>
+              <button type="button" id="medAddToggle" onclick="toggleMedAddForm()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> 新增藥物</button>
+            </div>
+            <div id="medAddForm" class="hidden rounded-2xl border border-plum-200 bg-plum-50/50 p-3 space-y-3 text-xs">
+              <div class="flex flex-wrap gap-2">
+                <input type="text" id="newPeiyaMedName" placeholder="藥名，例如：Cefazolin 1g" class="flex-1 min-w-[160px] p-2.5 border border-walnut-200 rounded-xl bg-white">
+                <select id="newPeiyaMedFreq" onchange="onPeiyaMedFreqChange()" class="p-2.5 border border-walnut-200 rounded-xl bg-white">
+                  <option value="QD">QD（一天 1 次）</option><option value="QDAC">QDAC（早餐前）</option><option value="Bid">Bid（一天 2 次）</option><option value="Tid">Tid（一天 3 次）</option><option value="Qid">Qid（一天 4 次）</option><option value="Q-h">Q-h（每幾小時）</option><option value="其他">其他</option>
+                </select>
+                <input type="text" id="newPeiyaMedFreqOther" placeholder="例如 Q6h" class="hidden w-28 p-2.5 border border-walnut-200 rounded-xl bg-white">
+              </div>
+              <div>
+                <p class="font-bold text-walnut-600 mb-1">給藥時間 <span class="font-normal text-walnut-500">（選了頻率會先幫你點好常用時間，可以再改）</span></p>
+                <div id="newPeiyaMedHours"></div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="addPeiyaMedication()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">加入</button>
+                <button type="button" onclick="toggleMedAddForm(false)" class="px-4 py-2.5 rounded-xl border border-walnut-200 bg-white text-walnut-600 text-xs font-bold">取消</button>
+              </div>
+            </div>
+            <div id="medAllList" class="divide-y divide-walnut-100 rounded-2xl border border-walnut-200 overflow-hidden"></div>
+          </div>
+        </details>
+        <details id="routineCard" class="set-sec">
+          <summary class="set-sum">
+            <span class="set-ico set-ico--sky"><i data-lucide="droplets" class="w-5 h-5"></i></span>
+            <span class="flex-1 min-w-0"><span class="set-title">每天的水和牛奶</span><span class="set-desc">常規水量、牛奶時段和量</span></span>
+            <span id="routineBadge" class="set-badge"></span>
+            <i data-lucide="chevron-down" class="set-chev w-5 h-5"></i>
+          </summary>
+          <div class="set-body">
+            <p class="text-xs text-walnut-500">每天固定的水量和牛奶時段。護理師頁每個整點會照這裡顯示「常規 ○○ c.c.」，到點也會提醒。只改一天的話，用上面的「臨時指定」。</p>
+            <div class="space-y-2">
+              <p class="text-xs font-bold text-walnut-700 flex items-center gap-1.5"><i data-lucide="droplet" class="w-4 h-4 text-sky-600"></i> 喝水（點整點，填 c.c.；空白＝那個整點不喝）</p>
+              <div id="routineWaterGrid" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1.5"></div>
+            </div>
+            <div class="space-y-2 pt-3 border-t border-walnut-100">
+              <p class="text-xs font-bold text-walnut-700 flex items-center gap-1.5"><i data-lucide="milk" class="w-4 h-4 text-honey-600"></i> 牛奶時段（點選要灌牛奶的整點）</p>
+              <div id="routineMilkHours"></div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <label class="flex items-center gap-1.5 font-bold text-walnut-600">每次 DM <input id="routineMilkDM" type="number" inputmode="decimal" min="0" class="w-20 p-2.5 border border-walnut-200 rounded-xl bg-white font-mono"> c.c.</label>
+                <label class="flex items-center gap-1.5 font-bold text-walnut-600">D+ <input id="routineMilkLowRes" type="number" inputmode="decimal" min="0" class="w-20 p-2.5 border border-walnut-200 rounded-xl bg-white font-mono"> c.c.</label>
+              </div>
+            </div>
+            <button type="button" onclick="saveRoutinePlan()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">儲存常規設定</button>
+          </div>
+        </details>
+        <details id="milkNoteCard" class="set-sec">
+          <summary class="set-sum">
+            <span class="set-ico set-ico--honey"><i data-lucide="milk" class="w-5 h-5"></i></span>
+            <span class="flex-1 min-w-0"><span class="set-title">牛奶注意事項</span><span class="set-desc">沖泡方式、溫度、灌食速度</span></span>
+            <span id="milkNoteBadge" class="set-badge"></span>
+            <i data-lucide="chevron-down" class="set-chev w-5 h-5"></i>
+          </summary>
+          <div class="set-body">
+            <p class="text-xs text-walnut-500">寫給護理師的牛奶注意事項，會顯示在護理師頁每個時段的牛奶卡片上。</p>
+            <textarea id="milkNoteInput" rows="3" placeholder="例如：DM 先溫水化開、灌食前先反抽、速度放慢" class="w-full text-xs p-2.5 border border-walnut-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-plum-300"></textarea>
+            <button onclick="saveMilkNote()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">儲存牛奶備註</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="space-y-2">
+        <p class="set-group">病人與選項</p>
+        <details id="profileEditorCard" class="set-sec" style="scroll-margin-top: calc(var(--hdr, 72px) + 16px)">
+          <summary class="set-sum">
+            <span class="set-ico set-ico--sky"><i data-lucide="user-round" class="w-5 h-5"></i></span>
+            <span class="flex-1 min-w-0"><span class="set-title">病人資料</span><span class="set-desc">稱呼、照護等級、下一次返診</span></span>
+            <span id="profileBadge" class="set-badge"></span>
+            <i data-lucide="chevron-down" class="set-chev w-5 h-5"></i>
+          </summary>
+          <div class="set-body">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <label class="space-y-1"><span class="font-bold text-walnut-600 block">病人稱呼</span>
+                <input id="pfName" type="text" placeholder="例如：奶奶" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white"></label>
+              <label class="space-y-1"><span class="font-bold text-walnut-600 block">照護等級</span>
+                <input id="pfCareLevel" type="text" placeholder="例如：居家全日照護" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white"></label>
+              <label class="space-y-1"><span class="font-bold text-walnut-600 block">下一次返診</span>
+                <input id="pfNextVisit" type="datetime-local" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white"></label>
+            </div>
+            <button type="button" onclick="saveProfileBasics()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">儲存病人資料</button>
+          </div>
+        </details>
+        <details id="optionsCard" class="set-sec">
+          <summary class="set-sum">
+            <span class="set-ico set-ico--walnut"><i data-lucide="list-plus" class="w-5 h-5"></i></span>
+            <span class="flex-1 min-w-0"><span class="set-title">護理師頁的選項</span><span class="set-desc">IV 點滴下拉選單、症狀項目</span></span>
+            <span id="optionsBadge" class="set-badge"></span>
+            <i data-lucide="chevron-down" class="set-chev w-5 h-5"></i>
+          </summary>
+          <div class="set-body">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <p class="text-xs font-bold text-walnut-700 flex items-center gap-1.5"><i data-lucide="syringe" class="w-4 h-4 text-plum-600"></i> IV 點滴下拉選單</p>
+                <div class="flex gap-2">
+                  <input type="text" id="newIvOption" placeholder="例如：白蛋白" onkeydown="if(event.key==='Enter') addIvOption()" class="flex-1 min-w-0 text-xs p-2.5 border border-walnut-200 rounded-xl bg-white">
+                  <button onclick="addIvOption()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">新增</button>
+                </div>
+                <div id="ivOptionList" class="flex flex-wrap gap-2"></div>
+              </div>
+              <div class="space-y-2">
+                <p class="text-xs font-bold text-walnut-700 flex items-center gap-1.5"><i data-lucide="thermometer" class="w-4 h-4 text-plum-600"></i> 症狀項目</p>
+                <div class="flex flex-wrap gap-2">
+                  <input type="text" id="newSymptomLabel" placeholder="例如：皮膚癢" onkeydown="if(event.key==='Enter') addSymptomOption()" class="flex-1 min-w-[120px] text-xs p-2.5 border border-walnut-200 rounded-xl bg-white">
+                  <select id="newSymptomType" class="text-xs p-2.5 border border-walnut-200 rounded-xl bg-white">
+                    <option value="count">記次數</option>
+                    <option value="time">記起迄時間</option>
+                  </select>
+                  <button onclick="addSymptomOption()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">新增</button>
+                </div>
+                <div id="symptomOptionList" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="space-y-2">
+        <p class="set-group">帳號</p>
+        <details id="accountsCard" class="set-sec" style="scroll-margin-top: calc(var(--hdr, 72px) + 16px)">
+          <summary class="set-sum">
+            <span class="set-ico set-ico--walnut"><i data-lucide="key-round" class="w-5 h-5"></i></span>
+            <span class="flex-1 min-w-0"><span class="set-title">家屬帳號</span><span class="set-desc">開家屬的登入帳號</span></span>
+            <span id="accountsCount" class="set-badge"></span>
+            <i data-lucide="chevron-down" class="set-chev w-5 h-5"></i>
+          </summary>
+          <div class="set-body">
+            <p class="text-xs text-walnut-500">護理師共用一個帳號，不用在這裡開；護理師名單請到「排班」新增。這裡只開家屬帳號：對方第一次用這個 Email 登入時自己設密碼。</p>
+            <div class="grid grid-cols-1 md:grid-cols-[1fr_1.4fr_auto] gap-2 bg-walnut-50 p-3 rounded-2xl border border-walnut-200 text-xs">
+              <input type="text" id="acName" placeholder="家屬姓名，例如：王小美" autocomplete="off" class="min-w-0 p-2.5 border border-walnut-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-plum-300">
+              <input type="text" id="acEmail" inputmode="email" placeholder="Email（Gmail 只要打 @ 前面）" autocomplete="off" class="min-w-0 p-2.5 border border-walnut-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-plum-300" onkeydown="if(event.key==='Enter') submitAccountInvite()">
+              <select id="acRole" class="hidden"><option value="family">家屬</option></select>
+              <button type="button" id="acSubmit" onclick="submitAccountInvite()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"><i data-lucide="user-plus" class="w-4 h-4"></i> 新增家屬帳號</button>
+            </div>
+            <div id="accountsList" class="space-y-4"></div>
+          </div>
+        </details>
+      </section>
     </div>
 
     <!-- ============================================================ -->
@@ -701,6 +764,7 @@
   <!-- ================= JavaScript 核心邏輯 ================= -->
   <!-- 培雅端的程式，依載入順序排列（後面的檔案會用到前面的） -->
   <script src="js/peiya/core.js"></script>
+  <script src="js/peiya/side-nav.js"></script>
   <script src="js/peiya/modal.js"></script>
   <script src="js/peiya/overview.js"></script>
   <script src="js/peiya/overview-vitals.js"></script>
