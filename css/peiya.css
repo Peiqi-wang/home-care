@@ -53,7 +53,7 @@ body { background-color: #F5F6FC; background-image: radial-gradient(circle at 10
   #adminNav > .nav-tabs > button.bg-plum-600 { background: linear-gradient(90deg, #2F6FD6, #3B82F6) !important; color: #fff !important; box-shadow: 0 6px 16px -8px rgba(59,130,246,0.9) !important; }
   body > main { margin-left: 15rem !important; margin-right: 1rem !important; max-width: none !important; width: auto !important; }
   #adminNav { display: flex; flex-direction: column; transition: transform .25s ease; }
-  .pnav-close { margin-top: auto; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.6rem; border-radius: 0.75rem; color: rgba(255,255,255,0.7); font-weight: 700; font-size: calc(0.85rem * var(--fs, 1)); border: 1px solid rgba(255,255,255,0.15); }
+  .pnav-close { flex-shrink: 0; width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 0.6rem; color: rgba(255,255,255,0.75); border: 1px solid rgba(255,255,255,0.18); }
   .pnav-close:hover { background: rgba(255,255,255,0.08); color: #fff; }
   body.pnav-collapsed #adminNav { transform: translateX(-100%); }
   body.pnav-collapsed > main { margin-left: 3rem !important; }

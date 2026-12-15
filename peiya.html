@@ -98,8 +98,9 @@
 
   <!-- ================= 頁籤導航 ================= -->
   <nav id="adminNav" class="bg-white/80 backdrop-blur border-b border-plum-100 sticky top-[61px] z-20 px-4">
-    <div class="hidden lg:block text-white px-2 pt-1 pb-3 mb-2 border-b border-white/10">
+    <div class="hidden lg:flex items-start justify-between gap-2 text-white px-2 pt-1 pb-3 mb-2 border-b border-white/10">
       <p class="text-sm font-extrabold leading-tight">AI 預測式<br>共享決策照護平台</p>
+      <button type="button" onclick="togglePeiyaNav()" class="pnav-close" title="收起選單" aria-label="收起選單"><i data-lucide="chevrons-left" class="w-4 h-4"></i></button>
     </div>
     <div class="nav-tabs max-w-7xl mx-auto flex space-x-2 sm:space-x-3 overflow-x-auto no-scrollbar py-2.5 text-xs font-bold">
       <button onclick="switchAdminTab('tab-overview')" id="btn-tab-overview" class="px-4 py-2 rounded-xl bg-plum-600 text-white warm-card flex items-center gap-1.5 transition-all">
@@ -121,7 +122,6 @@
         <i data-lucide="settings" class="w-4 h-4"></i> 後台設定
       </button>
     </div>
-    <button type="button" onclick="togglePeiyaNav()" class="pnav-close hidden lg:flex" title="收起選單"><i data-lucide="chevrons-left" class="w-4 h-4"></i> 收起選單</button>
   </nav>
   <!-- 寬螢幕收起選單後，左邊這顆按鈕把選單打開 -->
   <button type="button" id="pnavOpen" onclick="togglePeiyaNav()" aria-label="打開選單" title="打開選單" class="pnav-open"><i data-lucide="chevron-right" class="w-[18px] h-[18px]"></i></button>
