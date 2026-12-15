@@ -64,7 +64,10 @@ window.PushSetup = (function () {
     }
     const perm = await Notification.requestPermission();
     if (perm !== "granted") {
-      notify("通知被關掉了：請到手機的「設定 → 通知 → 安心居家照護」打開後再試一次");
+      // 手機和電腦開通知的地方不一樣
+      const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      notify(mobile ? "通知被關掉了：請到手機的「設定 → 通知 → 安心居家照護」打開後再試一次"
+                    : "通知被瀏覽器擋住了：請按網址列左邊的圖示 → 通知 → 允許，再按一次這個鈴鐺");
       render();
       return;
     }
