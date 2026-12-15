@@ -11,23 +11,23 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" href="icon-192.png">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <script src="js/shared/font-size.js"></script>
+  <script src="js/shared/font-size.js?v=0405b61e"></script>
   <title>安心居家照護 · 培雅管理端</title>
-  <script src="js/vendor/lucide.min.js"></script>
-  <script src="js/vendor/chart.umd.min.js"></script>
+  <script src="js/vendor/lucide.min.js?v=531c5812"></script>
+  <script src="js/vendor/chart.umd.min.js?v=2f45291d"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="js/vendor/supabase.js"></script>
-  <script src="js/shared/escape.js"></script>
-  <script src="js/shared/icons.js"></script>
-  <script src="js/shared/demo-data.js"></script>
-  <script src="js/shared/offline-queue.js"></script>
-  <script src="js/shared/cloud-sync.js"></script>
-  <script src="js/shared/session-guard.js"></script>
-  <script src="js/shared/push.js"></script>
-  <script src="js/shared/care-model.js"></script>
-  <link rel="stylesheet" href="css/tw-main.css">
-  <link rel="stylesheet" href="css/peiya.css">
+  <script src="js/vendor/supabase.js?v=54aa9c3d"></script>
+  <script src="js/shared/escape.js?v=0ebd9d92"></script>
+  <script src="js/shared/icons.js?v=bb46f5dc"></script>
+  <script src="js/shared/demo-data.js?v=2d0d2c31"></script>
+  <script src="js/shared/offline-queue.js?v=00f3a38d"></script>
+  <script src="js/shared/cloud-sync.js?v=5e888de6"></script>
+  <script src="js/shared/session-guard.js?v=7d577d0a"></script>
+  <script src="js/shared/push.js?v=2d3c7e12"></script>
+  <script src="js/shared/care-model.js?v=4cb20a91"></script>
+  <link rel="stylesheet" href="css/tw-main.css?v=a9a39f0f">
+  <link rel="stylesheet" href="css/peiya.css?v=e304a857">
 </head>
 
 <body class="text-walnut-800 min-h-screen flex flex-col font-sans selection:bg-plum-100">
@@ -36,7 +36,7 @@
   <div class="bg-blob blob-2"></div>
 
   <!-- ================= 浮動提示 Toast ================= -->
-  <div id="saveToast" class="fixed top-24 left-1/2 -translate-x-1/2 z-[120] bg-walnut-900 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center space-x-2 text-xs font-bold transition-all duration-300 opacity-0 pointer-events-none transform -translate-y-4">
+  <div id="saveToast" style="top:6rem;z-index:120" class="fixed top-24 left-1/2 -translate-x-1/2 z-[120] bg-walnut-900 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center space-x-2 text-xs font-bold transition-all duration-300 opacity-0 pointer-events-none transform -translate-y-4">
     <i data-lucide="check-circle" class="w-4 h-4 text-plum-300"></i>
     <span id="toastMsg">已儲存</span>
   </div>
@@ -754,23 +754,23 @@
 
   <!-- ================= JavaScript 核心邏輯 ================= -->
   <!-- 培雅端的程式，依載入順序排列（後面的檔案會用到前面的） -->
-  <script src="js/peiya/core.js"></script>
-  <script src="js/peiya/side-nav.js"></script>
-  <script src="js/peiya/overview-layout.js"></script>
-  <script src="js/peiya/modal.js"></script>
-  <script src="js/peiya/overview.js"></script>
-  <script src="js/peiya/overview-vitals.js"></script>
-  <script src="js/peiya/dashboard.js"></script>
-  <script src="js/peiya/notifications.js"></script>
-  <script src="js/peiya/tasks.js"></script>
-  <script src="js/peiya/quick-adjust.js"></script>
-  <script src="js/peiya/init.js"></script>
-  <script src="js/peiya/schedule.js"></script>
-  <script src="js/peiya/settings.js"></script>
-  <script src="js/peiya/accounts.js"></script>
-  <script src="js/peiya/risks.js"></script>
-  <script src="js/peiya/ai.js"></script>
-  <script src="js/peiya/chat.js"></script>
-  <script src="js/peiya/reminders.js"></script>
+  <script src="js/peiya/core.js?v=8c3eb8ef"></script>
+  <script src="js/peiya/side-nav.js?v=e44bcfca"></script>
+  <script src="js/peiya/overview-layout.js?v=f698b1c8"></script>
+  <script src="js/peiya/modal.js?v=670aa3b4"></script>
+  <script src="js/peiya/overview.js?v=1eecfbc3"></script>
+  <script src="js/peiya/overview-vitals.js?v=0104a121"></script>
+  <script src="js/peiya/dashboard.js?v=47f4b0f2"></script>
+  <script src="js/peiya/notifications.js?v=f08762d7"></script>
+  <script src="js/peiya/tasks.js?v=bc74698d"></script>
+  <script src="js/peiya/quick-adjust.js?v=cd45b5c1"></script>
+  <script src="js/peiya/init.js?v=5780c63f"></script>
+  <script src="js/peiya/schedule.js?v=c51bc77b"></script>
+  <script src="js/peiya/settings.js?v=299f650d"></script>
+  <script src="js/peiya/accounts.js?v=90dac301"></script>
+  <script src="js/peiya/risks.js?v=4580b4ab"></script>
+  <script src="js/peiya/ai.js?v=12cc4012"></script>
+  <script src="js/peiya/chat.js?v=e59cee0a"></script>
+  <script src="js/peiya/reminders.js?v=b4fc198a"></script>
 </body>
 </html>

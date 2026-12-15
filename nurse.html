@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://gdtraptwrjsmkceulvpi.supabase.co wss://gdtraptwrjsmkceulvpi.supabase.co; frame-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <script src="js/shared/font-size.js"></script>
+  <script src="js/shared/font-size.js?v=0405b61e"></script>
   <title>安心居家照護 · 護理師端</title>
 
   <!-- PWA：讓 iOS「加入主畫面」後可用獨立模式開啟（iOS 通知功能的前提條件） -->
@@ -17,27 +17,27 @@
   <meta name="apple-mobile-web-app-title" content="安心居家照護">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" href="icon-192.png">
-  <script src="js/vendor/lucide.min.js"></script>
-  <script src="js/vendor/chart.umd.min.js"></script>
+  <script src="js/vendor/lucide.min.js?v=531c5812"></script>
+  <script src="js/vendor/chart.umd.min.js?v=2f45291d"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="js/vendor/supabase.js"></script>
-  <script src="js/shared/escape.js"></script>
-  <script src="js/shared/icons.js"></script>
-  <script src="js/shared/demo-data.js"></script>
-  <script src="js/shared/offline-queue.js"></script>
-  <script src="js/shared/cloud-sync.js"></script>
-  <script src="js/shared/session-guard.js"></script>
-  <script src="js/shared/push.js"></script>
-  <script src="js/shared/care-model.js"></script>
-  <link rel="stylesheet" href="css/tw-main.css">
-  <link rel="stylesheet" href="css/nurse.css">
+  <script src="js/vendor/supabase.js?v=54aa9c3d"></script>
+  <script src="js/shared/escape.js?v=0ebd9d92"></script>
+  <script src="js/shared/icons.js?v=bb46f5dc"></script>
+  <script src="js/shared/demo-data.js?v=2d0d2c31"></script>
+  <script src="js/shared/offline-queue.js?v=00f3a38d"></script>
+  <script src="js/shared/cloud-sync.js?v=5e888de6"></script>
+  <script src="js/shared/session-guard.js?v=7d577d0a"></script>
+  <script src="js/shared/push.js?v=2d3c7e12"></script>
+  <script src="js/shared/care-model.js?v=4cb20a91"></script>
+  <link rel="stylesheet" href="css/tw-main.css?v=a9a39f0f">
+  <link rel="stylesheet" href="css/nurse.css?v=0897bea2">
 </head>
 
 <body class="text-walnut-800 min-h-screen flex flex-col font-sans selection:bg-honey-100">
 
   <!-- ================= 浮動提示 Toast ================= -->
-  <div id="saveToast" class="fixed top-24 left-1/2 -translate-x-1/2 z-[120] bg-walnut-900 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center space-x-2 text-xs font-bold transition-all duration-300 opacity-0 pointer-events-none transform -translate-y-4">
+  <div id="saveToast" style="top:6rem;z-index:120" class="fixed top-24 left-1/2 -translate-x-1/2 z-[120] bg-walnut-900 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center space-x-2 text-xs font-bold transition-all duration-300 opacity-0 pointer-events-none transform -translate-y-4">
     <i data-lucide="check-circle" class="w-4 h-4 text-honey-300"></i>
     <span id="toastMsg">紀錄已順利儲存</span>
   </div>
@@ -1755,32 +1755,32 @@
   </div>
 
   <!-- 護理師端的程式，依載入順序排列（後面的檔案會用到前面的） -->
-  <script src="js/nurse/core.js"></script>
-  <script src="js/nurse/modal.js"></script>
-  <script src="js/nurse/care-items.js"></script>
-  <script src="js/nurse/duty-staff.js"></script>
-  <script src="js/nurse/timeline.js"></script>
-  <script src="js/nurse/load-hour.js"></script>
-  <script src="js/nurse/form-intake.js"></script>
-  <script src="js/nurse/form-body.js"></script>
-  <script src="js/nurse/save-status.js"></script>
-  <script src="js/nurse/exec-time.js"></script>
-  <script src="js/nurse/save-record.js"></script>
-  <script src="js/nurse/admin-panel.js"></script>
-  <script src="js/nurse/wounds.js"></script>
-  <script src="js/nurse/handover.js"></script>
-  <script src="js/nurse/tasks.js"></script>
-  <script src="js/nurse/shopping.js"></script>
-  <script src="js/nurse/disposals.js"></script>
-  <script src="js/nurse/monthly-table.js"></script>
-  <script src="js/nurse/preview.js"></script>
-  <script src="js/nurse/history.js"></script>
-  <script src="js/nurse/charts.js"></script>
-  <script src="js/nurse/doctor-report.js"></script>
-  <script src="js/nurse/chat.js"></script>
-  <script src="js/nurse/reminders.js"></script>
-  <script src="js/nurse/init.js"></script>
-  <script src="js/nurse/side-nav.js"></script>
-  <script src="js/nurse/dashboard.js"></script>
+  <script src="js/nurse/core.js?v=37a31189"></script>
+  <script src="js/nurse/modal.js?v=6b68459e"></script>
+  <script src="js/nurse/care-items.js?v=4a7ea1b8"></script>
+  <script src="js/nurse/duty-staff.js?v=429def61"></script>
+  <script src="js/nurse/timeline.js?v=7240859d"></script>
+  <script src="js/nurse/load-hour.js?v=ce1a20a4"></script>
+  <script src="js/nurse/form-intake.js?v=add98c24"></script>
+  <script src="js/nurse/form-body.js?v=0f65efa0"></script>
+  <script src="js/nurse/save-status.js?v=cfd27d79"></script>
+  <script src="js/nurse/exec-time.js?v=832d8056"></script>
+  <script src="js/nurse/save-record.js?v=c4e62066"></script>
+  <script src="js/nurse/admin-panel.js?v=1087bdbc"></script>
+  <script src="js/nurse/wounds.js?v=79215492"></script>
+  <script src="js/nurse/handover.js?v=88e70281"></script>
+  <script src="js/nurse/tasks.js?v=4e855a11"></script>
+  <script src="js/nurse/shopping.js?v=63365ccc"></script>
+  <script src="js/nurse/disposals.js?v=90bac221"></script>
+  <script src="js/nurse/monthly-table.js?v=1528475c"></script>
+  <script src="js/nurse/preview.js?v=65ef8738"></script>
+  <script src="js/nurse/history.js?v=dd5c4c12"></script>
+  <script src="js/nurse/charts.js?v=f9366da9"></script>
+  <script src="js/nurse/doctor-report.js?v=374f464a"></script>
+  <script src="js/nurse/chat.js?v=7d6c92f0"></script>
+  <script src="js/nurse/reminders.js?v=9fc53429"></script>
+  <script src="js/nurse/init.js?v=6b948e04"></script>
+  <script src="js/nurse/side-nav.js?v=6f69c30f"></script>
+  <script src="js/nurse/dashboard.js?v=2cad3be3"></script>
 </body>
 </html>

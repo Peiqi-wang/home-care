@@ -8,5 +8,6 @@
 - **資安**：
   - 不從外部網址載入程式（Tailwind、圖示、圖表、Supabase 都在 `js/vendor/`、`css/tw-*.css`）。
   - HTML 加了新的 Tailwind class，要跑 `npm install && npm run build` 重新產生 `css/tw-*.css`。
+  - 改了任何 css／js 檔，推送前跑 `npm run stamp`（`npm run build` 已包含），更新 HTML 裡的 `?v=` 版本號。
   - 把使用者輸入的文字放進 `innerHTML` 一律包 `escHtml()`；放進 `onclick="fn('…')"` 用 `escJsAttr()`。
   - 新增資料庫函式時，不要給 `anon`（沒登入的人）執行權限。

@@ -6,7 +6,7 @@
       （Supabase 的資料請求不經過這裡，資料一律從雲端來）
    ========================================================================== */
 
-const CACHE = 'care-shell-v3';
+const CACHE = 'care-shell-v4';
 // 程式庫都放在本站 js/vendor；外部只剩字型，也存一份，沒網路時字才不會跑掉
 const CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 

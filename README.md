@@ -102,6 +102,8 @@ HTML 加了新的 Tailwind class，或要更新圖示／圖表／Supabase 程式
 ```bash
 npm install && npm run build
 ```
+`npm run build` 最後會跑 `build/stamp-versions.js`，在 HTML 引用的 css／js 網址後面加上 `?v=內容指紋`。
+改了任何 css 或 js 都要跑一次（或只跑 `npm run stamp`），使用者才會拿到新檔、不會卡在舊版樣式。
 
 ## 資料存在哪
 登入後所有功能都存在 Supabase（說明在 `supabase/README.md`）。
