@@ -456,7 +456,7 @@ CareMasterDB.addStaffMember = function (name, phone) {
   const id = "st" + Date.now();
   const profile = { id, name, phone: (phone || "").trim(), active: true };
   CareMasterDB.staffProfiles.push(profile);
-  if (!CareMasterDB.staffList.includes(name)) CareMasterDB.staffList.push(name);
+  CareMasterDB.refreshStaffList();
   return profile;
 };
 
@@ -465,8 +465,56 @@ CareMasterDB.removeStaffMember = function (id) {
   const p = CareMasterDB.staffProfiles.find(x => x.id === id);
   if (!p) return null;
   CareMasterDB.staffProfiles = CareMasterDB.staffProfiles.filter(x => x.id !== id);
-  CareMasterDB.staffList = CareMasterDB.staffList.filter(n => n !== p.name);
+  CareMasterDB.refreshStaffList();
   return p;
+};
+
+// 下拉選單用的名單只放「在職」的人（新增、離職、復職、刪除後都要重算）
+CareMasterDB.refreshStaffList = function () {
+  CareMasterDB.staffList = (CareMasterDB.staffProfiles || []).filter(p => p.active).map(p => p.name);
+};
+
+// 某個名字現在的狀態：active 在職、inactive 離職、removed 已不在名單、"" 沒有名字
+CareMasterDB.staffStatus = function (name) {
+  name = String(name || "").trim();
+  if (!name || name === "未排班") return "";
+  const p = (CareMasterDB.staffProfiles || []).find(x => x.name === name);
+  return p ? (p.active ? "active" : "inactive") : "removed";
+};
+// 排班下拉選單裡顯示的名字（離職、已刪除的加註）
+CareMasterDB.staffLabel = function (name) {
+  const st = CareMasterDB.staffStatus(name);
+  return st === "inactive" ? `${name}（已離職）` : st === "removed" ? `${name}（已不在名單）` : name;
+};
+
+// 某人「還沒上完」的班：今天還沒結束的時段＋之後每一天
+CareMasterDB.upcomingShiftsOf = function (name) {
+  const ends = { "00-08": 8, "08-20": 20, "20-24": 24 };
+  const now = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const out = [];
+  Object.keys(CareMasterDB.scheduleByDate || {}).sort().forEach(d => {
+    if (d < today) return;
+    Object.keys(ends).forEach(k => {
+      if (CareMasterDB.scheduleByDate[d][k] !== name) return;
+      if (d === today && now.getHours() >= ends[k]) return;
+      out.push({ date: d, key: k });
+    });
+  });
+  return out;
+};
+// 把某人還沒上完的班都改成未排班（離職、刪除時用；過去的班保留姓名）
+CareMasterDB.clearUpcomingShifts = function (name) {
+  const list = CareMasterDB.upcomingShiftsOf(name);
+  const now = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  list.forEach(({ date, key }) => {
+    CareMasterDB.scheduleByDate[date][key] = "";
+    if (date === today && CareMasterDB.staffSlots && CareMasterDB.staffSlots[key]) CareMasterDB.staffSlots[key].nurse = "未排班";
+  });
+  return list;
 };
 
 /* ==========================================================================

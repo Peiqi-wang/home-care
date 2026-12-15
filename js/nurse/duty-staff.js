@@ -178,9 +178,8 @@ function renderStaffDropdown(slotKey) {
   const btn = document.getElementById(`nurseBtn-${slotKey}`);
   const slot = CareMasterDB.staffSlots[slotKey];
   if (!host || !btn || !slot) return;
-  const names = CareMasterDB.staffList.includes(slot.nurse)
-    ? CareMasterDB.staffList
-    : [slot.nurse, ...CareMasterDB.staffList];
+  // 只能選在職的人（離職、已刪除的不會出現）
+  const names = CareMasterDB.staffList.slice();
   if (!CareMasterDB.staffList.length) { showToast("護理人員名單是空的，請培雅先在「排班」新增護理師"); return; }
   host.innerHTML = names.map(n => `
     <button type="button" onclick="selectStaffDropdown('${escJsAttr(slotKey)}', '${escJsAttr(n)}')"

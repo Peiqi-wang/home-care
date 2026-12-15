@@ -948,8 +948,8 @@
       DB.staffProfiles = live.filter(r => r.role === "nurse").map(r => ({
         id: r.id, dbId: r.id, profileId: r.profile_id || null, name: rosterById[r.id].displayName, phone: r.phone || "", active: r.active
       }));
-      // 護理師共用帳號不是一個人，不放進名單（名單只有培雅在排班新增的人）
-      DB.staffList = DB.staffProfiles.map(p => p.name);
+      // 護理師共用帳號不是一個人，不放進名單（名單只有培雅在排班新增的人）；下拉選單只放在職的人
+      DB.refreshStaffList();
     }
 
     // ---- 排班：日期 → 三個時段各是誰（時段由開始時間算、姓名從名單來） ----
@@ -1039,7 +1039,12 @@
   // 今天的排班 → 頂部三個時段（培雅排的標記成鎖住）
   function applyTodaySlots() {
     const DB = CareMasterDB, s = (DB.scheduleByDate || {})[todayStr()] || {}, lock = (DB.scheduleLockByDate || {})[todayStr()] || {};
-    Object.keys(DB.staffSlots).forEach(k => { DB.staffSlots[k].nurse = s[k] || "未排班"; DB.staffSlots[k].locked = !!lock[k]; });
+    // 排到離職或已不在名單的人，當成未排班（紀錄不能用離職的人署名；護理師頁會請值班的人重選）
+    Object.keys(DB.staffSlots).forEach(k => {
+      const ok = s[k] && DB.staffStatus(s[k]) === "active";
+      DB.staffSlots[k].nurse = ok ? s[k] : "未排班";
+      DB.staffSlots[k].locked = ok && !!lock[k];
+    });
   }
   // 排班改了今天的人，頂部的值班人員也要跟著換
   function syncStaffSlotsToPage() {
@@ -1507,7 +1512,7 @@
     });
 
     // 存檔後立刻寫入雲端（不用等下一秒的自動比對）
-    ["saveSingleItem", "saveHandoverNote", "toggleTodayTask", "addTaskFromAdmin", "addTodayTaskAdmin", "saveSharedConfig",
+    ["saveSingleItem", "saveHandoverNote", "toggleTodayTask", "addTaskFromAdmin", "saveSharedConfig",
       "sendChatMessage", "sendPeiyaChatMessage", "addShoppingItem", "toggleShoppingItem", "saveScheduleForDate", "addStaffAdmin",
       "toggleStaffActive", "addNewWound", "onWoundStatusChange", "savePeiyaSupplementNote", "addAiTrainingRule", "submitPeiyaAssignment", "applyQuickAdjust", "cancelHourAssignment"].forEach(name => {
       const fn = window[name];
@@ -1548,7 +1553,7 @@
   let lastOwnWriteAt = 0;   // 這個分頁最後一次成功寫入雲端的時間（剛寫完收到的通知就是自己的，不用重抓）
   // 這個頁面要聽的資料表（護理師頁、培雅頁、培雅頁裡的護理師畫面都一樣，全部都聽）
   const LIVE_TABLES = ["care_records", "tasks", "handover_notes", "tubes", "medication_orders", "patient_config", "care_guides",
-    "shifts", "staff_roster", "shopping_items", "wounds", "wound_assessments", "team_notes", "hour_assignments", "option_lists", "chat_messages"];
+    "shifts", "staff_roster", "shopping_items", "wounds", "wound_assessments", "team_notes", "hour_assignments", "option_lists", "chat_messages", "patient_notes"];
   // 別人（或同一個帳號在別的裝置、別的分頁）改了資料，這裡即時收到
   function subscribeRealtime() {
     const pid = PID();
@@ -1600,6 +1605,10 @@
     } catch (e) { console.error(e); }
   }
   Cloud.reloadAll = () => remoteReload();
+  // 給其他共用程式（例如病人備註）用：值班護理師署名、帳號 id 換名字、記下「剛剛是自己寫的」
+  Cloud.staffNameFor = staffNameFor;
+  Cloud.nameOf = id => profileName[id] || "";
+  Cloud.markOwnWrite = () => { lastOwnWriteAt = Date.now(); };
   // 整頁重畫：頁面一打開時畫的每一塊，這裡都再畫一次
   function refreshAllViews() {
     if (PAGE === "nurse.html") {
@@ -1611,9 +1620,9 @@
         "refreshMedNameSelectors", "renderMilkPeiyaNote"]);
     } else {
       callAll(["renderShiftStatus", "renderOverviewAll", "renderRiskAlerts", "renderGlucoseAnalysis", "renderOverviewVitals", "renderAiTrainingRules",
-        "renderPeiyaChatMessages", "updatePeiyaChatBadge", "refreshOverviewStats", "refreshBellBadge", "renderAdminTasks", "renderStaffRoster",
+        "renderPeiyaChatMessages", "updatePeiyaChatBadge", "refreshOverviewStats", "refreshBellBadge", "renderStaffRoster",
         "renderWeekScheduleOverview", "renderSupplementList", "renderAssignedHours", "renderGuideAdmin", "renderIvOptions", "renderSymptomOptions",
-        "renderMedList", "renderRoutinePlan", "renderSettingBadges", "refreshOverviewLayout", "renderNewMedHours", "renderMilkNoteInput", "renderPeiyaDashboard", "loadAccounts"]);
+        "renderMedList", "renderRoutinePlan", "renderSettingBadges", "refreshOverviewLayout", "refreshPatientNotes", "renderNewMedHours", "renderMilkNoteInput", "renderPeiyaDashboard", "loadAccounts"]);
       try { if (typeof scheduleSelectedDate !== "undefined" && scheduleSelectedDate && typeof renderScheduleGrid === "function") renderScheduleGrid(scheduleSelectedDate); } catch (e) {}
     }
     try { if (window.lucide) lucide.createIcons(); } catch (e) {}

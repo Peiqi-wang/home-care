@@ -72,19 +72,52 @@ function addStaffAdmin() {
   if (CareMasterDB.staffProfiles.some(p => p.name === name)) { showToast("已有相同姓名的人員"); return; }
   CareMasterDB.addStaffMember(name, "");
   document.getElementById("newStaffName").value = "";
-  renderStaffRoster();
-  renderScheduleGrid(scheduleSelectedDate);
+  afterStaffChange();
   showToast(`已新增人員【${name}】，可於排班時選用`);
 }
 
-// 在職／離職切換：離職的人登不進來，改回在職就能再登入
+// 在職／離職切換：離職的人登不進來、不能再被排班；還沒上完的班會先問要不要改成未排班
 function toggleStaffActive(id) {
   const p = CareMasterDB.staffProfiles.find(x => x.id === id);
   if (!p) return;
-  p.active = !p.active;
+  // 改回在職：直接改
+  const apply = () => {
+    p.active = !p.active;
+    if (!p.active) CareMasterDB.clearUpcomingShifts(p.name);
+    CareMasterDB.refreshStaffList();
+    afterStaffChange();
+    const login = p.profileId ? (p.active ? "，可以再登入了" : "，他已無法登入") : "";
+    showToast(`【${p.name}】已改為${p.active ? '在職' : '離職'}${login}`);
+  };
+  if (p.active) {
+    const upcoming = CareMasterDB.upcomingShiftsOf(p.name);
+    if (upcoming.length) {
+      showAppModal({
+        icon: 'user-x', tone: 'red', title: `【${p.name}】改成離職？`,
+        body: `他還有 ${upcoming.length} 個班沒上：\n${upcomingText(upcoming)}\n\n改成離職後，這些班會變成「未排班」，請再排其他人。過去的班和紀錄會保留他的名字。`,
+        confirmLabel: '改成離職', cancelLabel: '取消',
+        onConfirm: apply
+      });
+      return;
+    }
+  }
+  apply();
+}
+
+// 還沒上的班列成文字（最多列 6 個）
+function upcomingText(list) {
+  const lines = list.slice(0, 6).map(({ date, key }) => `${date.slice(5).replace("-", "/")} ${SLOT_META[key].short}（${SLOT_LABELS[key]}）`);
+  if (list.length > 6) lines.push(`…還有 ${list.length - 6} 個`);
+  return lines.join("\n");
+}
+
+// 人員名單改了：名單、排班、本週總覽、總覽的值班都要重畫
+function afterStaffChange() {
   renderStaffRoster();
-  const login = p.profileId ? (p.active ? "，可以再登入了" : "，他已無法登入") : "";
-  showToast(`【${p.name}】已改為${p.active ? '在職' : '離職'}${login}`);
+  renderScheduleGrid(scheduleSelectedDate);
+  renderWeekScheduleOverview();
+  if (typeof renderShiftStatus === "function") renderShiftStatus();
+  if (typeof renderPeiyaDashboard === "function") renderPeiyaDashboard();
 }
 
 // 刪掉某位人員，先跳確認
@@ -93,13 +126,14 @@ function deleteStaffAdmin(id) {
   if (!p) return;
   showAppModal({
     icon: 'trash-2', tone: 'red', title: `確定刪除人員？`,
-    body: `【${p.name}】刪除後將自人員名單移除${p.profileId ? "，也不能再登入" : ""}（過去排班和照護紀錄仍會保留姓名）。之後想復職，用同一個名字重新新增即可。`,
+    body: `【${p.name}】刪除後將自人員名單移除${p.profileId ? "，也不能再登入" : ""}（過去排班和照護紀錄仍會保留姓名）。之後想復職，用同一個名字重新新增即可。` +
+      (CareMasterDB.upcomingShiftsOf(p.name).length ? `\n\n他還沒上的 ${CareMasterDB.upcomingShiftsOf(p.name).length} 個班會變成「未排班」：\n${upcomingText(CareMasterDB.upcomingShiftsOf(p.name))}` : ""),
     confirmLabel: '確定刪除', cancelLabel: '取消',
     onConfirm: () => {
+      CareMasterDB.clearUpcomingShifts(p.name);
       CareMasterDB.staffProfiles = CareMasterDB.staffProfiles.filter(x => x.id !== id);
-      CareMasterDB.staffList = CareMasterDB.staffList.filter(n => n !== p.name);
-      renderStaffRoster();
-      renderScheduleGrid(scheduleSelectedDate);
+      CareMasterDB.refreshStaffList();
+      afterStaffChange();
       showToast(`已刪除【${p.name}】`);
     }
   });
@@ -116,10 +150,11 @@ function renderScheduleGrid(dateStr) {
   const order = ["00-08", "08-20", "20-24"];
   const currentKey = getStaffSlotKeyByHour(new Date().getHours().toString().padStart(2, "0"));
   el.innerHTML = order.map(k => {
+    // 只能選在職的人；已經排了離職／已刪除的人，照樣顯示出來（加註），但不能存在今天以後的班
     const names = CareMasterDB.staffList.slice();
-    if (sched[k] && !names.includes(sched[k])) names.unshift(sched[k]);   // 已經不在名單上的人，舊排班還是要看得到
+    if (sched[k] && !names.includes(sched[k])) names.unshift(sched[k]);
     const options = `<option value="" ${sched[k] ? '' : 'selected'}>（未排班）</option>` +
-      names.map(n => `<option value="${escHtml(n)}" ${n === sched[k] ? 'selected' : ''}>${escHtml(n)}</option>`).join('');
+      names.map(n => `<option value="${escHtml(n)}" ${n === sched[k] ? 'selected' : ''}>${escHtml(CareMasterDB.staffLabel(n))}</option>`).join('');
     const isCurrent = isToday && k === currentKey;
     const meta = SLOT_META[k];
     return `
@@ -155,6 +190,11 @@ function saveScheduleForDate() {
     if (val !== old) changes.push(`${SLOT_LABELS[k]}：${old || "未排班"} → ${val || "未排班"}`);
   });
   if (changes.length === 0) { showToast("排班未變更"); return; }
+  // 今天以後的班不能排離職或已刪除的人
+  if (dateStr >= getTodayDateStr()) {
+    const bad = order.map(k => newValues[k]).find(n => n && CareMasterDB.staffStatus(n) !== "active");
+    if (bad) { showToast(`【${bad}】${CareMasterDB.staffStatus(bad) === "inactive" ? "已離職" : "已不在名單"}，請改排其他人或選「未排班」`); return; }
+  }
 
   // 真的把排班改下去
   const applyChanges = () => {
@@ -237,7 +277,7 @@ function renderWeekScheduleOverview() {
             <div class="flex items-center gap-1 text-xs ${isToday ? 'text-plum-700' : 'text-walnut-500'}">
               <i data-lucide="${SLOT_META[k].icon}" class="w-3 h-3 flex-shrink-0 ${isToday ? 'text-plum-400' : 'text-walnut-300'}"></i>
               <span class="font-bold flex-shrink-0">${SLOT_META[k].short}</span>
-              <span class="truncate">${escHtml(sched[k] || "—")}</span>
+              <span class="truncate ${sched[k] && sched[k] !== "—" && CareMasterDB.staffStatus(sched[k]) !== "active" ? "text-red-500 line-through" : ""}">${escHtml(sched[k] && sched[k] !== "—" ? CareMasterDB.staffLabel(sched[k]) : "—")}</span>
             </div>`).join('')}
         </div>
       </button>`);

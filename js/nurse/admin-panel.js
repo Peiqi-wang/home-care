@@ -35,7 +35,7 @@ function initAdminAssignPanel() {
   }
   const today = getTodayDateStr();
   const d = document.getElementById("adminTaskDate");
-  if (d) d.value = getTodayDateStr();
+  if (d) { d.value = getTodayDateStr(); d.min = getTodayDateStr(); }   // 不能選過去的日期
 }
 // 現在幾點幾分，寫紀錄時用
 function adminNowStr() {
@@ -50,6 +50,12 @@ function addTaskFromAdmin() {
   const urgent = document.getElementById("adminTaskUrgent").checked;
   const note = document.getElementById("adminTaskNote").value.trim();
   if (!title || !time) { showToast("請輸入任務內容與指定時間"); return; }
+  // 不能指定已經過去的日期、時間（今天的話容許 5 分鐘內，例如「現在去做」）
+  if (date < getTodayDateStr()) { showToast("日期已經過了，請選今天或之後"); return; }
+  if (date === getTodayDateStr()) {
+    const [hh, mm] = time.split(":").map(Number), n = new Date();
+    if (hh * 60 + mm < n.getHours() * 60 + n.getMinutes() - 5) { showToast("這個時間已經過了，請選現在之後的時間"); return; }
+  }
   CareMasterDB.todayTasks.push({ id: "t" + Date.now(), title, time, date, note, done: false, isUrgent: urgent, assignedAt: adminNowStr(), notified: false });
   ["adminTaskTitle", "adminTaskTime", "adminTaskNote"].forEach(id => { document.getElementById(id).value = ""; });
   document.getElementById("adminTaskUrgent").checked = false;

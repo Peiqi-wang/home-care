@@ -30,6 +30,7 @@ js/
     tailwind-theme.js 顏色、字型這些共用設定（產生 Tailwind 時用）
     escape.js         把使用者輸入的文字變成純文字，防止被當程式執行
     session-guard.js  閒置 30 分鐘自動登出（護理師、培雅不登出）、防止別的網站把頁面嵌進去
+    patient-notes.js  總覽的「病人備註」卡片（培雅頁、護理師頁共用）
   vendor/         圖示、圖表、Supabase 的程式自己存一份（npm run vendor 產生）
   nurse/          護理師頁，依功能拆成一個一個檔案
   peiya/          培雅頁，同上
@@ -81,7 +82,6 @@ manifest.json     加到手機桌面用的設定
 | `overview-vitals.js` | 總覽頁的生命徵象圖 |
 | `dashboard.js` | 首頁儀表板、補充資訊 |
 | `notifications.js` | 通知、鈴鐺 |
-| `tasks.js` | 今日待辦 |
 | `quick-adjust.js` | 快速調整水量、牛奶量 |
 | `init.js` | 頁面打開時的初始化 |
 | `schedule.js` | 排班、護理人員名單 |

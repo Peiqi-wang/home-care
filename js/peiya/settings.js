@@ -382,6 +382,11 @@ function saveProfileBasics() {
     careLevel: document.getElementById("pfCareLevel").value.trim(),
     nextVisitAt: fromLocalInput(document.getElementById("pfNextVisit").value)
   };
+  // 返診時間改了的話不能填已經過去的時間（沒改就照舊，不擋）
+  if (f.nextVisitAt && f.nextVisitAt !== (CareMasterDB.patient || {}).nextVisitAt && new Date(f.nextVisitAt) < new Date()) {
+    showToast("返診時間已經過了，請填之後的時間（沒有就清空）");
+    return;
+  }
   profileSave(c => c.updatePatient(f), () => Object.assign(CareMasterDB.patient, f), "已儲存病人資料");
 }
 // 病人資料、牛奶備註、選項的小標籤

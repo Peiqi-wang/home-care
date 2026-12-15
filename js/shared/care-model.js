@@ -316,11 +316,17 @@
     refreshDisposals();
     const today = ymd(new Date());
     const out = [];
+    const md = v => (v ? String(v).slice(5).replace("-", "/") : "");
     (DB().disposals || []).filter(d => typeof d.daysLeft === "number" && d.daysLeft <= 2).sort((a, b) => a.daysLeft - b.daysLeft)
-      .forEach(d => out.push({ kind: "disposal", icon: "calendar-clock", tone: d.daysLeft < 0 ? "red" : "amber", text: `${d.name}${d.verb || "更換"}`, right: daysText(d) }));
+      .forEach(d => out.push({ kind: "disposal", icon: "calendar-clock", tone: d.daysLeft < 0 ? "red" : "amber",
+        text: `${d.name}${d.verb || "更換"}`, sub: [d.lastDate ? `上次 ${md(d.lastDate)}` : "", d.cycle || ""].filter(Boolean).join("・"), right: daysText(d) }));
     (DB().todayTasks || []).filter(t => !t.done && (t.date || today) === today)
-      .forEach(t => out.push({ kind: "task", icon: "clipboard-list", tone: "plum", text: `培雅交辦：${t.title}`, right: t.time || "" }));
-    openWounds().forEach(w => out.push({ kind: "wound", icon: "bandage", tone: "rose", text: `${w.location}傷口未癒合`, right: "" }));
+      .forEach(t => out.push({ kind: "task", icon: "clipboard-list", tone: "plum", text: t.title, sub: "培雅交辦・今天要完成", right: t.time || "今天" }));
+    openWounds().forEach(w => {
+      const last = (w.history || [])[0];
+      out.push({ kind: "wound", icon: "bandage", tone: "rose", text: `${w.location}傷口`,
+        sub: [w.createdDate ? `發現 ${md(w.createdDate)}` : "", last ? `上次換藥 ${md(last.date)}` : "還沒有換藥紀錄"].filter(Boolean).join("・"), right: "未癒合" });
+    });
     return out;
   }
 
@@ -463,7 +469,9 @@
     setText(px + "Tubes", currentTubes().map(d => d.name).join("、") || "無");
     const w = openWounds();
     setText(px + "Wounds", w.length ? w.map(x => x.location).join("、") + "（未癒合）" : "無");
-    setText(px + "NextVisit", p.nextVisitAt ? fmtDateTime(p.nextVisitAt) : "尚未安排");
+    // 返診時間已經過了：提醒培雅更新
+    const past = p.nextVisitAt && new Date(p.nextVisitAt) < new Date();
+    setText(px + "NextVisit", p.nextVisitAt ? fmtDateTime(p.nextVisitAt) + (past ? "（已過，請更新）" : "") : "尚未安排");
   }
 
   function renderDecisionNode(px) {
@@ -479,17 +487,14 @@
       </ul>` : ""}`;
   }
 
-  // 「和培雅／值班護理師討論」：打開聊天室，把決策節點的內容先帶進輸入框（自己可以改完再送出）
+  // 「和培雅／護理師討論」：只打開聊天室，不帶入任何文字
   function discussDecision(px) {
     const nurse = px === "dash";
     const drawer = $(nurse ? "chatDrawer" : "peiyaChatDrawer");
     const toggle = window[nurse ? "toggleChatDrawer" : "togglePeiyaChatDrawer"];
     if (drawer && drawer.classList.contains("hidden") && typeof toggle === "function") toggle();
     const input = $(nurse ? "chatInput" : "peiyaChatInput");
-    if (!input) return;
-    const n = decisionNode();
-    if (n.active && !input.value.trim()) input.value = `【健康判斷】${n.reason}請幫忙留意，有狀況再回報。`;
-    input.focus();
+    if (input) input.focus();
   }
 
   function renderRiskSummary(px) {
@@ -518,13 +523,39 @@
     const al = $(px + "AlertList");
     if (!al) return;
     const list = keyAlerts();
-    const tone = { red: ["text-red-500", "text-red-500"], amber: ["text-amber-500", "text-amber-600"], plum: ["text-plum-500", "text-walnut-400"], rose: ["text-rose-500", "text-walnut-400"] };
-    al.innerHTML = list.length ? list.slice(0, 4).map(a => `
-      <li class="flex items-center gap-2 ${onClickFor ? "cursor-pointer hover:bg-walnut-50 rounded-lg -mx-1 px-1 py-0.5" : ""}" ${onClickFor ? `onclick="${onClickFor(a)}"` : ""}>
-        ${icon(a.icon, `w-4 h-4 flex-shrink-0 ${tone[a.tone][0]}`)}
-        <span class="flex-1 min-w-0 truncate font-semibold text-walnut-800">${esc(a.text)}</span>
-        <span class="text-xs font-mono font-bold flex-shrink-0 ${tone[a.tone][1]}">${esc(a.right)}</span>
-      </li>`).join("") : `<li class="text-walnut-400">目前沒有需要注意的提醒</li>`;
+    // 每種顏色：[底色和框, 圖示底色, 右邊標籤]
+    const tone = {
+      red: ["bg-red-50/70 border-red-100", "bg-red-100 text-red-600", "bg-red-100 text-red-700"],
+      amber: ["bg-amber-50/70 border-amber-100", "bg-amber-100 text-amber-600", "bg-amber-100 text-amber-700"],
+      plum: ["bg-plum-50/70 border-plum-100", "bg-plum-100 text-plum-600", "bg-plum-100 text-plum-700"],
+      rose: ["bg-rose-50/60 border-rose-100", "bg-rose-100 text-rose-600", "bg-rose-100 text-rose-700"]
+    };
+    // 上面一排小計：逾期幾項、快到期幾項、交辦幾項、傷口幾處
+    const count = f => list.filter(f).length;
+    const chips = [
+      [count(a => a.tone === "red"), "逾期", "bg-red-100 text-red-700"],
+      [count(a => a.kind === "disposal" && a.tone === "amber"), "快到期", "bg-amber-100 text-amber-700"],
+      [count(a => a.kind === "task"), "交辦", "bg-plum-100 text-plum-700"],
+      [count(a => a.kind === "wound"), "傷口", "bg-rose-100 text-rose-700"]
+    ].filter(c => c[0]);
+    const head = $(px + "AlertChips");
+    if (head) head.innerHTML = chips.map(([n, t, c]) => `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${c}">${t} ${n}</span>`).join("");
+    const MAX = 5;
+    al.innerHTML = list.length ? list.slice(0, MAX).map(a => `
+      <li class="flex items-center gap-3 rounded-xl border px-3 py-2 ${tone[a.tone][0]} ${onClickFor ? "cursor-pointer hover:brightness-[.98] transition" : ""}" ${onClickFor ? `onclick="${onClickFor(a)}"` : ""}>
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${tone[a.tone][1]}">${icon(a.icon, "w-4 h-4")}</span>
+        <span class="flex-1 min-w-0">
+          <span class="block truncate text-sm font-bold text-walnut-800">${esc(a.text)}</span>
+          ${a.sub ? `<span class="block truncate text-xs text-walnut-500">${esc(a.sub)}</span>` : ""}
+        </span>
+        <span class="text-xs font-bold px-2 py-1 rounded-lg whitespace-nowrap flex-shrink-0 ${tone[a.tone][2]}">${esc(a.right)}</span>
+      </li>`).join("") + (list.length > MAX ? `<li class="text-xs text-walnut-400 text-center">還有 ${list.length - MAX} 項</li>` : "")
+      : `<li class="flex flex-col items-center justify-center text-center py-8 text-walnut-400">
+          <span class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center mb-2">${icon("check", "w-6 h-6")}</span>
+          <span class="text-sm font-bold text-emerald-600">目前沒有需要注意的提醒</span>
+          <span class="text-xs mt-0.5">管路、交辦、傷口都沒有待處理的事</span>
+        </li>`;
+    if (window.lucide) lucide.createIcons();
   }
 
   // 畫面上所有寫「病人名字」的地方（class="js-patient-name"）
