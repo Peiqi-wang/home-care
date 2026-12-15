@@ -5,6 +5,7 @@
  * 順序存在 CareMasterDB.overviewLayout（登入後存資料庫 option_lists 的 overviewLayout，換裝置也一樣）。
  */
 const OverviewLayout = (() => {
+  const LAYOUT_VER = "v2";   // 預設順序大改時換版本號，之前存的舊順序就不套用（例如病人資料移到最前面）
   const HOLD_MS = 800;       // 按住多久進入編輯
   const MOVE_CANCEL = 10;    // 按住時手指移動超過幾 px 就當成捲動，不進入編輯
   let editing = false, holdTimer = null, holdStart = null, drag = null, defaultOrder = [];
@@ -13,6 +14,10 @@ const OverviewLayout = (() => {
   const cards = () => [...grid().querySelectorAll(":scope > .ov-card")];
   const currentOrder = () => cards().map(c => c.dataset.card);
 
+  // 存好的順序要是這一版的才算數（第一格是版本號）
+  function savedOrder(saved) {
+    return Array.isArray(saved) && saved[0] === LAYOUT_VER ? saved.slice(1) : null;
+  }
   // 照存好的順序排卡片（沒列到的新卡片放最後）
   function apply(order) {
     const g = grid();
@@ -23,7 +28,7 @@ const OverviewLayout = (() => {
   }
   // 存順序（只有培雅能改；示範模式只在這次畫面有效）
   function save() {
-    CareMasterDB.overviewLayout = currentOrder();
+    CareMasterDB.overviewLayout = [LAYOUT_VER].concat(currentOrder());
     if (typeof saveSharedConfig === "function") saveSharedConfig();
   }
 
@@ -98,7 +103,7 @@ const OverviewLayout = (() => {
     if (!g || g.dataset.ready) return;
     g.dataset.ready = "1";
     defaultOrder = currentOrder();
-    apply(CareMasterDB.overviewLayout);
+    apply(savedOrder(CareMasterDB.overviewLayout));
     g.addEventListener("pointerdown", onDown);
     window.addEventListener("pointermove", onMove, { passive: false });
     window.addEventListener("pointerup", onUp);
@@ -111,7 +116,7 @@ const OverviewLayout = (() => {
     document.addEventListener("keydown", e => { if (e.key === "Escape" && editing) done(); });
   }
   // 別的裝置改了順序（資料庫同步回來）就重排
-  function refresh() { if (grid() && !editing && !drag) apply(CareMasterDB.overviewLayout); }
+  function refresh() { if (grid() && !editing && !drag) apply(savedOrder(CareMasterDB.overviewLayout) || defaultOrder); }
 
   window.refreshOverviewLayout = refresh;
   document.addEventListener("DOMContentLoaded", init);

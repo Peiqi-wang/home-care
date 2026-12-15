@@ -18,10 +18,10 @@
   <script src="js/shared/icons.js?v=bb46f5dc"></script>
   <script src="js/shared/demo-data.js?v=2d0d2c31"></script>
   <script src="js/shared/offline-queue.js?v=00f3a38d"></script>
-  <script src="js/shared/cloud-sync.js?v=5e888de6"></script>
+  <script src="js/shared/cloud-sync.js?v=eca81ac8"></script>
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
   <script src="js/shared/care-model.js?v=4cb20a91"></script>
-  <link rel="stylesheet" href="css/tw-family.css?v=d6e3a5c1">
+  <link rel="stylesheet" href="css/tw-family.css?v=05cc273a">
   <link rel="stylesheet" href="css/family.css?v=edbe24a1">
 </head>
 <body class="min-h-screen text-walnut-800">
@@ -88,12 +88,12 @@
         <div id="familyRangePicker"></div>
       </div>
       <div id="metricTabs" class="flex flex-wrap gap-1.5"></div>
-      <div class="grid lg:grid-cols-[1.6fr_1fr] gap-5">
-        <div>
+      <div class="grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-5">
+        <div class="min-w-0">
           <p class="text-xs text-walnut-400 mb-2" id="trendNote"></p>
           <div class="h-64 sm:h-72"><canvas id="trendChart"></canvas></div>
         </div>
-        <div class="lg:border-l lg:border-walnut-100 lg:pl-5">
+        <div class="min-w-0 lg:border-l lg:border-walnut-100 lg:pl-5">
           <p class="text-sm font-bold text-walnut-700 mb-2">每天的進出量 <span class="text-xs font-normal text-walnut-400">（c.c.）</span></p>
           <div class="h-64 sm:h-72"><canvas id="ioChart"></canvas></div>
         </div>

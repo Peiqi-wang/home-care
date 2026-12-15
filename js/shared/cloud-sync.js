@@ -330,6 +330,8 @@
       q(sb.from("tubes").select("*").eq("patient_id", pid).order("inserted_on")),
       q(sb.from("medication_orders").select("*").eq("patient_id", pid).eq("active", true).order("created_at"))
     ]);
+    // 資料可能比網頁其他程式（care-model.js 等）還早回來，等網頁程式都載入完再整理
+    await domReady;
     const DB = CareMasterDB;
 
     // ---- 病人、人員 ----
@@ -1409,6 +1411,7 @@
       soft(Cloud.sb.rpc("family_vitals", { pid, days: FAMILY_DAYS })),
       soft(Cloud.sb.rpc("family_io", { pid, days: FAMILY_DAYS }))
     ]);
+    await domReady;   // 等網頁其他程式載入完再整理
     CareMasterDB.familyVitals = (vit || []).map(r => ({ at: r.measured_at, bt: r.bt, hr: r.hr, rr: r.rr, spo2: r.spo2, sbp: r.sbp, dbp: r.dbp, glucose: r.glucose }));
     CareMasterDB.familyIo = (io || []).map(r => ({ at: r.occurred_at, kind: r.kind, ml: Number(r.amount_ml) || 0 }));
     CareMasterDB.familyLoadedAt = new Date().toISOString();
