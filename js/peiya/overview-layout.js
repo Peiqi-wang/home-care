@@ -52,21 +52,27 @@ const OverviewLayout = (() => {
     if (editing) return startDrag(e, card);
     holdStart = { x: e.clientX, y: e.clientY };
     clearTimeout(holdTimer);
-    holdTimer = setTimeout(() => { holdTimer = null; setEditing(true); }, HOLD_MS);
+    // 時間到還按著：進入編輯，而且手不用放開就能直接拖這張
+    holdTimer = setTimeout(() => { holdTimer = null; setEditing(true); startDrag(e, card); }, HOLD_MS);
   }
   function cancelHold() { clearTimeout(holdTimer); holdTimer = null; holdStart = null; }
 
   // 拖曳：手指／滑鼠經過別張卡片，就把拿著的卡片移到那張的前面或後面
   function startDrag(e, card) {
-    e.preventDefault();
-    drag = { card, id: e.pointerId };
+    if (e.cancelable) e.preventDefault();
+    drag = { card, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
     card.classList.add("ov-dragging");
     try { card.setPointerCapture(e.pointerId); } catch (err) { /* 舊瀏覽器沒有也沒關係 */ }
   }
   function onMove(e) {
     if (holdTimer && holdStart && Math.hypot(e.clientX - holdStart.x, e.clientY - holdStart.y) > MOVE_CANCEL) cancelHold();
     if (!drag || e.pointerId !== drag.id) return;
+    // 滑鼠沒按著就不是在拖（例如在視窗外放開），單純移動滑鼠不會動到卡片
+    if (e.pointerType === "mouse" && !(e.buttons & 1)) return onUp();
     e.preventDefault();
+    // 要真的拖開一小段才開始換位置，避免手抖就跑掉
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    drag.moved = true;
     drag.card.style.pointerEvents = "none";
     const under = document.elementFromPoint(e.clientX, e.clientY);
     drag.card.style.pointerEvents = "";
@@ -99,6 +105,7 @@ const OverviewLayout = (() => {
     window.addEventListener("pointercancel", onUp);
     window.addEventListener("scroll", () => { if (holdTimer) cancelHold(); }, { passive: true });
     // 編輯時不要跳出長按選單、不要點到卡片裡的按鈕
+    g.addEventListener("dragstart", e => { if (editing || holdTimer) e.preventDefault(); });
     g.addEventListener("contextmenu", e => { if (editing || holdTimer) e.preventDefault(); });
     g.addEventListener("click", e => { if (editing) { e.preventDefault(); e.stopPropagation(); } }, true);
     document.addEventListener("keydown", e => { if (e.key === "Escape" && editing) done(); });
