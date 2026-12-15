@@ -77,6 +77,7 @@ manifest.json     加到手機桌面用的設定
 | `side-nav.js` | 左側選單：貼齊狀態列、寬螢幕可收起 |
 | `modal.js` | 共用彈窗 |
 | `overview.js` | 總覽頁 |
+| `overview-layout.js` | 總覽卡片按住拖曳排順序、存檔 |
 | `overview-vitals.js` | 總覽頁的生命徵象圖 |
 | `dashboard.js` | 首頁儀表板、補充資訊 |
 | `notifications.js` | 通知、鈴鐺 |

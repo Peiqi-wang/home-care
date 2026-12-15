@@ -96,3 +96,12 @@ body { background-color: #F5F6FC; background-image: radial-gradient(circle at 10
 .hour-pick > button[aria-pressed="true"] { background: rgb(76 82 158); border-color: rgb(76 82 158); color: #fff; }
 @media (max-width: 640px) { .hour-pick { grid-template-columns: repeat(6, minmax(0, 1fr)); } .hour-pick > .hp-lbl { grid-column: 1 / -1; } }
 .set-body > button { align-self: flex-start; }
+
+/* ===== 總覽：按住卡片進入編輯、拖曳排順序（js/peiya/overview-layout.js）===== */
+.ov-card { -webkit-touch-callout: none; }
+.ov-editing .ov-card { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; outline: 2px dashed #B9A6EE; outline-offset: 3px; animation: ovWiggle 0.32s ease-in-out infinite alternate; }
+.ov-editing .ov-card:nth-child(2n) { animation-delay: .16s; }
+.ov-editing .ov-card * { pointer-events: none; }
+.ov-editing .ov-card.ov-dragging { cursor: grabbing; animation: none; opacity: .75; transform: scale(.97); outline: 3px solid #7C5CE0; box-shadow: 0 24px 48px -16px rgba(60,40,140,.45); z-index: 5; }
+@keyframes ovWiggle { from { transform: rotate(-0.35deg); } to { transform: rotate(0.35deg); } }
+@media (prefers-reduced-motion: reduce) { .ov-editing .ov-card { animation: none; } }

@@ -1010,6 +1010,8 @@
       });
       const plan = opts.find(o => o.list_key === "regularPlan");
       if (plan && plan.items && !Array.isArray(plan.items)) { DB.regularPlan = plan.items; applyRegularPlan(plan.items); }
+      const lay = opts.find(o => o.list_key === "overviewLayout");
+      DB.overviewLayout = lay && Array.isArray(lay.items) ? lay.items : null;
     }
 
     // ---- 傷口與每次塗藥紀錄（新的在前面） ----
@@ -1058,6 +1060,7 @@
     snap.shop = {}; (DB.shoppingList || []).forEach(s => { if (s.dbId) snap.shop[s.id] = shopKey(s); });
     snap.options = {}; Object.keys(OPTION_LISTS).forEach(k => { snap.options[k] = JSON.stringify(DB[OPTION_LISTS[k]] || []); });
     snap.options.regularPlan = JSON.stringify(DB.regularPlan || null);
+    snap.options.overviewLayout = JSON.stringify(DB.overviewLayout || null);
     snap.peiyaMeds = {}; (DB.peiyaMedications || []).forEach(m => { if (isUuid(m.dbId)) snap.peiyaMeds[m.dbId] = peiyaMedKey(m); });
     snap.supPhone = DB.supervisorPhone || "";
     snap.wounds = {}; (DB.wounds || []).forEach(w => { if (w.dbId) snap.wounds[w.id] = woundKey(w); });
@@ -1349,6 +1352,14 @@
       const ok = await guarded(label, () => q(Cloud.sb.from("option_lists").upsert({ patient_id: PID(), list_key: key, items: JSON.parse(now) })));
       if (ok) snap.options[key] = now;
     }
+    // 培雅總覽卡片的順序（培雅自己拖曳排的）
+    if (Cloud.me.role === "admin" && CareMasterDB.overviewLayout) {
+      const now = JSON.stringify(CareMasterDB.overviewLayout);
+      if (snap.options.overviewLayout !== now) {
+        const ok = await guarded("總覽順序", () => q(Cloud.sb.from("option_lists").upsert({ patient_id: PID(), list_key: "overviewLayout", items: CareMasterDB.overviewLayout })));
+        if (ok) snap.options.overviewLayout = now;
+      }
+    }
     // 常規水量、牛奶時段：培雅在後台設定改
     if (Cloud.me.role === "admin" && CareMasterDB.regularPlan) {
       const now = JSON.stringify(CareMasterDB.regularPlan);
@@ -1599,7 +1610,7 @@
       callAll(["renderShiftStatus", "renderOverviewAll", "renderRiskAlerts", "renderGlucoseAnalysis", "renderOverviewVitals", "renderAiTrainingRules",
         "renderPeiyaChatMessages", "updatePeiyaChatBadge", "refreshOverviewStats", "refreshBellBadge", "renderAdminTasks", "renderStaffRoster",
         "renderWeekScheduleOverview", "renderSupplementList", "renderAssignedHours", "renderGuideAdmin", "renderIvOptions", "renderSymptomOptions",
-        "renderMedList", "renderRoutinePlan", "renderSettingBadges", "renderNewMedHours", "renderMilkNoteInput", "renderPeiyaDashboard", "loadAccounts"]);
+        "renderMedList", "renderRoutinePlan", "renderSettingBadges", "refreshOverviewLayout", "renderNewMedHours", "renderMilkNoteInput", "renderPeiyaDashboard", "loadAccounts"]);
       try { if (typeof scheduleSelectedDate !== "undefined" && scheduleSelectedDate && typeof renderScheduleGrid === "function") renderScheduleGrid(scheduleSelectedDate); } catch (e) {}
     }
     try { if (window.lucide) lucide.createIcons(); } catch (e) {}
