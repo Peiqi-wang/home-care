@@ -267,15 +267,47 @@
     return { risks: out, score, label };
   }
 
-  // ---------- AI 決策節點：中高以上的風險有兩項以上才算進入決策節點 ----------
+  // ---------- AI 健康判斷：看近 3 天的生理數據有沒有超出範圍，加上中高以上的風險，列出該注意什麼、該做什麼 ----------
+  // 每種風險對應的照護建議（示意，不是醫療診斷）
+  const RISK_ADVICE = {
+    uti: "觀察尿液顏色、混濁、異味，每班量體溫",
+    wound: "每 2 小時翻身減壓，依時換藥並記錄傷口大小",
+    dehydration: "記錄每次喝水量，入量少於出量時增加水分",
+    glucose: "依醫囑監測血糖，連續偏高通知醫師",
+    nutrition: "記錄每餐牛奶量，持續偏少諮詢營養師"
+  };
+  // 生理數據的提醒範圍：[欄位, 名稱, 單位, 偏高, 偏低, 偏高時的建議, 偏低時的建議]
+  const VITAL_LIMITS = [
+    ["bt", "體溫", "°C", 38, 35.5, "發燒：每 4 小時複量體溫，留意感染來源", "體溫偏低：保暖後 1 小時複量"],
+    ["pulse", "心率", "次/分", 100, 50, "心跳偏快：休息後複量，留意發燒、脫水", "心跳偏慢：複量並留意意識狀況"],
+    ["resp", "呼吸", "次/分", 24, 10, "呼吸偏快：留意痰液、血氧，必要時抽痰", "呼吸偏慢：留意意識狀況"],
+    ["spo2", "血氧", "%", null, 94, "", "血氧偏低：調整姿勢、抽痰後複量，持續偏低通知醫師"],
+    ["bpSystolic", "收縮壓", "mmHg", 160, 90, "血壓偏高：休息 15 分鐘後複量", "血壓偏低：留意頭暈、入量是否不足"],
+    ["sugar", "血糖", "mg/dL", 200, 70, "血糖過高：依醫囑處理並通知醫師", "血糖過低：依低血糖處置並 15 分鐘後複測"]
+  ];
+  function vitalFlags() {
+    const days = lastDays(3, 0);
+    const out = [];
+    VITAL_LIMITS.forEach(([k, name, unit, hi, lo, hiTip, loTip]) => {
+      const vals = days.map(d => d[k]).filter(v => typeof v === "number" && !isNaN(v));
+      if (!vals.length) return;
+      const max = Math.max(...vals), min = Math.min(...vals);
+      if (hi != null && max >= hi) out.push({ text: `${name}偏高（${Math.round(max * 10) / 10} ${unit}）`, tip: hiTip });
+      else if (lo != null && min < lo) out.push({ text: `${name}偏低（${Math.round(min * 10) / 10} ${unit}）`, tip: loTip });
+    });
+    return out;
+  }
   function decisionNode() {
+    const flags = vitalFlags();
     const r = risks(0).risks.filter(x => x.level === "高" || x.level === "中高");
-    const name = (DB().patient && DB().patient.name) || "病人";
-    if (r.length < 2) return { active: false, title: "目前沒有需要決策的節點", reason: r.length ? `${r[0].name}（${r[0].why}），持續觀察即可。` : "各項風險都在可觀察範圍內。", suggestions: [] };
+    if (!flags.length && !r.length) return { active: false, title: "近 3 天生理數據穩定", reason: "體溫、心率、呼吸、血氧、血壓、血糖都在一般範圍內，持續照常紀錄即可。", suggestions: [] };
+    const parts = flags.map(f => f.text).concat(r.map(x => `${x.name.replace(/風險$/, "")}（${x.why}）`));
+    const suggestions = flags.map(f => f.tip).concat(r.map(x => RISK_ADVICE[x.key]).filter(Boolean));
     return {
-      active: true, title: "目前進入重要決策節點",
-      reason: `${r.map(x => `${x.name.replace(/風險$/, "")}（${x.why}）`).join("、")}，需與家屬討論後續照護方向。`,
-      suggestions: [`確認${name}原始意願`, "啟動家庭共享討論", "評估舒適照護方案", `通知照護主管${supervisorName()}`.trim()]
+      active: true,
+      title: flags.length ? "生理數據有異常，需要留意" : "有中高以上的生病風險，需要留意",
+      reason: `${parts.join("、")}。`,
+      suggestions: [...new Set(suggestions)].slice(0, 5)
     };
   }
 
@@ -441,7 +473,7 @@
     box.innerHTML = `
       <p class="text-lg font-extrabold ${n.active ? "text-rose-600" : "text-emerald-600"}">${esc(n.title)}</p>
       <p class="text-xs text-walnut-700 mt-2 leading-relaxed">${esc(n.reason)}</p>
-      ${n.suggestions.length ? `<p class="text-xs font-bold text-rose-600 mt-3">系統建議：</p>
+      ${n.suggestions.length ? `<p class="text-xs font-bold text-rose-600 mt-3">建議怎麼做：</p>
       <ul class="mt-1.5 space-y-1.5 text-xs text-walnut-700 font-semibold">
         ${n.suggestions.map(s => `<li class="flex items-center gap-1.5">${icon("circle-check", "w-4 h-4 text-emerald-500 flex-shrink-0")}${esc(s)}</li>`).join("")}
       </ul>` : ""}`;
@@ -456,7 +488,7 @@
     const input = $(nurse ? "chatInput" : "peiyaChatInput");
     if (!input) return;
     const n = decisionNode();
-    if (n.active && !input.value.trim()) input.value = `【決策討論】${n.reason}請問接下來要怎麼安排？`;
+    if (n.active && !input.value.trim()) input.value = `【健康判斷】${n.reason}請幫忙留意，有狀況再回報。`;
     input.focus();
   }
 
