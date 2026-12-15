@@ -26,7 +26,7 @@
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
   <script src="js/shared/push.js?v=2d3c7e12"></script>
   <script src="js/shared/care-model.js?v=e8a24539"></script>
-  <link rel="stylesheet" href="css/tw-main.css?v=a26cc86c">
+  <link rel="stylesheet" href="css/tw-main.css?v=32e36edf">
   <link rel="stylesheet" href="css/peiya.css?v=e304a857">
 </head>
 
@@ -720,27 +720,27 @@
     <span> 護理師通訊</span>
   </button>
 
-  <div id="peiyaChatDrawer" class="fixed bottom-20 right-6 z-50 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-walnut-200 overflow-hidden hidden flex-col">
+  <div id="peiyaChatDrawer" class="fixed bottom-20 left-3 right-3 sm:left-auto sm:right-6 z-[110] sm:w-96 max-h-[calc(100dvh-6rem)] bg-white rounded-2xl shadow-2xl border border-walnut-200 overflow-hidden flex hidden flex-col">
     <div class="bg-plum-600 text-white p-3.5 flex justify-between items-center">
-      <div class="flex items-center space-x-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-        <span class="whitespace-nowrap text-xs font-bold">護理師聊天室 <span class="font-normal opacity-80">・現在值班 <span id="chatNurseNameLabel">—</span></span></span>
+      <div class="flex items-center space-x-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 flex-shrink-0"></span>
+        <span class="truncate text-xs font-bold">護理師聊天室 <span class="font-normal opacity-80">・現在值班 <span id="chatNurseNameLabel">—</span></span></span>
       </div>
-      <button onclick="togglePeiyaChatDrawer()" class="text-white hover:opacity-80"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <button onclick="togglePeiyaChatDrawer()" class="text-white hover:opacity-80 flex-shrink-0 p-1" aria-label="關閉聊天室"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
-    <div class="p-3 bg-walnut-50 h-56 overflow-y-auto space-y-2 text-xs" id="peiyaChatMsgContainer"></div>
+    <div class="p-3 bg-walnut-50 h-56 min-h-0 flex-1 overflow-y-auto space-y-2 text-xs" id="peiyaChatMsgContainer"></div>
     <div class="p-2.5 border-t bg-white">
       <p class="text-xs font-bold text-walnut-400 mb-1.5 px-0.5">快速調整並同步至護理師頁面：</p>
-      <div class="grid grid-cols-5 gap-1.5 mb-2.5">
-        <button onclick="openQuickAdjust('water')" class="text-xs font-bold bg-honey-50 text-honey-700 border border-honey-200 rounded-lg py-1.5 hover:bg-honey-100"><i data-lucide="droplet" class="w-4 h-4 inline-block align-[-3px]"></i> 水</button>
-        <button onclick="openQuickAdjust('milk')" class="text-xs font-bold bg-honey-50 text-honey-700 border border-honey-200 rounded-lg py-1.5 hover:bg-honey-100"><i data-lucide="milk" class="w-4 h-4 inline-block align-[-3px]"></i> 牛奶</button>
-        <button onclick="openQuickAdjust('iv')" class="text-xs font-bold bg-honey-50 text-honey-700 border border-honey-200 rounded-lg py-1.5 hover:bg-honey-100"><i data-lucide="syringe" class="w-4 h-4 inline-block align-[-3px]"></i> IVF</button>
-        <button onclick="openQuickAdjust('med')" class="text-xs font-bold bg-honey-50 text-honey-700 border border-honey-200 rounded-lg py-1.5 hover:bg-honey-100"><i data-lucide="pill" class="w-4 h-4 inline-block align-[-3px]"></i> 藥物</button>
-        <button onclick="openQuickAdjust('other')" class="text-xs font-bold bg-honey-50 text-honey-700 border border-honey-200 rounded-lg py-1.5 hover:bg-honey-100"><i data-lucide="notebook-pen" class="w-4 h-4 inline-block align-[-3px]"></i> 其他</button>
+      <div class="flex flex-wrap gap-1.5 mb-2.5">
+        <button onclick="openQuickAdjust('water')" class="flex-1 min-w-[3.75rem] whitespace-nowrap px-1.5 text-xs font-bold bg-honey-50 text-honey-700 border border-honey-200 rounded-lg py-1.5 hover:bg-honey-100"><i data-lucide="droplet" class="w-4 h-4 inline-block align-[-3px]"></i> 水</button>
+        <button onclick="openQuickAdjust('milk')" class="flex-1 min-w-[3.75rem] whitespace-nowrap px-1.5 text-xs font-bold bg-honey-50 text-honey-700 border border-honey-200 rounded-lg py-1.5 hover:bg-honey-100"><i data-lucide="milk" class="w-4 h-4 inline-block align-[-3px]"></i> 牛奶</button>
+        <button onclick="openQuickAdjust('iv')" class="flex-1 min-w-[3.75rem] whitespace-nowrap px-1.5 text-xs font-bold bg-honey-50 text-honey-700 border border-honey-200 rounded-lg py-1.5 hover:bg-honey-100"><i data-lucide="syringe" class="w-4 h-4 inline-block align-[-3px]"></i> IVF</button>
+        <button onclick="openQuickAdjust('med')" class="flex-1 min-w-[3.75rem] whitespace-nowrap px-1.5 text-xs font-bold bg-honey-50 text-honey-700 border border-honey-200 rounded-lg py-1.5 hover:bg-honey-100"><i data-lucide="pill" class="w-4 h-4 inline-block align-[-3px]"></i> 藥物</button>
+        <button onclick="openQuickAdjust('other')" class="flex-1 min-w-[3.75rem] whitespace-nowrap px-1.5 text-xs font-bold bg-honey-50 text-honey-700 border border-honey-200 rounded-lg py-1.5 hover:bg-honey-100"><i data-lucide="notebook-pen" class="w-4 h-4 inline-block align-[-3px]"></i> 其他</button>
       </div>
       <div class="flex items-center space-x-2">
-        <input type="text" id="peiyaChatInput" placeholder="回覆護理師的緊急訊息..." class="flex-1 text-xs p-2 bg-walnut-100 rounded-xl focus:outline-none" onkeydown="if(event.key==='Enter') sendPeiyaChatMessage()">
-        <button onclick="sendPeiyaChatMessage()" class="bg-plum-600 text-white p-2 rounded-xl"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>
+        <input type="text" id="peiyaChatInput" placeholder="回覆護理師的緊急訊息..." class="flex-1 min-w-0 w-full text-base sm:text-xs p-2 bg-walnut-100 rounded-xl focus:outline-none" onkeydown="if(event.key==='Enter') sendPeiyaChatMessage()">
+        <button onclick="sendPeiyaChatMessage()" class="flex-shrink-0 bg-plum-600 text-white p-2.5 rounded-xl" aria-label="傳送"><i data-lucide="send" class="w-4 h-4"></i></button>
       </div>
     </div>
   </div>
