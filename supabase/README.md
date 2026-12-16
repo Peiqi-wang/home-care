@@ -64,6 +64,10 @@
      - Username：這個 Gmail；Password：第 2 步的 16 字密碼（不要存進 GitHub）
   4. 存檔後到 Authentication → **Rate Limits**，把每小時可寄的信數調高（例如 30）
   5. 登入頁按「忘記密碼」寄給自己測一次
+  6. **信不要進垃圾郵件**：Authentication → Emails → Templates，把信裡的連結改成指回自己的網站（不要用預設的 supabase.co 長網址）：
+     - Reset Password 的連結：`{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery`
+     - Confirm signup 的連結：`{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email`
+     - 主旨和內容改成中文；收件人第一次收到時按「回報為非垃圾郵件」、把寄件人加入聯絡人
 
 ## 護理師離職、復職
 - 護理師共用帳號，離職的人不用關帳號：到培雅頁「排班 → 護理人員名單」按 **在職／離職** 或刪除，她就不會再出現在選人名單

@@ -47,7 +47,7 @@ async function routeByRole(userId) {
 }
 
 // 已經登入過（例如從手機主畫面的圖示打開）就直接帶到對應的頁面
-if (sb && !next && !/type=recovery/.test(location.hash)) {
+if (sb && !next && !/type=recovery/.test(location.hash) && !params.get("token_hash")) {
   sb.auth.getSession().then(async ({ data }) => {
     if (!data.session || mode === "reset") return;
     try { await routeByRole(data.session.user.id); } catch (err) { show(err.message || String(err), "err"); }
@@ -125,6 +125,19 @@ if (sb) sb.auth.onAuthStateChange((event, session) => {
     if (session && session.user) setEmailField(session.user.email || "");
   }
 });
+
+// 信裡的連結指回這一頁（?token_hash=…&type=…），在這裡驗證；連結是自己的網址，比較不會被當成垃圾信
+if (sb && params.get("token_hash") && params.get("type")) (async () => {
+  const token_hash = params.get("token_hash"), type = params.get("type");
+  history.replaceState(null, "", location.pathname);   // 代碼只能用一次，用過就從網址拿掉
+  const { data, error } = await sb.auth.verifyOtp({ token_hash, type });
+  if (error) {
+    show(type === "recovery" ? "這個連結已經失效或用過了，請再按一次「忘記密碼」重新寄信" : "這個連結已經失效或用過了，請直接登入看看", "err");
+    return;
+  }
+  if (type === "recovery") { setMode("reset"); setEmailField((data.user && data.user.email) || ""); return; }
+  try { await routeByRole(data.user.id); } catch (e) { show(e.message || String(e), "err"); }
+})();
 
 // 兩次密碼要一樣、至少 8 個字、要有英文也要有數字
 function checkNewPassword(pw) {
