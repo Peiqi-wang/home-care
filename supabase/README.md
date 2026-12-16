@@ -51,6 +51,15 @@
 - Authentication → Sign In / Providers → Email：**Allow new users to sign up** 要打開（沒被培雅登記的人就算設了密碼也什麼都看不到）
 - 建議保留 **Confirm email**（要先收信確認，別人不能冒用 Email）
 - Authentication → URL Configuration：**Site URL** 填網站網址，**Redirect URLs** 加上 `網站網址/login.html`（確認信、重設密碼信按完才會回到網站）
+- **寄信服務（一定要設，不然寄不出信）**：Supabase 內建的寄信只會寄給 Supabase 專案成員的信箱，寄給其他人會失敗（登入頁會顯示「寄信服務還沒設定好」）。用 Gmail 寄的做法：
+  1. 準備一個 Gmail（建議另開一個專用的），到 Google 帳戶 → 安全性 → 開啟 **兩步驟驗證**
+  2. Google 帳戶搜尋 **應用程式密碼**，新增一組（名稱隨便打，例如 supabase），會得到 16 個英文字的密碼
+  3. Supabase → Authentication → Emails → **SMTP Settings** → 打開 **Enable Custom SMTP**，填：
+     - Sender email：這個 Gmail；Sender name：安心居家照護
+     - Host：`smtp.gmail.com`；Port：`465`
+     - Username：這個 Gmail；Password：第 2 步的 16 字密碼（不要存進 GitHub）
+  4. 存檔後到 Authentication → **Rate Limits**，把每小時可寄的信數調高（例如 30）
+  5. 登入頁按「忘記密碼」寄給自己測一次
 
 ## 護理師離職、復職
 - 護理師共用帳號，離職的人不用關帳號：到培雅頁「排班 → 護理人員名單」按 **在職／離職** 或刪除，她就不會再出現在選人名單

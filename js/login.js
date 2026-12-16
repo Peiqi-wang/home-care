@@ -146,7 +146,14 @@ async function doSignup(email, password) {
 // 忘記密碼：寄重設信，信裡的連結回到這一頁
 async function doForgot(email) {
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: new URL("login.html", location.href).href });
-  if (error) throw error;
+  if (error) {
+    const m = error.message || "";
+    if (/not authorized/i.test(m)) throw new Error("網站的寄信服務還沒設定好，目前寄不出重設信，請聯絡培雅處理");
+    if (/security purposes|seconds/i.test(m)) throw new Error("剛剛已經寄過了，請等一分鐘再按");
+    if (/rate limit|too many/i.test(m)) throw new Error("這一小時寄太多封了，請晚一點再試");
+    if (/sending|smtp|mail/i.test(m)) throw new Error("重設信寄送失敗（寄信服務設定有問題），請聯絡培雅");
+    throw error;
+  }
   show(`如果 ${email} 有帳號，重設密碼的信已經寄出，請到信箱按信裡的連結。`, "ok");
 }
 
