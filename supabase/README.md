@@ -23,6 +23,7 @@
 | `functions/push/index.ts` | Supabase Edge Function「push」：真正把通知送到手機通知列。部署步驟見下面「手機通知（推播）」 |
 | `tools/shared-nurse-account.sql` | 建立（或改密碼）護理師共用帳號，例如 nurse@gmail.com。把 `CHANGE_ME` 改成密碼再跑；可以重跑 |
 | `tools/add-user.sql` | （備用）用 SQL 新增家屬。平常請用網站的「帳號管理」 |
+| `tools/add-admin.sql` | 新增管理者（跟培雅一樣最高權限）：改 Email 後跑一次登記 → 後台 Add user 建帳號 → 再跑一次升成管理者 |
 | `tools/remove-user.sql` | 刪帳號（例如測試帳號）：後台直接刪會失敗時用。測試資料刪掉、還在用的資料改記在培雅名下，再刪帳號；可以重跑 |
 | `tools/reset-demo.sql` | 清空所有病人資料（測試用，帳號保留） |
 
