@@ -136,7 +136,7 @@ function renderDutyMismatchBanner() {
   const isMismatch = isManual && manualDutySlotKey !== autoKey;
   if (isMismatch) {
     const autoSlot = CareMasterDB.staffSlots[autoKey];
-    text.innerText = `目前是手動選擇的值班段，但系統時間已進入「${autoSlot ? autoSlot.label : autoKey}」，記得切換`;
+    text.innerText = `現在已是「${autoSlot ? autoSlot.label : autoKey}」的班，記得切換`;
     banner.classList.remove("hidden");
   } else {
     banner.classList.add("hidden");
