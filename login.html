@@ -15,7 +15,7 @@
   <title>安心居家照護｜登入</title>
   <link rel="stylesheet" href="css/home.css?v=3b163909">
   <script src="js/vendor/supabase.js?v=54aa9c3d"></script>
-  <link rel="stylesheet" href="css/login.css?v=9d1bb3bf">
+  <link rel="stylesheet" href="css/login.css?v=265872b1">
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
 </head>
 <body class="page">
@@ -48,10 +48,14 @@
         <p class="hint" id="emailHint">Gmail 只打 @ 前面，其他信箱打完整的</p>
 
         <div id="codeBox" hidden>
-          <label for="otpCode">信裡的驗證碼</label>
-          <div class="field">
-            <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
-            <input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+          <label id="otpLabel">信裡的 6 位數驗證碼</label>
+          <div class="otp" role="group" aria-labelledby="otpLabel">
+            <input class="otp__cell" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="第 1 碼">
+            <input class="otp__cell" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="第 2 碼">
+            <input class="otp__cell" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="第 3 碼">
+            <input class="otp__cell" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="第 4 碼">
+            <input class="otp__cell" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="第 5 碼">
+            <input class="otp__cell" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="第 6 碼">
           </div>
         </div>
 
@@ -89,6 +93,6 @@
     </main>
   </div>
 
-  <script src="js/login.js?v=4db015fd"></script>
+  <script src="js/login.js?v=56a0ae93"></script>
 </body>
 </html>

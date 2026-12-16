@@ -64,6 +64,7 @@ const MODES = {
 };
 let mode = "login";
 function setMode(m) {
+  const from = mode;
   mode = m;
   const c = MODES[m];
   const form = document.getElementById("loginForm");
@@ -77,11 +78,36 @@ function setMode(m) {
   document.getElementById("codeBox").hidden = !c.code;
   document.querySelector('#switchLinks a[data-go="forgot"]').textContent = m === "code" ? "沒收到？重新寄一次" : "忘記密碼？";
   document.getElementById("email").readOnly = m === "reset" || m === "code";
+  document.getElementById("emailHint").hidden = m === "reset" || m === "code";
   document.getElementById("password").autocomplete = m === "login" ? "current-password" : "new-password";
+  // 換成設定新密碼時，清掉瀏覽器在登入畫面自動帶入的舊密碼
+  if (from === "login" && m !== "login") { document.getElementById("password").value = ""; document.getElementById("password2").value = ""; }
+  if (m === "code" && from !== "code") otpCells.forEach(c => { c.value = ""; });
   document.querySelectorAll("#switchLinks a").forEach(a => { a.hidden = !c.links.includes(a.dataset.go); });
   document.getElementById("familyFirst").hidden = !c.links.includes("signup");
   msg.className = "msg"; msg.textContent = "";
 }
+// 驗證碼六格：打一個數字跳下一格，貼上或手機自動帶入整組會自動分好
+const otpCells = [...document.querySelectorAll(".otp__cell")];
+const readOtp = () => otpCells.map(c => c.value).join("");
+otpCells.forEach((cell, i) => {
+  cell.addEventListener("input", () => {
+    const digits = cell.value.replace(/\D/g, "").slice(0, otpCells.length - i);
+    cell.value = "";
+    if (!digits) return;
+    [...digits].forEach((d, k) => { otpCells[i + k].value = d; });
+    const last = i + digits.length;
+    if (last >= otpCells.length) document.getElementById("password").focus();
+    else otpCells[last].focus();
+  });
+  cell.addEventListener("keydown", (e) => {
+    if (e.key === "Backspace" && !cell.value && i > 0) { e.preventDefault(); otpCells[i - 1].value = ""; otpCells[i - 1].focus(); }
+    else if (e.key === "ArrowLeft" && i > 0) otpCells[i - 1].focus();
+    else if (e.key === "ArrowRight" && i < otpCells.length - 1) otpCells[i + 1].focus();
+  });
+  cell.addEventListener("focus", () => cell.select());
+});
+
 document.querySelectorAll("#loginForm a[data-go]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); setMode(a.dataset.go); }));
 
 // Email 欄：預設是 Gmail，只要打 @ 前面；打了 @ 就照打的完整 Email
@@ -187,13 +213,13 @@ async function doForgot(email) {
   }
   setMode("code");
   show(`如果 ${email} 有帳號，驗證碼已經寄出`, "ok");
-  document.getElementById("otpCode").focus();
+  otpCells[0].focus();
 }
 
 // 輸入驗證碼＋新密碼：驗證碼對了就存新密碼、直接進去
 async function doCode(email, password) {
-  const token = document.getElementById("otpCode").value.replace(/\s+/g, "");
-  if (!/^\d{6,10}$/.test(token)) throw new Error("請輸入信裡的數字驗證碼");
+  const token = readOtp();
+  if (!/^\d{6}$/.test(token)) throw new Error("請把信裡的 6 位數驗證碼填滿");
   checkNewPassword(password);
   const { error } = await sb.auth.verifyOtp({ email, token, type: "recovery" });
   if (error) throw new Error(/expired|invalid/i.test(error.message) ? "驗證碼不對或已經過期，請按「沒收到？重新寄一次」" : error.message);
@@ -217,11 +243,10 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   if (!email) { show("請輸入 Email", "err"); return; }
   if (mode !== "forgot" && !password) { show("請輸入密碼", "err"); return; }
   const btn = document.getElementById("submitBtn");
-  const label = btn.textContent;
   btn.disabled = true; btn.textContent = "處理中…";
   try {
-    if (mode === "signup") { await doSignup(email, password); btn.disabled = false; btn.textContent = label; return; }
-    if (mode === "forgot") { await doForgot(email); btn.disabled = false; btn.textContent = label; return; }
+    if (mode === "signup") { await doSignup(email, password); btn.disabled = false; btn.textContent = MODES[mode].btn; return; }
+    if (mode === "forgot") { await doForgot(email); btn.disabled = false; btn.textContent = MODES[mode].btn; return; }
     if (mode === "reset") { await doReset(password); return; }
     if (mode === "code") { await doCode(email, password); return; }
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
@@ -229,6 +254,6 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     await routeByRole(data.user.id);
   } catch (err) {
     show(err.message || String(err), "err");
-    btn.disabled = false; btn.textContent = label;
+    btn.disabled = false; btn.textContent = MODES[mode].btn;
   }
 });

@@ -27,6 +27,13 @@
 .email-box:has(input:autofill) .email-suffix { display: none; }
 .hint { margin: 6px 2px 0; font-size: 14px; color: #8C9CB0; }
 
+/* 驗證碼：六個方格，一格一個數字 */
+.otp { display: flex; justify-content: space-between; gap: 8px; }
+.otp__cell { flex: 1; min-width: 0; max-width: 54px; height: 58px; box-sizing: border-box; padding: 0; text-align: center; font: inherit;
+  font-size: 26px; font-weight: 700; color: #16273D; background: #F8FAFD; border: 1.5px solid #D5E0EC; border-radius: 12px;
+  transition: border-color .15s, box-shadow .15s, background .15s; }
+.otp__cell:focus { outline: none; border-color: #3B82F6; background: #fff; box-shadow: 0 0 0 4px rgba(59,130,246,.14); }
+
 /* 密碼旁的眼睛 */
 .pw-eye { flex-shrink: 0; width: 44px; height: 44px; margin-right: 4px; display: flex; align-items: center; justify-content: center;
   background: none; border: 0; border-radius: 10px; color: #8C9CB0; cursor: pointer; }

@@ -65,7 +65,8 @@
   4. 存檔後到 Authentication → **Rate Limits**，把每小時可寄的信數調高（例如 30）
   5. 登入頁按「忘記密碼」寄給自己測一次
   6. **信不要進垃圾郵件**：Authentication → Emails → Templates
-     - Reset Password：信裡不要放連結，只放驗證碼。內容例如：`<p>您的重設密碼驗證碼是：</p><h2>{{ .Token }}</h2><p>請回到登入頁輸入驗證碼和新密碼。</p>`，登入頁按「忘記密碼」後會直接出現輸入驗證碼的地方
+     - Reset Password：主旨填「安心居家照護 重設密碼驗證碼」，內容整段換成 `supabase/templates/reset-password.html`（信裡只有 6 格驗證碼，沒有連結）
+     - 驗證碼長度要設成 6：Authentication → Sign In / Providers → Email → **Email OTP Length** 填 6（預設是 8，範本只排 6 格）
      - Confirm signup 的連結：`{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email`
      - 主旨和內容改成中文；收件人第一次收到時按「回報為非垃圾郵件」、把寄件人加入聯絡人
 
