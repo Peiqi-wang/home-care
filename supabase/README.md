@@ -105,27 +105,41 @@ iPhone／iPad 關著 App 也能在通知列收到：聊天新訊息、生命徵�
 `water` 是哪個整點喝多少 c.c.，`milk` 是哪幾個整點灌牛奶，`milkDM`／`milkLowRes` 是每次的量。
 
 ## AI 問答
-培雅頁「AI 智慧照護 → AI 對話」接上 Claude：依照護紀錄、照護指引、病人備註和培雅教的內容回答。
+培雅頁「AI 智慧照護 → AI 對話」接上真的 AI：依照護紀錄、照護指引、病人備註和培雅教的內容回答。
 沒設定好之前，網站會自動用原本的規則回答，不會壞掉。
 
-**送給 AI 的資料**：最近 24 小時照護紀錄、7 天生命徵象和進出量、管路、傷口、用藥、照護指引、病人備註、培雅教的內容。
+可以用兩種 AI，放哪一把金鑰就用哪一種：
+| | Groq（免費） | Claude（付費） |
+|---|---|---|
+| 費用 | 不用綁卡、不用儲值 | 要儲值，一題約台幣 0.05～1.5 元 |
+| 準確度 | 普通，偶爾會答得比較粗 | 比較準，中文和照護判斷比較好 |
+| 限制 | 每分鐘、每天能問的次數有限，用完要等隔天 | 只有自己設的每月花費上限 |
+| 金鑰名稱 | `GROQ_API_KEY` | `ANTHROPIC_API_KEY` |
+兩把都放的話用 Claude。
+
+**送給 AI 的資料**：最近 24 小時照護紀錄、最近幾天的生命徵象和進出量（Groq 3 天、Claude 7 天）、管路、傷口、用藥、照護指引、病人備註、培雅教的內容。
 病人姓名和床號換成「個案」，不送照片、不送家屬和護理師的聯絡方式。資料用提問的人自己的權限讀，看不到的資料 AI 也拿不到。
 
-**第一次設定（只要做一次）**
-1. 到 console.anthropic.com 註冊 → **Settings → Billing** 儲值（例如 US$10）
-2. **Settings → Limits** 設每月花費上限（測試階段建議 US$20），超過就自動停，不會多扣
-3. **Settings → API Keys** → **Create Key**，名稱填 `home-care`，複製金鑰（只會顯示一次）
-4. Supabase 後台 **Edge Functions → Secrets** → **Add new secret**：Name 填 `ANTHROPIC_API_KEY`，Value 貼上金鑰 → Save
+**免費版（Groq）第一次設定**
+1. 到 console.groq.com 用 Google 帳號登入（不用綁信用卡）
+2. 左側 **Settings → Data Controls**，把 **Zero Data Retention** 打開（Groq 就不會留下送過去的資料；這步一定要做，因為有病人資料）
+3. 左側 **API Keys** → **Create API Key**，名稱填 `home-care`，複製金鑰（只會顯示一次）
+4. Supabase 後台 **Edge Functions → Secrets** → **Add new secret**：Name 填 `GROQ_API_KEY`，Value 貼上金鑰 → Save
    （金鑰只放這裡，不要貼到網站程式、聊天或任何文件）
 5. SQL Editor 跑 `patches/016-ai-logs.sql`
 6. **Edge Functions → Deploy a new function → Via Editor**，名稱填 `ai-ask`，把 `functions/ai-ask/index.ts` 全部內容貼上 → **Deploy function**
 7. **Enforce JWT Verification 保持打開**（跟 push 相反：只有登入的人能問）
 
+**以後要換成付費的 Claude**
+1. console.anthropic.com 註冊 → **Settings → Billing** 儲值 → **Settings → Limits** 設每月花費上限
+2. **Settings → API Keys** → **Create Key**，複製
+3. Supabase **Edge Functions → Secrets** 加 `ANTHROPIC_API_KEY`（Groq 的可以留著，有 Claude 的就會用 Claude）
+
 **可以調整的設定**（Edge Functions → Secrets，不設就用預設值）
 | 名稱 | 預設 | 說明 |
 |---|---|---|
-| `AI_MODEL` | `claude-opus-5-5` | 最準。測試階段想省錢改 `claude-haiku-5-5`（一題約台幣 0.05 元）；中間的是 `claude-sonnet-5-5` |
-| `AI_EFFORT` | `low` | AI 想多深：`low`／`medium`／`high`，越高越準但越貴越慢 |
+| `AI_MODEL` | Groq：`openai/gpt-oss-120b`；Claude：`claude-opus-5-5` | Groq 的模型名稱以 console.groq.com 的 Models 頁為準。Claude 想省錢可改 `claude-haiku-5-5`（一題約台幣 0.05 元） |
+| `AI_EFFORT` | `low` | 只有 Claude 用：AI 想多深，`low`／`medium`／`high`，越高越準但越貴越慢 |
 | `AI_HOURLY_LIMIT` | `30` | 每個人每小時最多問幾次 |
 
 **培雅怎麼教 AI**
@@ -133,9 +147,9 @@ iPhone／iPad 關著 App 也能在通知列收到：聊天新訊息、生命徵�
 - AI 回答下面有「這個回答不對，教它」，按了會把問題帶到訓練表單，寫正確內容存起來，下一題就會參考
 
 **看用量和紀錄**
-- 每次問答存在 `ai_logs`（問題、回答、字數）：`select created_at, question, answer, input_tokens, output_tokens from ai_logs order by created_at desc limit 50;`
-- 花費看 console.anthropic.com 的 **Usage**
+- 每次問答存在 `ai_logs`（問題、回答、字數）：`select created_at, question, answer, model, input_tokens, output_tokens from ai_logs order by created_at desc limit 50;`
 - 出錯看 Edge Functions → ai-ask → **Logs**
+- 網頁顯示「太忙或免費額度用完」：Groq 今天的免費次數用完了，隔天就恢復
 
 ## 角色與權限
 | 角色 | 可以做什麼 |

@@ -5,14 +5,16 @@
 
 ## 2026-12-16
 
-### AI 對話接上真的 AI（Claude）
-- 培雅頁「AI 對話」登入後改由 Claude 回答，依照護紀錄、照護指引、病人備註和培雅教的內容；資料裡沒有的會直接說沒有，不亂編
+### AI 對話接上真的 AI（免費的 Groq，或付費的 Claude）
+- 培雅頁「AI 對話」登入後改由 AI 回答，依照護紀錄、照護指引、病人備註和培雅教的內容；資料裡沒有的會直接說沒有，不亂編
 - 送給 AI 前病人姓名、床號換成「個案」；用提問的人自己的權限讀資料；金鑰放在 Supabase，網站裡沒有
 - 每人每小時最多 30 次，每次問答存進 `ai_logs`（只有培雅看得到）
 - AI 回答下面加「這個回答不對，教它」：把問題帶到訓練表單，培雅寫正確內容存起來，之後回答會參考
 - 訓練 AI 的關鍵字改成選填，直接寫一句話就能教
 - AI 還沒設定、網路斷掉或太忙時，自動改用原本的規則回答
-- 模型可以在 Supabase Secrets 用 `AI_MODEL` 換，換成最便宜的 `claude-haiku-5-5` 也能用
+- 不用花錢：Supabase Secrets 放 Groq 的免費金鑰（`GROQ_API_KEY`）就能用；以後放 Claude 的金鑰（`ANTHROPIC_API_KEY`）會自動改用 Claude
+- 模型可以在 Supabase Secrets 用 `AI_MODEL` 換
+- Groq 免費額度用完時，網頁會說「今天的免費額度用完了」，並改用規則回答
 - 新增 `supabase/patches/016-ai-logs.sql`、`supabase/functions/ai-ask/index.ts`，設定步驟寫在 `supabase/README.md`「AI 問答」
 
 ### 培雅頁聊天按鈕回到右下角

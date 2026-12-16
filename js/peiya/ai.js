@@ -1,6 +1,6 @@
 /* 培雅端｜AI 智慧照護
  *
- * AI 對話：有登入就送到 Supabase 的 ai-ask 函式，由 Claude 依紀錄和培雅教的內容回答；
+ * AI 對話：有登入就送到 Supabase 的 ai-ask 函式，由 AI（免費的 Groq 或付費的 Claude）依紀錄和培雅教的內容回答；
  * 沒登入的示範模式，或 AI 暫時不能用時，改用這裡的規則回答（先比對培雅訓練的關鍵字，再看紀錄算數字）。
  * AI 訓練資料庫：分「個案專屬」和「通用護理知識」，通用的可以整批匯出給新進人員看。
  */
@@ -24,7 +24,7 @@ function seedAiChatDemoMessages() {
 function switchAiChatToReal() {
   if (!useRealAi()) return;
   const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
-  set("aiChatModeBadge", "Claude AI・依紀錄回答，僅供參考");
+  set("aiChatModeBadge", "AI・依紀錄回答，僅供參考");
   set("aiRulesModeBadge", "AI 回答會參考");
   if (!aiChatHistory.some(m => m.real)) {
     aiChatHistory = [{ sender: 'ai', text: `您好${CareModel.me() ? CareModel.me() : ""}，我是照護 AI 助理。可以問我個案的睡眠、飲食、排泄、生命徵象、傷口或用藥紀錄，我會照系統裡的紀錄和培雅教過的內容回答。` }];
@@ -316,7 +316,7 @@ const AI_ERROR_TEXT = {
   not_configured: "AI 還沒設定好（後台還沒放金鑰），先用規則回答：",
   forbidden: "這個帳號沒有使用 AI 的權限。",
   login: "登入已過期，請重新登入。",
-  busy: "AI 目前太忙，請過一下再問。",
+  busy: "AI 目前太忙，或今天的免費額度用完了，先用規則回答：",
   bad_key: "AI 金鑰有問題，請培雅到 Supabase 檢查金鑰。"
 };
 
