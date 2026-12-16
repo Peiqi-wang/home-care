@@ -47,6 +47,14 @@
         </div>
         <p class="hint" id="emailHint">Gmail 只打 @ 前面，其他信箱打完整的</p>
 
+        <div id="codeBox" hidden>
+          <label for="otpCode">信裡的驗證碼</label>
+          <div class="field">
+            <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+            <input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+          </div>
+        </div>
+
         <div id="passwordBox">
           <label for="password" id="passwordLabel">密碼</label>
           <div class="field">
@@ -81,6 +89,6 @@
     </main>
   </div>
 
-  <script src="js/login.js?v=20e5e377"></script>
+  <script src="js/login.js?v=4db015fd"></script>
 </body>
 </html>

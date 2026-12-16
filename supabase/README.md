@@ -64,8 +64,8 @@
      - Username：這個 Gmail；Password：第 2 步的 16 字密碼（不要存進 GitHub）
   4. 存檔後到 Authentication → **Rate Limits**，把每小時可寄的信數調高（例如 30）
   5. 登入頁按「忘記密碼」寄給自己測一次
-  6. **信不要進垃圾郵件**：Authentication → Emails → Templates，把信裡的連結改成指回自己的網站（不要用預設的 supabase.co 長網址）：
-     - Reset Password 的連結：`{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery`
+  6. **信不要進垃圾郵件**：Authentication → Emails → Templates
+     - Reset Password：信裡不要放連結，只放驗證碼。內容例如：`<p>您的重設密碼驗證碼是：</p><h2>{{ .Token }}</h2><p>請回到登入頁輸入驗證碼和新密碼。</p>`，登入頁按「忘記密碼」後會直接出現輸入驗證碼的地方
      - Confirm signup 的連結：`{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email`
      - 主旨和內容改成中文；收件人第一次收到時按「回報為非垃圾郵件」、把寄件人加入聯絡人
 

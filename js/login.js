@@ -58,7 +58,8 @@ if (sb && !next && !/type=recovery/.test(location.hash) && !params.get("token_ha
 const MODES = {
   login:  { title: "帳號登入", sub: "護理師、培雅、家屬都從這裡登入", btn: "登入", pw: "密碼", pw2: false, showPw: true, links: ["signup", "forgot"] },
   signup: { title: "家屬第一次使用：設定密碼", sub: "請輸入培雅幫你登記的 Email，設定一組密碼（至少 8 個字，英文和數字都要有）", btn: "設定密碼", pw: "設定密碼", pw2: true, showPw: true, links: ["login"] },
-  forgot: { title: "忘記密碼", sub: "輸入你的 Email，我們會寄一封重設密碼的信給你", btn: "寄重設信", pw: "", pw2: false, showPw: false, links: ["login"] },
+  forgot: { title: "忘記密碼", sub: "輸入你的 Email，我們會寄一組驗證碼給你", btn: "寄驗證碼", pw: "", pw2: false, showPw: false, links: ["login"] },
+  code:   { title: "輸入驗證碼", sub: "驗證碼已寄到你的信箱（沒看到的話看一下垃圾郵件），輸入驗證碼和新密碼", btn: "儲存新密碼", pw: "新密碼", pw2: true, showPw: true, code: true, links: ["forgot", "login"] },
   reset:  { title: "設定新密碼", sub: "請輸入新的密碼（至少 8 個字，英文和數字都要有）", btn: "儲存新密碼", pw: "新密碼", pw2: true, showPw: true, links: [] }
 };
 let mode = "login";
@@ -73,7 +74,9 @@ function setMode(m) {
   document.getElementById("passwordLabel").textContent = c.pw;
   document.getElementById("passwordBox").hidden = !c.showPw;
   document.getElementById("password2Box").hidden = !c.pw2;
-  document.getElementById("email").readOnly = m === "reset";
+  document.getElementById("codeBox").hidden = !c.code;
+  document.querySelector('#switchLinks a[data-go="forgot"]').textContent = m === "code" ? "沒收到？重新寄一次" : "忘記密碼？";
+  document.getElementById("email").readOnly = m === "reset" || m === "code";
   document.getElementById("password").autocomplete = m === "login" ? "current-password" : "new-password";
   document.querySelectorAll("#switchLinks a").forEach(a => { a.hidden = !c.links.includes(a.dataset.go); });
   document.getElementById("familyFirst").hidden = !c.links.includes("signup");
@@ -182,7 +185,19 @@ async function doForgot(email) {
     if (/sending|smtp|mail/i.test(m)) throw new Error("重設信寄送失敗（寄信服務設定有問題），請聯絡培雅");
     throw error;
   }
-  show(`如果 ${email} 有帳號，重設密碼的信已經寄出，請到信箱按信裡的連結。`, "ok");
+  setMode("code");
+  show(`如果 ${email} 有帳號，驗證碼已經寄出`, "ok");
+  document.getElementById("otpCode").focus();
+}
+
+// 輸入驗證碼＋新密碼：驗證碼對了就存新密碼、直接進去
+async function doCode(email, password) {
+  const token = document.getElementById("otpCode").value.replace(/\s+/g, "");
+  if (!/^\d{6,10}$/.test(token)) throw new Error("請輸入信裡的數字驗證碼");
+  checkNewPassword(password);
+  const { error } = await sb.auth.verifyOtp({ email, token, type: "recovery" });
+  if (error) throw new Error(/expired|invalid/i.test(error.message) ? "驗證碼不對或已經過期，請按「沒收到？重新寄一次」" : error.message);
+  await doReset(password);
 }
 
 // 從重設信回來：存新密碼後直接進去
@@ -208,6 +223,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     if (mode === "signup") { await doSignup(email, password); btn.disabled = false; btn.textContent = label; return; }
     if (mode === "forgot") { await doForgot(email); btn.disabled = false; btn.textContent = label; return; }
     if (mode === "reset") { await doReset(password); return; }
+    if (mode === "code") { await doCode(email, password); return; }
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) throw new Error(/Invalid login/i.test(error.message) ? "Email 或密碼錯誤（第一次使用請按「第一次使用？設定密碼」）" : /not confirmed/i.test(error.message) ? "這個帳號還沒完成 Email 驗證，請到信箱按確認信裡的連結" : /banned/i.test(error.message) ? "這個帳號已停用（離職），如需復職請聯絡培雅" : /rate limit|too many/i.test(error.message) ? "嘗試太多次了，請等幾分鐘再試" : error.message);
     await routeByRole(data.user.id);
