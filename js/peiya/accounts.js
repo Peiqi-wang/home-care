@@ -95,8 +95,7 @@ function accountRow(a, i) {
 // 新增帳號：建立邀請（Email 已經有帳號的話直接開通）
 async function submitAccountInvite() {
   const name = document.getElementById("acName").value.trim();
-  let email = document.getElementById("acEmail").value.trim().toLowerCase();
-  if (email && !email.includes("@")) email += "@gmail.com";   // 只打 @ 前面就當作 Gmail
+  const email = tidyEmail(document.getElementById("acEmail").value);
   const role = document.getElementById("acRole").value;
   if (!name) { showToast("請填姓名"); return; }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast("Email 格式不對"); return; }

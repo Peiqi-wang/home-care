@@ -115,12 +115,9 @@ const emailInput = document.getElementById("email");
 function refreshEmailSuffix() {
   emailInput.parentElement.classList.toggle("full", emailInput.value.includes("@"));
 }
-// 畫面上要用的 Email（沒打 @ 就補 @gmail.com；多打的 .com 或重複的 @gmail.com 自動修掉）
+// 畫面上要用的 Email（整理規則在 js/shared/email.js）
 function readEmail() {
-  let v = emailInput.value.trim().toLowerCase().replace(/\s+/g, "");
-  if (!v) return "";
-  v = v.replace(/(@gmail\.com)+$/, "@gmail.com").replace(/@gmail\.com(\.com)+$/, "@gmail.com");
-  return v.includes("@") ? v : v + "@gmail.com";
+  return tidyEmail(emailInput.value);
 }
 // 把完整 Email 放進欄位：Gmail 只顯示 @ 前面
 function setEmailField(mail) {
@@ -241,6 +238,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   const email = readEmail();
   const password = document.getElementById("password").value;
   if (!email) { show("請輸入 Email", "err"); return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { show("Email 格式不對，Gmail 只打 @ 前面就好", "err"); return; }
   if (mode !== "forgot" && !password) { show("請輸入密碼", "err"); return; }
   const btn = document.getElementById("submitBtn");
   btn.disabled = true; btn.textContent = "處理中…";
