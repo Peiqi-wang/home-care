@@ -27,7 +27,7 @@
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
   <script src="js/shared/push.js?v=a695c179"></script>
   <script src="js/shared/care-model.js?v=cf662806"></script>
-  <link rel="stylesheet" href="css/tw-main.css?v=a4333766">
+  <link rel="stylesheet" href="css/tw-main.css?v=17d99639">
   <link rel="stylesheet" href="css/peiya.css?v=d976793a">
 </head>
 
@@ -709,7 +709,7 @@
       <div id="aiRulesCard" class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
         <div class="portal-head flex items-center justify-between border-b border-walnut-100 pb-2.5 flex-wrap gap-2">
           <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5"><i data-lucide="graduation-cap" class="w-4 h-4 text-plum-600"></i> 訓練 AI</h3>
-          <span class="text-xs bg-plum-50 text-plum-700 px-2 py-0.5 rounded-full font-bold border border-plum-200">關鍵字比對・示範版</span>
+          <span id="aiRulesModeBadge" class="text-xs bg-plum-50 text-plum-700 px-2 py-0.5 rounded-full font-bold border border-plum-200">關鍵字比對・示範版</span>
         </div>
         <p class="text-xs text-walnut-400 leading-relaxed">新增一筆「觸發關鍵字（可用逗號分隔多個）→ 回覆內容」，往後只要在 AI 對話中提到這些關鍵字，AI 會優先使用這裡訓練過的內容回答。新增時請選擇類別：<b class="text-walnut-600">個案專屬</b>是<span class="js-patient-name">奶奶</span>的個人喜好、過敏禁忌等只適用這個案子的資訊；<b class="text-walnut-600">通用護理知識</b>是不限個案、任何住民都適用的照護原則或標準流程，之後可以直接拿這一整套訓練內容去教育新進護理人員，不用再口頭講一遍。</p>
 
@@ -726,11 +726,11 @@
             </div>
           </div>
           <div>
-            <label class="text-xs font-bold text-walnut-500">觸發關鍵字（多個用逗號分隔）</label>
+            <label class="text-xs font-bold text-walnut-500">觸發關鍵字（選填，多個用逗號分隔）</label>
             <input type="text" id="newAiRuleTrigger" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1">
           </div>
           <div>
-            <label class="text-xs font-bold text-walnut-500">AI 應該回覆的內容</label>
+            <label class="text-xs font-bold text-walnut-500">要教 AI 的內容</label>
             <textarea id="newAiRuleResponse" rows="2" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1"></textarea>
           </div>
           <div class="flex gap-2">
@@ -760,7 +760,7 @@
           <i data-lucide="bot" class="w-5 h-5 text-plum-200"></i>
           <div class="min-w-0">
             <h3 class="text-sm font-bold text-white flex items-center gap-1.5 flex-wrap">AI 對話 — 針對<span class="js-patient-name">奶奶</span>的歷史資料進行詢問
-              <span class="whitespace-nowrap text-xs bg-white/15 text-plum-100 px-1.5 py-0.5 rounded-full font-normal">示範版・規則比對，尚未串接真實語言模型</span>
+              <span id="aiChatModeBadge" class="whitespace-nowrap text-xs bg-white/15 text-plum-100 px-1.5 py-0.5 rounded-full font-normal">示範版・規則比對，尚未串接真實語言模型</span>
             </h3>
             <p class="text-xs text-plum-200">僅培雅可與 AI 對話；護理師僅能查看 AI 產生的交班總結</p>
           </div>
@@ -773,7 +773,7 @@
         </div>
         <div class="p-3.5 h-72 overflow-y-auto space-y-3 text-xs bg-walnut-50/40" id="aiChatContainer"></div>
         <div class="p-2.5 bg-white border-t flex items-center space-x-2">
-          <input type="text" id="aiChatInput" placeholder="輸入問題" class="flex-1 text-xs p-2.5 bg-walnut-100 rounded-xl focus:outline-none" onkeydown="if(event.key==='Enter') sendAiChatMessage()">
+          <input type="text" id="aiChatInput" maxlength="500" placeholder="輸入問題" class="flex-1 text-xs p-2.5 bg-walnut-100 rounded-xl focus:outline-none" onkeydown="if(event.key==='Enter') sendAiChatMessage()">
           <button onclick="sendAiChatMessage()" class="bg-plum-600 hover:bg-plum-700 text-white p-2.5 rounded-xl"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>
         </div>
       </div>
@@ -825,7 +825,7 @@
   <script src="js/peiya/dashboard.js?v=85d23328"></script>
   <script src="js/peiya/notifications.js?v=b63d80d5"></script>
   <script src="js/peiya/quick-adjust.js?v=dc693e0d"></script>
-  <script src="js/peiya/init.js?v=401a0387"></script>
+  <script src="js/peiya/init.js?v=acce3dda"></script>
   <script src="js/peiya/schedule.js?v=ebe3aa68"></script>
   <script src="js/shared/temp-task.js?v=48f8ce86"></script>
   <script src="js/peiya/temp-tasks.js?v=4953a105"></script>
@@ -833,7 +833,7 @@
   <script src="js/peiya/settings-portal.js?v=64a71e84"></script>
   <script src="js/peiya/accounts.js?v=47fe0612"></script>
   <script src="js/peiya/risks.js?v=355979ff"></script>
-  <script src="js/peiya/ai.js?v=7e05eb30"></script>
+  <script src="js/peiya/ai.js?v=842c5b61"></script>
   <script src="js/peiya/chat.js?v=63220760"></script>
   <script src="js/peiya/reminders.js?v=d2e8074c"></script>
 </body>

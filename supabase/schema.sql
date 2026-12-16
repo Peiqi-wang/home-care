@@ -1674,3 +1674,28 @@ revoke execute on function public.guard_patient_note() from public, anon, authen
 grant select, update on public.push_settings to service_role;
 -- 每台裝置的訂閱：函式要讀、記錄最後成功時間、刪掉已失效的
 grant select, update, delete on public.push_subscriptions to service_role;
+
+-- ===== 016 AI 問答紀錄（Edge Function「ai-ask」寫入） =====
+-- AI 問答紀錄：每一題誰問的、AI 怎麼回、用了多少字數（算費用用）
+create table if not exists public.ai_logs (
+  id                 bigint generated always as identity primary key,
+  patient_id         uuid not null references public.patients(id) on delete cascade,
+  asked_by           uuid not null references public.profiles(id),
+  question           text not null,
+  answer             text,
+  model              text,
+  input_tokens       integer,
+  output_tokens      integer,
+  cache_read_tokens  integer,
+  created_at         timestamptz not null default now()
+);
+create index if not exists ai_logs_asker_idx on public.ai_logs(asked_by, created_at desc);
+create index if not exists ai_logs_patient_idx on public.ai_logs(patient_id, created_at desc);
+
+alter table public.ai_logs enable row level security;
+-- 只有管理者看得到；寫入只能由 AI 函式（service_role）來，網頁不能自己寫
+drop policy if exists ai_logs_select on public.ai_logs;
+create policy ai_logs_select on public.ai_logs for select to authenticated using (public.is_admin());
+revoke all on public.ai_logs from anon, authenticated;
+grant select on public.ai_logs to authenticated;
+grant select, insert on public.ai_logs to service_role;

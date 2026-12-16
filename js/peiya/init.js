@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   seedAiChatDemoMessages();
   renderAiChat();
   renderAiTrainingRules();
+  if (window.Cloud && Cloud.ready) Cloud.ready.then(switchAiChatToReal).catch(() => {});
   renderPeiyaChatMessages();
   refreshOverviewStats();
   initPeiyaReminderEngine();

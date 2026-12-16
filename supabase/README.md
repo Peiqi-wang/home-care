@@ -20,6 +20,8 @@
 | `patches/013-inactive-staff-shifts.sql` | 離職的人不能再被排班：改成離職或移出名單時，他還沒上的班自動變成未排班；之前已離職卻還排著的班也一併清掉（要在 012 之後跑；新建的不用跑；可以重跑） |
 | `patches/014-account-not-staff-note-edit.sql` | 共用登入帳號不能被排班（之前排到的未來班清成未排班）；病人備註可以修改內容和分類（署名、時間不能改，刪除的不能改）（要在 013 之後跑；新建的不用跑；可以重跑） |
 | `patches/015-push-function-grants.sql` | 手機通知函式讀不到推播設定（permission denied for table push_settings）時跑：把需要的權限給函式用的 service_role（要在 007 之後跑；新建的不用跑；可以重跑） |
+| `patches/016-ai-logs.sql` | AI 問答紀錄：誰問了什麼、AI 怎麼回答、用了多少字數（只有培雅看得到；用來算每人每小時次數上限）（新建的不用跑；可以重跑） |
+| `functions/ai-ask/index.ts` | Supabase Edge Function「ai-ask」：培雅頁「AI 對話」用的真 AI。部署步驟見下面「AI 問答」 |
 | `functions/push/index.ts` | Supabase Edge Function「push」：真正把通知送到手機通知列。部署步驟見下面「手機通知（推播）」 |
 | `tools/shared-nurse-account.sql` | 建立（或改密碼）護理師共用帳號，例如 nurse@gmail.com。把 `CHANGE_ME` 改成密碼再跑；可以重跑 |
 | `tools/add-user.sql` | （備用）用 SQL 新增家屬。平常請用網站的「帳號管理」 |
@@ -101,6 +103,39 @@ iPhone／iPad 關著 App 也能在通知列收到：聊天新訊息、生命徵�
 
 **常規水量、牛奶時段**存在 `option_lists` 的 `regularPlan`（網站和到點提醒都讀這一份）：
 `water` 是哪個整點喝多少 c.c.，`milk` 是哪幾個整點灌牛奶，`milkDM`／`milkLowRes` 是每次的量。
+
+## AI 問答
+培雅頁「AI 智慧照護 → AI 對話」接上 Claude：依照護紀錄、照護指引、病人備註和培雅教的內容回答。
+沒設定好之前，網站會自動用原本的規則回答，不會壞掉。
+
+**送給 AI 的資料**：最近 24 小時照護紀錄、7 天生命徵象和進出量、管路、傷口、用藥、照護指引、病人備註、培雅教的內容。
+病人姓名和床號換成「個案」，不送照片、不送家屬和護理師的聯絡方式。資料用提問的人自己的權限讀，看不到的資料 AI 也拿不到。
+
+**第一次設定（只要做一次）**
+1. 到 console.anthropic.com 註冊 → **Settings → Billing** 儲值（例如 US$10）
+2. **Settings → Limits** 設每月花費上限（測試階段建議 US$20），超過就自動停，不會多扣
+3. **Settings → API Keys** → **Create Key**，名稱填 `home-care`，複製金鑰（只會顯示一次）
+4. Supabase 後台 **Edge Functions → Secrets** → **Add new secret**：Name 填 `ANTHROPIC_API_KEY`，Value 貼上金鑰 → Save
+   （金鑰只放這裡，不要貼到網站程式、聊天或任何文件）
+5. SQL Editor 跑 `patches/016-ai-logs.sql`
+6. **Edge Functions → Deploy a new function → Via Editor**，名稱填 `ai-ask`，把 `functions/ai-ask/index.ts` 全部內容貼上 → **Deploy function**
+7. **Enforce JWT Verification 保持打開**（跟 push 相反：只有登入的人能問）
+
+**可以調整的設定**（Edge Functions → Secrets，不設就用預設值）
+| 名稱 | 預設 | 說明 |
+|---|---|---|
+| `AI_MODEL` | `claude-opus-5-5` | 想更省可改 `claude-sonnet-5-5` |
+| `AI_EFFORT` | `low` | AI 想多深：`low`／`medium`／`high`，越高越準但越貴越慢 |
+| `AI_HOURLY_LIMIT` | `30` | 每個人每小時最多問幾次 |
+
+**培雅怎麼教 AI**
+- 「訓練 AI」卡片新增內容，關鍵字可以不填，直接寫一句話就好（例如「奶奶睡前要喝溫牛奶」）
+- AI 回答下面有「這個回答不對，教它」，按了會把問題帶到訓練表單，寫正確內容存起來，下一題就會參考
+
+**看用量和紀錄**
+- 每次問答存在 `ai_logs`（問題、回答、字數）：`select created_at, question, answer, input_tokens, output_tokens from ai_logs order by created_at desc limit 50;`
+- 花費看 console.anthropic.com 的 **Usage**
+- 出錯看 Edge Functions → ai-ask → **Logs**
 
 ## 角色與權限
 | 角色 | 可以做什麼 |

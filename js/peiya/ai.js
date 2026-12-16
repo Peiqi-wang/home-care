@@ -1,6 +1,7 @@
 /* 培雅端｜AI 智慧照護
  *
- * AI 對話：先比對培雅自己訓練的「關鍵字 → 回答」規則，找不到才用內建的規則回答（不是真的語言模型）。
+ * AI 對話：有登入就送到 Supabase 的 ai-ask 函式，由 Claude 依紀錄和培雅教的內容回答；
+ * 沒登入的示範模式，或 AI 暫時不能用時，改用這裡的規則回答（先比對培雅訓練的關鍵字，再看紀錄算數字）。
  * AI 訓練資料庫：分「個案專屬」和「通用護理知識」，通用的可以整批匯出給新進人員看。
  */
 
@@ -19,12 +20,28 @@ function seedAiChatDemoMessages() {
   });
 }
 
+// 登入後換成真 AI：標籤改字、示範對話拿掉，只留招呼語
+function switchAiChatToReal() {
+  if (!useRealAi()) return;
+  const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+  set("aiChatModeBadge", "Claude AI・依紀錄回答，僅供參考");
+  set("aiRulesModeBadge", "AI 回答會參考");
+  if (!aiChatHistory.some(m => m.real)) {
+    aiChatHistory = [{ sender: 'ai', text: `您好${CareModel.me() ? CareModel.me() : ""}，我是照護 AI 助理。可以問我個案的睡眠、飲食、排泄、生命徵象、傷口或用藥紀錄，我會照系統裡的紀錄和培雅教過的內容回答。` }];
+    renderAiChat();
+  }
+}
+
 // 把 AI 對話畫出來
 function renderAiChat() {
-  document.getElementById("aiChatContainer").innerHTML = aiChatHistory.map(m => `
+  document.getElementById("aiChatContainer").innerHTML = aiChatHistory.map((m, i) => `
     <div class="flex flex-col ${m.sender === 'peiya' ? 'items-end' : 'items-start'}">
       <span class="text-xs text-walnut-400 mb-0.5">${m.sender === 'peiya' ? pEsc(CareModel.me() || '我') : 'AI 助理'}</span>
-      <div class="p-2.5 rounded-2xl max-w-[85%] text-xs whitespace-pre-line ${m.sender === 'peiya' ? 'bg-plum-600 text-white' : 'bg-white border border-plum-100 text-walnut-800'}">${escHtml(m.text)}</div>
+      <div class="p-2.5 rounded-2xl max-w-[85%] text-xs whitespace-pre-line ${m.sender === 'peiya' ? 'bg-plum-600 text-white' : 'bg-white border border-plum-100 text-walnut-800'}${m.pending ? ' animate-pulse text-walnut-400' : ''}">${escHtml(m.text)}</div>
+      ${m.real && m.sender === 'ai' ? `<div class="flex items-center gap-2 mt-1 text-xs text-walnut-400">
+        <span>僅供參考，非醫療建議</span>
+        <button type="button" onclick="teachAiFromAnswer(${i})" class="font-bold text-plum-600 hover:text-plum-800 underline underline-offset-2">這個回答不對，教它</button>
+      </div>` : ''}
     </div>`).join('');
   const box = document.getElementById("aiChatContainer");
   box.scrollTop = box.scrollHeight;
@@ -77,7 +94,7 @@ function renderAiTrainingRules() {
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1 mb-1">
               <span class="text-xs font-bold px-1.5 py-0.5 rounded-full ${meta.badge}">${meta.label}</span>
-              ${r.trigger.split(',').map(k => `<span class="text-xs font-bold bg-plum-600 text-white px-1.5 py-0.5 rounded-full">${escHtml(k.trim())}</span>`).join('')}
+              ${(r.trigger || "").split(',').filter(k => k.trim()).map(k => `<span class="text-xs font-bold bg-plum-600 text-white px-1.5 py-0.5 rounded-full">${escHtml(k.trim())}</span>`).join('')}
             </div>
             <p class="text-walnut-700 leading-snug">${escHtml(r.response)}</p>
             <p class="text-xs text-walnut-400 mt-1">${escHtml(r.createdBy || '培雅')} 於 ${escHtml(r.createdAt)} 訓練</p>
@@ -98,7 +115,7 @@ function addAiTrainingRule() {
   const response = document.getElementById("newAiRuleResponse").value.trim();
   const categoryInput = document.querySelector('input[name="newAiRuleCategory"]:checked');
   const category = categoryInput ? categoryInput.value : "case";
-  if (!trigger || !response) { showToast("請輸入觸發關鍵字與回覆內容"); return; }
+  if (!response) { showToast("請輸入要教 AI 的內容"); return; }
   // 正在修改某一條：直接改那一條，不另外新增
   if (aiRuleEditingId) {
     const r = CareMasterDB.aiTrainingRules.find(x => x.id === aiRuleEditingId);
@@ -114,7 +131,7 @@ function addAiTrainingRule() {
   document.getElementById("newAiRuleTrigger").value = "";
   document.getElementById("newAiRuleResponse").value = "";
   renderAiTrainingRules();
-  showToast("已訓練 AI，往後對話符合關鍵字時會優先參考這則內容");
+  showToast("已教給 AI，之後回答會參考這則內容");
 }
 
 // 目前正在修改的 AI 規則（沒有就是新增模式）
@@ -125,7 +142,7 @@ function editAiTrainingRule(id) {
   const r = CareMasterDB.aiTrainingRules.find(x => x.id === id);
   if (!r) return;
   aiRuleEditingId = id;
-  document.getElementById("newAiRuleTrigger").value = r.trigger;
+  document.getElementById("newAiRuleTrigger").value = r.trigger || "";
   document.getElementById("newAiRuleResponse").value = r.response;
   const radio = document.querySelector(`input[name="newAiRuleCategory"][value="${r.category === "general" ? "general" : "case"}"]`);
   if (radio) radio.checked = true;
@@ -168,7 +185,7 @@ function exportGeneralKnowledge() {
     return;
   }
   const text = rules.map((r, i) =>
-    `${i + 1}. 【${r.trigger.split(',').map(k => k.trim()).filter(Boolean).join('、')}】\n${r.response}`
+    `${i + 1}. ${r.trigger ? `【${r.trigger.split(',').map(k => k.trim()).filter(Boolean).join('、')}】\n` : ''}${r.response}`
   ).join('\n\n');
   showAppModal({
     icon: 'upload', tone: 'plum', title: `通用護理知識匯出（共 ${rules.length} 則）`,
@@ -189,7 +206,7 @@ function exportGeneralKnowledge() {
 // 比對培雅訓練過的規則：只要問題命中任一觸發關鍵字就回傳對應內容（可能同時命中多筆）
 function matchTrainedAiRules(question) {
   return CareMasterDB.aiTrainingRules.filter(r =>
-    r.trigger.split(',').map(k => k.trim()).filter(Boolean).some(k => question.includes(k))
+    (r.trigger || "").split(',').map(k => k.trim()).filter(Boolean).some(k => question.includes(k))
   );
 }
 
@@ -287,16 +304,88 @@ function generateAiResponse(question) {
   return parts.join(' ');
 }
 
-// 送出問題給 AI 助理（目前是照規則回答的示範版）
-function sendAiChatMessage() {
+// 有登入雲端就用真的 AI（Supabase 的 ai-ask 函式），沒登入的示範模式還是用上面的規則回答
+function useRealAi() {
+  return !!(window.Cloud && Cloud.sb && Cloud.patient && Cloud.patient.id);
+}
+
+// 錯誤代碼換成看得懂的話
+const AI_ERROR_TEXT = {
+  rate_limited: "這一小時問太多次了，請稍後再問。",
+  too_long: "問題太長了，請精簡到 500 字以內。",
+  not_configured: "AI 還沒設定好（後台還沒放金鑰），先用規則回答：",
+  forbidden: "這個帳號沒有使用 AI 的權限。",
+  login: "登入已過期，請重新登入。",
+  busy: "AI 目前太忙，請過一下再問。",
+  bad_key: "AI 金鑰有問題，請培雅到 Supabase 檢查金鑰。"
+};
+
+// 呼叫後端的 AI，回傳 { answer } 或 { error }；history 是前面幾輪的對話
+async function askRealAi(question, history) {
+  try {
+    const { data, error } = await Cloud.sb.functions.invoke("ai-ask", {
+      body: { patient_id: Cloud.patient.id, question, history }
+    });
+    if (!error) return data && data.answer ? { answer: data.answer } : { error: "ai_error" };
+    if (error.name === "FunctionsFetchError") return { error: "network" };
+    let code = "ai_error";
+    try { const b = await error.context.json(); if (b && b.error) code = b.error; } catch (e) {}
+    return { error: code };
+  } catch (e) {
+    return { error: "network" };
+  }
+}
+
+// 送出問題給 AI 助理
+async function sendAiChatMessage() {
   const ipt = document.getElementById("aiChatInput");
   const val = ipt.value.trim();
   if (!val) return;
-  aiChatHistory.push({ sender: 'peiya', text: val });
-  renderAiChat();
+  if (aiChatHistory.some(m => m.pending)) { showToast("AI 還在回答上一題"); return; }
   ipt.value = "";
-  setTimeout(() => {
-    aiChatHistory.push({ sender: 'ai', text: generateAiResponse(val) });
+
+  if (!useRealAi()) {
+    aiChatHistory.push({ sender: 'peiya', text: val });
     renderAiChat();
-  }, 500);
+    setTimeout(() => {
+      aiChatHistory.push({ sender: 'ai', text: generateAiResponse(val) });
+      renderAiChat();
+    }, 500);
+    return;
+  }
+
+  // 只帶這次登入後真的問過的對話，示範對話不算
+  const history = aiChatHistory.filter(m => m.real).slice(-6)
+    .map(m => ({ role: m.sender === "peiya" ? "user" : "assistant", text: m.text }));
+  const q = { sender: 'peiya', text: val, real: true };
+  const wait = { sender: 'ai', text: "思考中…", pending: true };
+  aiChatHistory.push(q, wait);
+  renderAiChat();
+  const res = await askRealAi(val, history);
+  const i = aiChatHistory.indexOf(wait);
+  let msg;
+  if (res.answer) {
+    msg = { sender: 'ai', text: res.answer, real: true, question: val };
+  } else {
+    q.real = false;   // 沒回答成功的題目不要帶進下一次的對話
+    const head = AI_ERROR_TEXT[res.error] || (res.error === "network" ? "網路連不上 AI，先用規則回答：" : "AI 暫時沒辦法回答，先用規則回答：");
+    const fallback = /：$/.test(head) ? "\n" + generateAiResponse(val) : "";
+    msg = { sender: 'ai', text: head + fallback };
+  }
+  if (i >= 0) aiChatHistory.splice(i, 1, msg); else aiChatHistory.push(msg);
+  renderAiChat();
+}
+
+// AI 答錯時按「教它」：把問題帶到上面的訓練表單，培雅寫正確內容後存起來，下次 AI 就會參考
+function teachAiFromAnswer(idx) {
+  const m = aiChatHistory[idx];
+  if (!m) return;
+  cancelAiRuleEdit();
+  const trig = document.getElementById("newAiRuleTrigger");
+  const resp = document.getElementById("newAiRuleResponse");
+  trig.value = "";
+  resp.value = `問「${m.question || ""}」時，正確的是：`;
+  const card = document.getElementById("aiRulesCard");
+  if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => { resp.focus(); resp.setSelectionRange(resp.value.length, resp.value.length); }, 300);
 }
