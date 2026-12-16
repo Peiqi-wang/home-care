@@ -5,20 +5,9 @@
  * 引流量是從當天每小時的引流紀錄自動加總的。
  */
 
-// 每月總表唯一的計算來源（月表與醫師報表共用）：
-//   熱量   = 牛奶 c.c.（已確認：牛奶 1 c.c. = 1 卡），不使用另存的 row.calories
-//   Intake = 水 + 牛奶 + IVF
-//   Output = U + S + 引流（引流量納入 Output，欄位仍獨立顯示詳細文字）
-//   Total  = Intake - Output
-// ===== 24. 引流：月表的「引流」欄不再使用寫死值，一律由當日實際的每小時引流紀錄自動帶入 =====
-// 護理師只在每小時照護紀錄填寫引流（saveSingleItem('drain') → hourlyRecords[h].drainage），
-// 月表不提供輸入欄，只讀取；可安全轉成數字的實際 c.c. 會計入 Output
-// 取得某一天的引流顯示文字：
-//   今天  → 直接讀 hourlyRecords 各時段實際保存的 drainage
-//   其他日期 → 讀既有歷史紀錄（第 37 項的 historyByDate），不另建第二套引流資料
-//   沒有紀錄 → "—"
-// 註：需求未定義「同一天有多筆引流時要取哪一筆」，因此不猜測、不加總，
-//     在同一格內依時間並列全部紀錄，確保資料不遺失
+// 每月總表的計算（月表和醫師報表共用）：
+// 熱量＝牛奶 c.c.；Intake＝水＋牛奶＋IVF；Output＝尿＋便＋引流；Total＝Intake－Output
+// 引流從每小時紀錄帶入，同一天有好幾筆就依時間全部列出
 function getDrainTextForDate(dateStr) {
   if (!dateStr) return "—";
   const items = [];

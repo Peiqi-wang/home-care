@@ -4,12 +4,7 @@
  * 護理師交班留言：00-08／08-20／20-24 三段各自填寫、各自儲存，也能看上一班留了什麼。
  */
 
-// ===== 4.(B) AI 交班總結（Prototype 自動彙整）=====
-// 原則：
-//   1. 只彙整「目前實際已保存的照護紀錄」（hourlyRecords 的實際欄位）
-//   2. 沒有紀錄的項目不顯示，也不補 0 或任何預設值
-//   3. 培雅指定值（peiyaAssigned／plan）不列入，一律以護理師實際紀錄為準
-//   4. 不做醫療診斷、風險判斷或病況推測，只做資料彙整
+// AI 交班總結：只整理已經存的紀錄，沒紀錄就不寫，不做診斷
 function generateHandoverSummary() {
   const recs = [];
   for (let i = 0; i < 24; i++) {
@@ -46,7 +41,7 @@ function generateHandoverSummary() {
     const ppText = ppRecs.length ? `；蛋白粉 ${ppRecs.map(r => `${r.hour}:00 ${milkProteinText(r.milk)}`).join("、")}` : "";
     intakeLines.push(`牛奶：累計 ${sumMilk} c.c.（${milkRecs.length} 筆，時段 ${hourList(milkRecs)}）${ppText}`);
   }
-  // IV：優先呈現護理師實際填寫的內容＋輸液量；舊資料只有 type 時 fallback 顯示舊值
+  // IV：用護理師填的內容和量；舊紀錄只有 type 就顯示 type
   const ivRecs = recs.filter(r => hasVal(r.iv.type) || hasVal(r.iv.custom) || hasVal(r.iv.ml));
   if (ivRecs.length) {
     const ivText = (iv) => {
@@ -145,7 +140,7 @@ function generateHandoverSummary() {
   }
   addSection("當日照護處置", careLines);
 
-  // 5. 精神活動：一律沿用畫面共用的 mentalRecordText()（起迄時間優先，舊 activityTime 仍可 fallback）
+  // 精神活動：跟畫面用同一個 mentalRecordText()
   const mentalRecs = recs.filter(r => hasVal(r.mental.execTime));
   if (mentalRecs.length) {
     addSection("精神活動", mentalRecs.map(r => mentalRecordText(r.mental)));
@@ -185,9 +180,7 @@ function refreshAiHandoverSummary() {
 
 const HANDOVER_SLOTS = ["00-08", "08-20", "20-24"];
 
-// 只有 00-08 大夜的上一班（前一天 20-24 小夜）不在同一頁畫面上，需要額外顯示；
-// 08-20 白班的上一班是今天的 00-08、20-24 小夜的上一班是今天的 08-20，
-// 這兩個同一頁往上滑就看得到，不用再重複顯示一次
+// 只有 00-08 的上一班（前一天 20-24）不在同一頁，要另外顯示
 function togglePrevShiftNote(slot) {
   const box = document.getElementById(`prevShiftNote-${slot}`);
   if (!box) return;

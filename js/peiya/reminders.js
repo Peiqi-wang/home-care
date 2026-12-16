@@ -3,9 +3,7 @@
  * 不管培雅在哪個分頁，有緊急事件（例如脫水、任務逾時）就跳出提醒視窗，同一件事不會一直重複跳。
  */
 
-/* ==================================================================
-   8. 重要通知：不論培雅在哪一頁，緊急事件或到達指定時間都主動跳出提醒框
-   ================================================================== */
+// 重要通知：不管在哪一頁，有緊急事件或時間到了就跳出來
 function showGroupedAlertModal(items) {
   window._groupedAlertItems = items;
   const order = ["urgent", "important", "reminder", "general"];
@@ -58,12 +56,7 @@ function groupedAlertItemClick(idx) {
   document.getElementById("reminderModalWrap").innerHTML = "";
 }
 
-/* ==================================================================
-   持續性提醒引擎（規格書第8、10項＋備註第3項：定時提醒、到達指定時間主動提醒）
-   不論培雅目前在哪個頁籤，只要有「新的」事項出現就會跳出提醒框；
-   每個事項只彈窗提醒一次（用 acked 集合避免同一件事一直重複打擾），
-   但仍會持續留在「通知中心」清單中，直到被處理完成為止。
-   ================================================================== */
+// 新的事項跳一次提醒（acked 記住跳過的），之後還是留在通知清單裡直到處理完
 const peiyaReminderState = {
   lastHour: null,
   ackedTasks: new Set(),
@@ -81,7 +74,7 @@ function checkPeiyaReminders() {
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const newItems = [];
 
-  // 整點變化：若當前時段有培雅先前指定的測量／處置提醒，主動跳出（規格書第10項）
+  // 到整點時，這個時段有培雅指定的測量或處置就跳提醒
   if (hh !== peiyaReminderState.lastHour) {
     peiyaReminderState.lastHour = hh;
     const rec = CareMasterDB.hourlyRecords[hh];
@@ -124,7 +117,7 @@ function checkPeiyaReminders() {
     }
   });
 
-  // AI 風險提醒達到 warn／danger 等級時，也主動跳出（規格書：AI風險提醒通知培雅查看）
+  // AI 風險到警告或危險等級也跳提醒
   computeRiskAlerts().filter(r => r.level !== 'ok').forEach(r => {
     if (!peiyaReminderState.ackedRisk.has(r.key)) {
       peiyaReminderState.ackedRisk.add(r.key);
@@ -145,9 +138,7 @@ function initPeiyaReminderEngine() {
   setInterval(checkPeiyaReminders, 20000);
 }
 
-// 獨立示範：模擬護理師於數秒後發出緊急通知，展示「不論目前在哪一頁都會跳出提醒框」
-// 這與上面的持續提醒引擎是分開的兩件事：這裡純粹是情境示範，可日後直接移除。
-// 登入後不跑（不然這則假訊息會被當成真的聊天訊息存進資料庫）
+// 示範模式：幾秒後模擬護理師發緊急通知（登入後不跑）
 function simulateIncomingNurseMessageDemo() {
   if (window.Cloud && Cloud.enabled) return;
   setTimeout(() => {

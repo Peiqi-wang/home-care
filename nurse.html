@@ -24,12 +24,12 @@
   <script src="js/vendor/supabase.js?v=54aa9c3d"></script>
   <script src="js/shared/escape.js?v=0ebd9d92"></script>
   <script src="js/shared/icons.js?v=bb46f5dc"></script>
-  <script src="js/shared/demo-data.js?v=184ca318"></script>
+  <script src="js/shared/demo-data.js?v=5a70573d"></script>
   <script src="js/shared/offline-queue.js?v=00f3a38d"></script>
-  <script src="js/shared/cloud-sync.js?v=a5be7991"></script>
+  <script src="js/shared/cloud-sync.js?v=2bf9f757"></script>
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
   <script src="js/shared/push.js?v=a695c179"></script>
-  <script src="js/shared/care-model.js?v=e8a24539"></script>
+  <script src="js/shared/care-model.js?v=cf662806"></script>
   <link rel="stylesheet" href="css/tw-main.css?v=a094491e">
   <link rel="stylesheet" href="css/nurse.css?v=02a916fd">
 </head>
@@ -240,12 +240,8 @@
   <!-- ================= 主內容容器 ================= -->
   <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 flex-1 flex flex-col space-y-4">
 
-    <!-- 今日照護總覽 4 張統計卡：依 09/14 會議紀錄移除（CareMasterDB 資料與其他頁面功能不受影響） -->
 
-    <!-- ──────────────── TAB 0: 總覽儀表板（AI 預測式共享決策照護）────────────────
-         依培雅提供的設計稿新增：首頁一眼看完 AI 風險、生理數據、趨勢與快速行動。
-         生理數據與趨勢一律讀 CareMasterDB（history30d／monthlyTable／disposals／wounds／todayTasks），
-         病人資料、照護意願、家屬、決策紀錄都從資料庫讀（共用 js/shared/care-model.js）；AI 風險與決策節點是依紀錄用規則算的，標「示意」。 -->
+    <!-- 總覽 -->
     <div id="tab-dashboard" class="space-y-4 fade-anim">
 
       <!-- 問候列 -->
@@ -396,7 +392,7 @@
       </div>
     </div>
 
-    <!-- ──────────────── TAB 1: 當日照護項目登錄 ──────────────── -->
+    <!-- 照護紀錄 -->
     <div id="tab-record" class="hidden space-y-4 fade-anim">
 
       <!-- 護理紀錄頁上方的日期導覽列已移除（歷史資料主功能與歷史日曆不受影響，jumpToAdjacentDay() 保留供其他地方使用） -->
@@ -479,7 +475,6 @@
         <div id="catBar" class="flex space-x-1.5 overflow-x-auto no-scrollbar pb-1 text-xs scroll-smooth">
           <button onclick="filterCategory('all')" id="cat-all" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-honey-600 text-white font-bold warm-card">目前需執行</button>
           <button onclick="filterCategory('full')" id="cat-full" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">全部照護項目 <span id="catFullCount">20</span> 項</button>
-          <!-- 「💧 飲食攝取 (水/奶/IV)」分類按鈕依 09/14 會議紀錄移除；水／牛奶／IV 卡片與紀錄功能全部保留 -->
           <button onclick="filterCategory('intake')" id="cat-intake" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">水跟牛奶</button>
           <button onclick="filterCategory('meds')" id="cat-meds" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">給藥</button>
           <button onclick="filterCategory('vitals')" id="cat-vitals" class="flex-shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white text-walnut-700 font-semibold border border-walnut-300 hover:border-honey-400 hover:text-honey-700 transition-colors">生命徵象</button>
@@ -523,7 +518,7 @@
             </div>
 
             <div id="acc-water" class="acc-panel border-t border-walnut-100 bg-walnut-50/50 p-4">
-              <!-- 09/14 會議：實際量與要求量相同時直接勾選帶入，不用重打一次（僅帶入欄位，仍須按下方儲存才寫入） -->
+              <!-- 跟要求量一樣：勾了只帶入數字，還是要按儲存 -->
               <div id="waterSameAsPlanRow" class="hidden mb-3">
                 <label class="flex items-center gap-2 p-2.5 bg-honey-50 border border-honey-200 rounded-xl cursor-pointer">
                   <input type="checkbox" id="chkWaterSameAsPlan" onchange="onWaterSameAsPlanChange()" class="w-4 h-4 accent-honey-600 flex-shrink-0">
@@ -589,7 +584,7 @@
             </div>
 
             <div id="acc-milk" class="acc-panel border-t border-walnut-100 bg-walnut-50/50 p-4">
-              <!-- 09/14 會議：實際量與要求量相同時直接勾選帶入 DM／D+，不用重打一次（仍須按下方儲存才寫入） -->
+              <!-- 跟要求量一樣：勾了只帶入數字，還是要按儲存 -->
               <div id="milkSameAsPlanRow" class="hidden mb-3">
                 <label class="flex items-center gap-2 p-2.5 bg-honey-50 border border-honey-200 rounded-xl cursor-pointer">
                   <input type="checkbox" id="chkMilkSameAsPlan" onchange="onMilkSameAsPlanChange()" class="w-4 h-4 accent-honey-600 flex-shrink-0">
@@ -815,7 +810,7 @@
                 <div class="bg-white p-2 rounded-xl border text-center"><span class="text-xs text-walnut-400 block font-bold">RR (呼吸)</span><div class="flex items-center justify-center gap-1 mt-1"><input type="number" id="inputRR" class="w-full min-w-0 text-center font-mono font-bold"><span class="text-[10px] text-walnut-400 font-bold flex-shrink-0">次/分</span></div></div>
                 <div class="bg-white p-2 rounded-xl border text-center"><span class="text-xs text-walnut-400 block font-bold">SpO2 (血氧)</span><div class="flex items-center justify-center gap-1 mt-1"><input type="text" id="inputSPO2" class="w-full min-w-0 text-center font-mono font-bold"><span class="text-[10px] text-walnut-400 font-bold flex-shrink-0">%</span></div></div>
               </div>
-              <!-- 09/14 會議：生命徵象可自行選擇紀錄時間（沿用專案既有 exec-time-field 元件；五項共用同一組時間與護理師） -->
+              <!-- 生命徵象的紀錄時間（五項共用一個時間） -->
               <div class="mt-2.5 bg-white p-2.5 rounded-xl border border-walnut-300 warm-card flex items-center gap-2 w-full sm:w-56">
                 <span class="text-xs text-walnut-500 font-bold flex-shrink-0">紀錄時間</span>
                 <div class="exec-time-field flex-1 min-w-0" data-exec-id="vitalsExecTime" data-exec-default="00"></div>
@@ -888,7 +883,7 @@
               <div class="bg-white p-2.5 rounded-xl border text-xs mt-2.5">
                 <label class="font-bold flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chkStoolMassage" class="w-3.5 h-3.5 accent-honey-600"> 腹部按摩</label>
               </div>
-              <!-- 0914 會議：排便新增勾選 Anal 排便量（勾選後才啟用量欄位） -->
+              <!-- Anal 排便：勾了才能填量 -->
               <div class="bg-white p-2.5 rounded-xl border text-xs mt-2.5 flex flex-wrap items-center gap-3">
                 <label class="font-bold flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chkStoolAnal" onchange="onStoolAnalToggle()" class="w-3.5 h-3.5 accent-honey-600"> Anal 排便</label>
                 <span class="flex items-center gap-1">量 <input type="text" inputmode="decimal" id="inputStoolAnalAmt" class="w-20 border-b font-mono font-bold disabled:opacity-40" disabled> <span class="text-xs text-walnut-500 font-bold">c.c.</span></span>
@@ -1163,7 +1158,7 @@
 
             <div id="acc-belly" class="acc-panel border-t border-walnut-100 bg-walnut-50/50 p-4 space-y-3">
               <!-- 按摩：按下儲存即代表這個時段執行過按摩，沒有「是／否」選項 -->
-              <!-- 0914 會議：按摩改為「部位勾選」，一般按摩沒有排氣量（腹部按摩＋排氣量改在「處置按摩」） -->
+              <!-- 按摩：勾部位（腹部按摩和排氣量在「處置按摩」） -->
               <div class="text-xs bg-white p-3 rounded-xl border">
                 <p class="font-bold text-walnut-700">按摩部位（可複選）</p>
                 <div id="bellyPartsBox" class="flex flex-wrap gap-2 mt-2">
@@ -1183,7 +1178,7 @@
           </div>
 
 
-          <!-- 14b. 處置按摩（0914 會議：培雅指定，手腳／腹部；腹部記錄排氣量） -->
+          <!-- 處置按摩（培雅指定：手腳／腹部，腹部記排氣量） -->
           <div class="card-item rounded-2xl border border-walnut-300 overflow-hidden bg-white warm-card hover:border-honey-400 transition-all" data-item-key="procMassage" data-category="care">
             <div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-honey-50 transition-colors group" onclick="toggleAccordion('acc-procMassage')">
               <div class="flex items-center space-x-3">
@@ -1411,13 +1406,13 @@
       </div>
     </div>
 
-    <!-- ──────────────── TAB 2: 交班與待辦清單 ──────────────── -->
+    <!-- 交班與待辦 -->
     <div id="tab-handover" class="hidden space-y-4 fade-anim">
 
       <p class="text-xs text-walnut-400 flex items-center gap-1">
         <i data-lucide="info" class="w-3 h-3"></i> 今日待辦完成後保留 48 小時；採購項目完成後保留 7 天，超過後自動從清單消失
       </p>
-      <!-- 0914 會議：培雅端「任務指定」分頁已刪除，改從管理端的護理師頁面直接新增（只有 ?admin=1 才顯示） -->
+      <!-- 培雅指定任務（只有 ?admin=1 才顯示） -->
       <div id="adminAssignPanel" class="hidden bg-plum-50/60 rounded-2xl p-4 border border-plum-200 warm-card space-y-3">
         <div class="flex items-center gap-2">
           <span class="text-xs bg-plum-600 text-white font-bold px-2 py-0.5 rounded-md">培雅指定</span>
@@ -1555,7 +1550,7 @@
       </div>
     </div>
 
-    <!-- ──────────────── TAB 3: 管路更換 (10項倒數) ──────────────── -->
+    <!-- 管路更換 -->
     <div id="tab-disposal" class="hidden space-y-4 fade-anim">
       <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card">
         <div class="flex justify-between items-center pb-3 border-b border-walnut-100">
@@ -1568,7 +1563,7 @@
       </div>
     </div>
 
-    <!-- ──────────────── TAB 4: 數據圖表 ──────────────── -->
+    <!-- 數據圖表 -->
     <div id="tab-charts" class="hidden space-y-4 fade-anim">
       <div class="bg-white rounded-2xl p-3 border border-walnut-300 warm-card flex flex-wrap items-start gap-2">
         <span class="text-xs font-bold text-walnut-500 flex-shrink-0 pt-1.5">時間區間</span>
@@ -1612,7 +1607,7 @@
       </div>
     </div>
 
-    <!-- ──────────────── TAB 5: 每月總表 ──────────────── -->
+    <!-- 每月總表 -->
     <div id="tab-monthly" class="hidden space-y-4 fade-anim">
       <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
         <div class="flex flex-wrap justify-between items-center pb-2 border-b gap-2">
@@ -1654,7 +1649,7 @@
       </div>
     </div>
 
-    <!-- ──────────────── TAB 6: 紀錄預覽模式 ──────────────── -->
+    <!-- 紀錄預覽 -->
     <div id="tab-preview" class="hidden space-y-4 fade-anim">
       <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
         <div class="pb-2 border-b">
@@ -1665,7 +1660,7 @@
       </div>
     </div>
 
-    <!-- ──────────────── TAB 7: 歷史資料與日曆 ──────────────── -->
+    <!-- 歷史紀錄與日曆 -->
     <div id="tab-history" class="hidden space-y-4 fade-anim">
       <div class="grid grid-cols-1 gap-4">
 
@@ -1724,7 +1719,7 @@
       </div>
     </div>
 
-    <!-- ──────────────── TAB 8: 照護指引（唯讀，資料來源與培雅端「照護規範及工作範疇」共用 CareMasterDB.houseworks）──────────────── -->
+    <!-- 照護指引（只能看，跟培雅頁同一份） -->
     <div id="tab-care-guide" class="hidden space-y-4 fade-anim">
       <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
         <div class="pb-2 border-b">
@@ -1756,34 +1751,34 @@
   </div>
 
   <!-- 護理師端的程式，依載入順序排列（後面的檔案會用到前面的） -->
-  <script src="js/nurse/core.js?v=37a31189"></script>
-  <script src="js/nurse/modal.js?v=6b68459e"></script>
-  <script src="js/nurse/care-items.js?v=4a7ea1b8"></script>
-  <script src="js/nurse/duty-staff.js?v=46a69943"></script>
+  <script src="js/nurse/core.js?v=8af93bdc"></script>
+  <script src="js/nurse/modal.js?v=4738eaa9"></script>
+  <script src="js/nurse/care-items.js?v=367b627b"></script>
+  <script src="js/nurse/duty-staff.js?v=117a93db"></script>
   <script src="js/nurse/timeline.js?v=7240859d"></script>
-  <script src="js/nurse/load-hour.js?v=ce1a20a4"></script>
-  <script src="js/nurse/form-intake.js?v=add98c24"></script>
-  <script src="js/nurse/form-body.js?v=0f65efa0"></script>
-  <script src="js/nurse/save-status.js?v=cfd27d79"></script>
-  <script src="js/nurse/exec-time.js?v=7e973723"></script>
-  <script src="js/nurse/save-record.js?v=c4e62066"></script>
+  <script src="js/nurse/load-hour.js?v=be4e0825"></script>
+  <script src="js/nurse/form-intake.js?v=932ba42e"></script>
+  <script src="js/nurse/form-body.js?v=02749358"></script>
+  <script src="js/nurse/save-status.js?v=7b17b76c"></script>
+  <script src="js/nurse/exec-time.js?v=ab51e4ca"></script>
+  <script src="js/nurse/save-record.js?v=b49f1ac7"></script>
   <script src="js/shared/temp-task.js?v=48f8ce86"></script>
-  <script src="js/nurse/admin-panel.js?v=7dd75346"></script>
+  <script src="js/nurse/admin-panel.js?v=e0815029"></script>
   <script src="js/nurse/wounds.js?v=79215492"></script>
-  <script src="js/nurse/handover.js?v=88e70281"></script>
-  <script src="js/nurse/tasks.js?v=4e855a11"></script>
-  <script src="js/nurse/shopping.js?v=63365ccc"></script>
-  <script src="js/nurse/disposals.js?v=90bac221"></script>
-  <script src="js/nurse/monthly-table.js?v=1528475c"></script>
-  <script src="js/nurse/preview.js?v=65ef8738"></script>
-  <script src="js/nurse/history.js?v=dd5c4c12"></script>
-  <script src="js/nurse/charts.js?v=f9366da9"></script>
-  <script src="js/nurse/doctor-report.js?v=374f464a"></script>
+  <script src="js/nurse/handover.js?v=0816085f"></script>
+  <script src="js/nurse/tasks.js?v=75b718e5"></script>
+  <script src="js/nurse/shopping.js?v=c5a38f8a"></script>
+  <script src="js/nurse/disposals.js?v=9512a833"></script>
+  <script src="js/nurse/monthly-table.js?v=9a7b58be"></script>
+  <script src="js/nurse/preview.js?v=4f72491a"></script>
+  <script src="js/nurse/history.js?v=844a8b14"></script>
+  <script src="js/nurse/charts.js?v=5075ee11"></script>
+  <script src="js/nurse/doctor-report.js?v=cf2069be"></script>
   <script src="js/nurse/chat.js?v=7d6c92f0"></script>
-  <script src="js/nurse/reminders.js?v=8bea11d5"></script>
-  <script src="js/nurse/init.js?v=6b948e04"></script>
+  <script src="js/nurse/reminders.js?v=da6e5aa6"></script>
+  <script src="js/nurse/init.js?v=49f8d032"></script>
   <script src="js/nurse/side-nav.js?v=200f8833"></script>
-  <script src="js/nurse/dashboard.js?v=2cad3be3"></script>
+  <script src="js/nurse/dashboard.js?v=1f181cd1"></script>
   <script src="js/shared/patient-notes.js?v=543237ba"></script>
 </body>
 </html>

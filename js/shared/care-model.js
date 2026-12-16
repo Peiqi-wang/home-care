@@ -94,14 +94,8 @@
     return `剩 ${d.daysLeft} 天`;
   }
 
-  // ======================================================================
-  // 每日數值：所有圖表、表格、風險評估共用同一份
-  //   CareMasterDB.daily["2026-12-07"] = { bt, pulse, resp, spo2, bpSystolic, bpDiastolic, sugar, insulin,
-  //                                        water, milk, ivf, u, s, drain }
-  //   生命徵象＝當天平均（胰島素＝當天總量）；進出量＝當天加總；沒有紀錄＝null（不補 0、不造假）
-  //   今天一律即時從每小時紀錄算（護理師剛存的馬上反映）
-  //   CareMasterDB.dailyFrom：目前已經載入到哪一天；選更早的區間時 ensureRange 會去資料庫補抓
-  // ======================================================================
+  // 每日數值（圖表、表格、風險共用）：daily["YYYY-MM-DD"] = { bt, pulse, …, drain }
+  // 生命徵象取平均、胰島素和進出量取總和，沒有紀錄就是 null；今天的即時從每小時紀錄算
   const V_KEYS = ["bt", "pulse", "resp", "spo2", "bpSystolic", "bpDiastolic", "sugar", "insulin"];
   const IO_KEYS = ["water", "milk", "ivf", "u", "s", "drain"];
   const toNum = v => { const n = parseFloat(String(v == null ? "" : v).replace(/[^0-9.\-]/g, "")); return isNaN(n) ? null : n; };
@@ -330,13 +324,8 @@
     return out;
   }
 
-  // ======================================================================
-  // 時間區間選擇器：每張圖、每個表都用同一個
-  //   CareModel.rangePicker("容器 id", { presets: ["day","7","30","90","180","custom"], value: "7",
-  //                                      arrows: true, tone: "honey" | "plum", onChange: r => {...} })
-  //   r = { key, start, end, days, offset }；選到還沒載入的日期會先去資料庫補抓再呼叫 onChange
-  //   每個選擇器記住上次選的區間（同一個分頁工作階段內）
-  // ======================================================================
+  // 時間區間選擇器：CareModel.rangePicker("容器 id", { presets, value, arrows, tone, onChange })
+  // 選到還沒載入的日期會先去資料庫抓
   const RANGE_LABEL = { day: "今日", "7": "7 天", "14": "14 天", "30": "30 天", "90": "3 個月", "180": "半年", "365": "1 年", custom: "自訂" };
   function rangeBounds(key, offset, custom) {
     offset = offset || 0;
@@ -449,9 +438,7 @@
       maxAt: at[s.indexOf(max)] || "", insulin };
   }
 
-  // ======================================================================
-  // 兩頁首頁共用的區塊：prefix = "dash"（護理師頁）或 "pd"（培雅頁）
-  // ======================================================================
+  // 兩頁首頁共用的區塊：prefix 是 "dash"（護理師頁）或 "pd"（培雅頁）
   const $ = id => document.getElementById(id);
   const setText = (id, t) => { const el = $(id); if (el) el.textContent = t; };
   const empty = t => `<p class="text-xs text-walnut-400">${esc(t)}</p>`;

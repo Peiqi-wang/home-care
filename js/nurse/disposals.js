@@ -4,14 +4,8 @@
  * 調整更換日期時，舊的日期會留在歷史紀錄裡。
  */
 
-// ===== 9. 固定處置：nextDate／daysLeft 一律由 lastDate + cycleDays + 今天日期重新計算 =====
-// demo-data.js 內的 nextDate／daysLeft 只當成「上次計算後的快取值」，
-// 每次渲染／統計／提醒前都先呼叫這個函式重算，不以舊值為正式依據
-//
-// demoDaysLeft（demo 專用）：這筆固定處置「現在」應該顯示的剩餘天數
-// 有設定的話，lastDate 會依「今天」即時反推（今天 - (cycleDays - demoDaysLeft)），
-// 這樣不管哪一天打開這個 prototype，逾期狀況都維持設計時的樣子，
-// 不會因為寫死的日期跟真實時間拉開越來越多天，變成一堆項目同時逾期
+// 固定處置：下次日期和剩幾天都用上次日期＋週期＋今天重新算
+// 示範資料的 demoDaysLeft 會讓上次日期跟著今天移動，不然放久了全部都會逾期
 function refreshDisposalDates() { CareModel.refreshDisposals(); }
 
 // 剩餘天數的顯示文字（共用 care-model.js）

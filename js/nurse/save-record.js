@@ -38,7 +38,7 @@ function saveSingleItem(itemKey) {
     return;
   }
 
-  // 執行護理師依「這筆紀錄的時間 activeHour」決定，不再使用全域班別
+  // 執行護理師看這筆紀錄的時間
   const nurse = getNurseForHour(activeHour);
   const rec = CareMasterDB.hourlyRecords[activeHour];
   const wasCompleted = rec.isCompleted;
@@ -115,13 +115,10 @@ function saveSingleItem(itemKey) {
       break;
     }
     case 'sugar': {
-      // 血糖：護理師只打兩個純數字，這裡自動組成「數值1/數值2」存檔，「/」不用手動輸入；
-      // 兩格都空白就存空字串，只有一格有值時也照存（例如只量一次的情況）
-      // 血糖改為單一數值，不再組成「數值1/數值2」
+      // 血糖：一個數字
       const sugar = String(document.getElementById("inputSugar1").value || "").trim();
       const insulinRaw = document.getElementById("inputInsulin").value;
-      // 護理師只要打數字（例如 2），這裡自動補上「U」存成「2U」，
-      // 顯示／歷史紀錄／摘要都不用再改，跟原本存「2U」的格式相容
+      // 胰島素：打數字就好，這裡補上「U」存成「2U」
       const insulin = insulinRaw ? `${insulinRaw}U` : "";
       const time = getRecordExecTime(activeHour);
       rec.glucose.sugar = sugar;
@@ -132,9 +129,7 @@ function saveSingleItem(itemKey) {
       break;
     }
     case 'vitals': {
-      // 五個生命徵象數值為同一筆紀錄，共用一組執行時間與護理師
-      // BP：護理師只打收縮壓／舒張壓兩個純數字，這裡自動組成「收縮壓/舒張壓」存檔，
-      // 「/」不用手動輸入；兩格都空白就存空字串，跟其他生命徵象欄位的空白處理一致
+      // 生命徵象五個數值是同一筆紀錄；BP 兩格組成「收縮壓/舒張壓」存
       const bpSys = document.getElementById("inputBPSys").value;
       const bpDia = document.getElementById("inputBPDia").value;
       const bp = (bpSys || bpDia) ? `${bpSys}/${bpDia}` : "";
@@ -372,7 +367,7 @@ function saveSingleItem(itemKey) {
     }
   }
 
-  appendCareHistory(rec, itemKey);   // 真正儲存成功後才寫入歷史（第 37 項）
+  appendCareHistory(rec, itemKey);   // 存成功才寫進歷史
   const editedMeta = CARE_ITEM_META[itemKey] || { icon: "notebook-pen", title: itemKey };
   notifyParentCareEdit(editedMeta.icon, `${activeHour}:00 ${editedMeta.title}`, `執行人員：${nurse}`, nurse);
   renderTimeline();

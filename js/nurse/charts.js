@@ -48,7 +48,7 @@ function initCharts() {
   });
 }
 
-// ===== 藥物紀錄：只使用「實際出現過的藥物名稱」，不新增任何藥物類別欄位 =====
+// 藥物紀錄：只列實際給過的藥
 function collectMedicationEvents() {
   const out = [];
   const today = getTodayDateStr();

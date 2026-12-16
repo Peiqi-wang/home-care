@@ -69,7 +69,7 @@ function loadHourData(h) {
   } else {
     document.getElementById("milkPlanBadge").innerText = `此時段非固定灌食時段（常規內容: DM ${rec.milk.planDM} c.c. + D+ ${rec.milk.planLowRes} c.c.）`;
   }
-  // 牛奶實際量：新資料讀 actual，舊資料 fallback 為 actualDM + actualLowRes
+  // 牛奶實際量：讀 actual，舊紀錄用 actualDM＋actualLowRes
   {
     const total = getMilkActualTotal(rec.milk);
     document.getElementById("inputMilkActual").value = total === null ? "" : total;
@@ -88,8 +88,6 @@ function loadHourData(h) {
   document.getElementById("inputMedsNote").value = (rec.meds && rec.meds.note) || "";
 
   // 血糖／胰島素
-  // 血糖：存檔格式固定是「數值1/數值2」（例如 128/90），這裡拆開回填到兩個純數字輸入框，
-  // 中間的「/」是固定顯示的分隔符號，護理師不用自己打
   {
     // 血糖已改為單一數值；舊資料若仍是「128/90」格式，只把第一個值帶入新欄位（不回頭改寫歷史）
     const sugarParts = (rec.glucose.sugar || "").split("/");
@@ -99,9 +97,7 @@ function loadHourData(h) {
   // 所以回填時要把尾巴的 U 去掉，不然瀏覽器的 number input 會直接把值清空、看起來像沒存到
   document.getElementById("inputInsulin").value = (rec.glucose.insulin || "").toString().replace(/U$/i, "");
 
-  // IV（點滴）：PICC 固定 40 ML；其他為自訂名稱＋ML依資料還原選擇，不沿用上一時段
-  // IV 公版只剩「其他」：內容取 custom；舊資料只有 type（例如 "PICC 40ML"）時，直接把它顯示在內容欄，
-  // 讓舊紀錄看得到也不會被清掉（不預選任何固定選項）
+  // IV：內容填回 custom；舊紀錄只有 type（例如 PICC 40ML）就把它放進內容欄
   renderIvPresetOptions(rec.iv.preset || "其他");
   document.getElementById("inputIvCustom").value = hasVal(rec.iv.custom) ? rec.iv.custom : (hasVal(rec.iv.preset) ? "" : (rec.iv.type || ""));
   document.getElementById("inputIvStart").value = rec.iv.startDate || "";
@@ -144,8 +140,7 @@ function loadHourData(h) {
 
   // 引流（通用引流內容／量，與胃液引流、PTCD 同屬一筆引流紀錄）
   document.getElementById("inputDrainVal").value = rec.drainage.amount || "";
-  // 畫面上目前沒有「性狀/顏色」欄位，加存在檢查；不然每次切換時段都會在這裡整個當掉，
-  // 導致下面所有欄位（含翻身時間）都跟著沒更新——這是先前發生過的真實 bug，故意保留這行註解提醒
+  // 畫面上沒有「性狀/顏色」欄位，要先檢查，不然這裡出錯後面的欄位都不會更新
   const drainNatureEl = document.getElementById("inputDrainNature");
   if (drainNatureEl) drainNatureEl.value = rec.drainage.nature || "";
   fillExecTime("inputDrainTime", rec.drainage.execTime, h);
@@ -182,9 +177,7 @@ function loadHourData(h) {
   fillExecTime("inputTurnTime", rec.turn.execTime, h);
   setTurnPos(rec.turn.position || "");
 
-  // 生命徵象
-  // BP 存檔格式固定是「收縮壓/舒張壓」（例如 120/80），這裡只是把它拆開回填到兩個純數字輸入框，
-  // 護理師不用自己找「/」在哪裡、也不會不小心打錯格式
+  // 生命徵象：BP 存成「收縮壓/舒張壓」，這裡拆回兩格
   {
     const bpParts = (rec.vitals.bp || "").split("/");
     document.getElementById("inputBPSys").value = (bpParts[0] || "").trim();
@@ -206,9 +199,7 @@ function loadHourData(h) {
   fillExecTime("woundExecTime", rec.wounds.execTime, h);
   renderWoundsList();
 
-  // 精神活動：活動時間點、地點單選、地點對應的活動複選都依這個時段的資料還原
-  // 時間點跟其他卡片一樣改成「本時段固定小時，只能調整分鐘」，沒存過就預設 h:00（跟水/牛奶/翻身等一致）
-  // 精神活動：優先回填新的起迄時間，舊資料只有 activityTime 時以它作為開始時間
+  // 精神活動：時間、地點、活動都依這個時段的資料填回（舊紀錄只有 activityTime 就當開始時間）
   document.getElementById("inputMentalStart").value = rec.mental.startTime || rec.mental.activityTime || "";
   document.getElementById("inputMentalEnd").value = rec.mental.endTime || "";
   const mentalPlace = rec.mental.place || "客廳";

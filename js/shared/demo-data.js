@@ -27,10 +27,7 @@ const CareMasterDB = {
     nextVisitAt: (() => { const d = new Date(); d.setDate(d.getDate() + 8); d.setHours(14, 0, 0, 0); return d.toISOString(); })()
   },
 
-  // 1-1. 【實際班別】每日 2 位護理師輪班（正式確認之排班規則）
-  //      白班：08:00 ～ 20:00
-  //      夜班：20:00 ～ 隔日 08:00
-  //      沒有「大夜／白班／小夜」三班制
+  // 班別：白班 08:00～20:00、夜班 20:00～隔天 08:00
   workShifts: {
     day:   { id: "day",   label: "白班", start: "08:00", end: "20:00" },
     night: { id: "night", label: "夜班", start: "20:00", end: "08:00", crossDay: true }
@@ -38,55 +35,41 @@ const CareMasterDB = {
 
   staffList: ["陳雅婷", "林護理師", "陳護理師", "張護理師"],
 
-  // 1-2. 【當日紀錄人員時段】不是班別，只是「當日紀錄的人員設定區段」
-  //      照護紀錄以日期為單位（00:00～24:00），夜班會被日期切成兩段：
-  //        00-08 → 前一日 20:00 開始的夜班「後半段」
-  //        08-20 → 當日白班
-  //        20-24 → 當日 20:00 開始的新夜班「前半段」
-  //      因此 00-08 與 20-24 可能是不同護理師，必須各自獨立設定，不可強制同步為同一人
-  //      三個時段同時存在，非互斥選項
+  // 紀錄時段：00-08（前一晚夜班後半）、08-20、20-24（新夜班前半），各自設定
   staffSlots: {
     "00-08": { id: "00-08", label: "00:00～08:00", belongsTo: "night", note: "前一日夜班後半段", nurse: "林護理師" },
     "08-20": { id: "08-20", label: "08:00～20:00", belongsTo: "day",   note: "當日白班",         nurse: "陳雅婷" },
     "20-24": { id: "20-24", label: "20:00～24:00", belongsTo: "night", note: "當日夜班前半段",   nurse: "陳護理師" }
   },
 
-  // 4. 交班事項 (規格書第4項)
-  // 三個紀錄時段（00-08／08-20／20-24）各自獨立交班，避免只有一段被記錄、其他兩段的交接內容遺失
+  // 交班事項：三個時段各自交班
   handover: {
     nurseNotes: {
       "00-08": "夜間翻身按時執行，血氧與心跳平穩，奶奶睡眠品質良好，僅 02:00 醒來喝水一次，接手白班同仁請留意早餐前空腹血糖",
       "08-20": "上午已完成洗頭與薦椎傷口換藥，奶奶今日精神佳下午 15:00 預計安排下床坐輪椅 30 分鐘，請接班同仁留意抽血 CBC 檢驗值與補水",
       "20-24": "晚間用藥已依時給予，情緒穩定，8 點後未再進食，請接手大夜同仁留意翻身時間與夜間排尿狀況"
     },
-    // aiSummary：原本留空字串（意思是「實際內容由 nurse.html 的 generateHandoverSummary() 動態產生後回寫」），
-    // 但這是靜態展示資料、頁面之間沒有共用後端狀態，peiya.html 單獨開啟時永遠讀不到那個動態產生的內容，
-    // 畫面就會一直是空的改成先放一段示範文字，之後真的接上動態產生／後端時再取代這裡即可
+    // aiSummary：示範用的文字，正式由 generateHandoverSummary() 產生
     aiSummary: "今日照護總結：生命徵象量測 4 筆、血糖／胰島素 2 筆、飲食攝取（水／牛奶）6 筆、排泄紀錄 3 筆、照護處置（翻身／清潔／按摩）5 筆上午已完成洗頭與薦椎傷口換藥，奶奶精神狀況良好；下午安排下床坐輪椅活動 30 分鐘薦椎處、左足跟兩處傷口持續未癒合追蹤中，建議留意肉芽生長與滲液狀況；今日水分攝取穩定，暫無明顯脫水徵象"
   },
 
-  // 5. 家務清單 (規格書第5項)
+  // 照護指引
   houseworks: [
     { id: "h1", task: "輪椅坐墊擦拭與消毒", done: true },
     { id: "h2", task: "製氧機濾網清潔", done: false },
     { id: "h3", task: "奶奶臥室紫外線燈照射消毒 30 分鐘", done: false }
   ],
 
-  // 6. 今日待辦 (規格書第6項 - 培雅指定臨時任務)
+  // 今日待辦（培雅指定的臨時任務）
   todayTasks: [
     { id: "t1", title: "協助抽血檢查 CBC/DC", time: "14:00", note: "檢體請放置冰箱 2 號保鮮盒", done: true, isUrgent: true, assignedAt: "13:40", notified: false, date: CareMasterDB_todayStr },
     { id: "t2", title: "加強左腳水腫按摩與抬高", time: "16:00", note: "順時鐘由下往上塗乳液", done: false, isUrgent: false, assignedAt: "15:10", notified: false, date: CareMasterDB_todayStr }
   ],
 
-  // 4-1. 培雅指定「測量／攝取數值」但指定日期不是今天：先放這裡排隊，
-  //      等 nurse.html 開啟當天畫面時（date 等於系統當天）才會真的套用進 hourlyRecords
-  //      { id, date, hour, type, typeLabel, value, assignedAt, applied }
+  // 培雅指定但不是今天的：先排隊，到那天打開護理師頁才套進每小時紀錄
   pendingHourAssignments: [],
 
-  // 7. 購物清單 (規格書第7項)
-  //    只保留原始資料：id／item／start／end／done
-  //    剩餘天數、是否尚未開始／進行中／今天到期／已逾期，一律由 nurse.html 的
-  //    getShoppingDateStatus() 依 start、end 與「當日日期」即時計算，不再寫死 daysLeft
+  // 採購清單：只存 id／item／start／end／done，狀態用 getShoppingDateStatus() 算
   shoppingList: [
     { id: "s1", item: "3M 滅菌紗布 4x4 (5包)", start: "08/24", end: "08/26", done: false },
     { id: "s2", item: "速立康藥膏 (2條)", start: "08/22", end: "08/25", done: false },
@@ -95,16 +78,9 @@ const CareMasterDB = {
     { id: "s3", item: "D+配方營養品 (1箱)", start: "08/20", end: "08/24", done: true, doneAt: new Date("2026-08-24T10:30:00").getTime() }
   ],
 
-  // 9. 固定處置與更換提醒 (規格書第9項 - 10項完整倒數)
-  //    正式計算來源為 lastDate + cycleDays + 今天日期；
-  //    以下的 nextDate／daysLeft 只是「上次計算後的快取值」，
-  //    nurse.html 於頁面載入與每次渲染／提醒前都會呼叫 refreshDisposalDates() 重新計算，
-  //    不以這裡的固定數字為準（PICC CD 3 天、PICC Cap 4 天的固定更換提醒必須保留）
-  //    demoDaysLeft：demo 用的「目前應顯示剩餘天數」，refreshDisposalDates() 會依這個值＋今天日期
-  //    即時反推 lastDate，讓逾期狀況不會因為打開 demo 的日期不同而越來越誇張（多數項目應正常，只留 1 項輕微逾期示意）
-  // verb：這個項目到期時該做的動作（用於「剩 X 天需＿＿」等提醒文字）
-  //       大多數項目是「更換」耗材／用品，但洗頭是「執行」的照護動作，不是更換東西，
-  //       因此獨立給 "執行" 動詞，避免出現「洗頭…需更換」這種語意不通的句子
+  // 固定處置：nextDate／daysLeft 會被 refreshDisposalDates() 重新算
+  // demoDaysLeft 讓示範資料的上次日期跟著今天移動
+  // verb：到期要做的動作（洗頭是「執行」，其他是「更換」）
   disposals: [
     { id: "d1", name: "尿管", cycle: "每 1 週", cycleDays: 7, verb: "更換", demoDaysLeft: -1, lastDate: "2026-08-18", nextDate: "2026-08-25", daysLeft: -1, history: [{ changedAt: "2026-08-18 09:12", operator: "陳雅婷", note: "常規更換" }] },
     { id: "d2", name: "鼻胃管", cycle: "每 1.5 個月", cycleDays: 45, verb: "更換", demoDaysLeft: 20, lastDate: "2026-07-20", nextDate: "2026-09-03", daysLeft: 20, history: [{ changedAt: "2026-07-20 10:00", operator: "林護理師", note: "常規更換" }] },
@@ -126,17 +102,12 @@ const CareMasterDB = {
     resp: [16, 18, 17, 19, 18, 20, 18],
     sugar: [105, 110, 125, 135, 120, 142, 118],
     spo2: [98, 98, 99, 98, 97, 98, 99],
-    // BP 需完整保存收縮壓與舒張壓（顯示為 XXX/XX），兩條數列一一對應 hours
-    // 05:00 與 11:00 與 hourlyRecords 的實際紀錄一致（118/75、120/78）；
-    // 其餘時間點與既有 bpSystolic 同屬示意資料
+    // BP 存完整的收縮壓和舒張壓，跟 hours 一一對應
     bpSystolic:  [115, 118, 122, 120, 125, 119, 121],
     bpDiastolic: [72,  75,  78,  78,  82,  76,  79],
     insulin: [0, 0, 0, 2, 0, 2, 0],
 
-    // 過去 30 天的「每日代表值」，供數據圖表頁的「本週／本月」時間區間切換使用
-    // 陣列順序為「最舊到最新」，最後一筆對應到「今天」；
-    // 對應的日期標籤一律由 nurse.html 依「今天」即時往回推算（不寫死日期字串），
-    // 避免像固定處置提醒那樣，隨著真實時間經過，寫死的日期跟「今天」越差越多天
+    // 過去 30 天每天一筆（舊到新，最後一筆是今天），日期由今天往回推
     history30d: {
       bt:          [36.6, 36.5, 36.4, 36.3, 36.4, 36.5, 36.6, 36.5, 36.4, 36.3, 36.2, 36.2, 36.1, 36.1, 36.1, 36.2, 36.1, 36.1, 36.2, 36.1, 36.2, 36.3, 36.2, 36.1, 36.2, 36.2, 36.1, 36.1, 36.2, 36.2],
       pulse:       [76, 78, 79, 82, 81, 82, 84, 85, 88, 89, 91, 87, 85, 83, 80, 78, 74, 73, 74, 73, 72, 69, 67, 71, 72, 73, 70, 72, 69, 68],
@@ -149,21 +120,8 @@ const CareMasterDB = {
     }
   },
 
-  // 13. 每月紀錄總表
-  //     只保存原始資料：date／water／milk／ivf／u／s
-  //     「引流」欄不在這裡保存：改由 nurse.html 的 getDrainTextForDate() 從當日實際的
-  //     每小時引流紀錄（hourlyRecords[h].drainage）自動帶入，月表不需要另外填寫，
-  //     且引流只顯示、不計入 Output（Output 仍為 U + S）
-  //     calories／intake／output／total 一律由 nurse.html 的 calcMonthlyRow() 依公式計算：
-  //       熱量 = 牛奶 c.c.（牛奶 1 c.c. = 1 卡）
-  //       Intake = 水 + 牛奶 + IVF
-  //       Output = U + S + 引流（引流量納入 Output，欄位仍獨立顯示詳細文字）
-  //       Total  = Intake - Output
-  //     「每日 CD／CAP 紀錄」已依最新需求整項刪除（cdCap 欄位移除）；
-  //     這與 disposals 中的 PICC CD（3 天）／PICC Cap（4 天）固定更換提醒無關，那兩項必須保留
-  //     共 30 天示意資料（最舊到最新，最後一筆＝今天），供醫師報表的「本週／本月」體液平衡表使用；
-  //     不在這裡寫死 date 欄位，改由 nurse.html 的 reseedMonthlyTableDates() 依「今天」即時往回推算，
-  //     避免像固定處置提醒那樣，寫死的日期隨真實時間經過跟「今天」越差越多天
+  // 每月總表：只存 date／water／milk／ivf／u／s，其他欄位用 calcMonthlyRow() 算
+  // 30 天示範資料（舊到新，最後一筆是今天），日期由 reseedMonthlyTableDates() 往回推
   monthlyTable: [
     { water: 460, milk: 370, ivf: 960, u: 1110, s: 160 },
     { water: 430, milk: 360, ivf: 910, u: 1190, s: 150 },
@@ -197,15 +155,9 @@ const CareMasterDB = {
     { water: 360, milk: 310, ivf: 480, u: 1320, s: 80 }
   ],
 
-  // 14-B. 培雅調整歷史（第 36 項）
-  //       每一次培雅調整都往陣列後面累加，永遠不覆蓋前一次的調整；
-  //       聊天訊息（chatMessages）只負責對話，正式的調整來源是這個陣列
-  //       欄位：{ timestamp, date, targetTime, type, itemKey, content, previousValue, newValue, adjustedBy }
+  // 培雅調整歷史：每次調整往後加，不覆蓋
 
-  // 15. 歷史照護紀錄（第 37 項）以 YYYY-MM-DD 為索引，方便未來直接改成後端查詢
-  //     { "2026-08-31": [ { date, time, type, category, content, operator, source, itemKey } ] }
-  //     source：nurse＝護理師實際紀錄／peiya＝培雅指定或調整（兩者必須可區分）
-  //     Prototype 階段存在記憶體中，重新整理會回到初始狀態
+  // 歷史照護紀錄：{ "YYYY-MM-DD": [ { date, time, type, category, content, operator, source, itemKey } ] }
   historyByDate: {},
 
   // 14. 聊天室假資料
@@ -231,14 +183,7 @@ const CareMasterDB = {
     { name: "Iron 1bot", freq: "Q2.4.6W (每週二/四/六 21點)", hours: ["21"], weekdays: [2, 4, 6] }
   ],
 
-  // 傷口清單與藥膏
-  //  status      ：未癒合／已癒合
-  //  createdDate ：傷口建立日期（YYYY-MM-DD）
-  //  healedDate  ：標記為已癒合的日期；未癒合為 null
-  //                已癒合的傷口「當天仍可查看，隔日起不再出現在目前傷口清單」，
-  //                但資料一律保留不刪除，歷史紀錄才不會消失
-  //  ointments   ：目前使用的藥膏（複選，陣列，可同時使用多種藥膏）
-  //  history     ：歷次塗藥紀錄陣列 { date, time, ointments, operator }，每次換藥往前累加，不覆蓋
+  // 傷口：status 未癒合／已癒合、healedDate 癒合日、ointments 用的藥膏、history 每次換藥紀錄
   wounds: [
     {
       id: "w1", location: "薦椎處", status: "未癒合",
@@ -259,10 +204,8 @@ const CareMasterDB = {
 
 // 初始化 00:00 ~ 23:00 每小時數據（00:00 在最前面）
 (function initHourlyData() {
-  // 【水】培雅批註已確認固定時段與固定容量：
-  //       05／11／14／17／23 → 每次 60 c.c.；09／21 → 每次 250 c.c.；其餘時段無常規（plan = null）
-  // 【牛奶】培雅批註已確認固定時段：05／11／14／17／23；
-  //         常規內容為 DM 40 c.c. + D+ 150 c.c.（isRegular = true 代表該時段為固定灌食時段）
+  // 水：05／11／14／17／23 各 60 c.c.，09／21 各 250 c.c.
+  // 牛奶：05／11／14／17／23，DM 40 c.c.＋D+ 150 c.c.
 
   for (let i = 0; i < 24; i++) {
     const h = i.toString().padStart(2, "0");
@@ -294,8 +237,7 @@ const CareMasterDB = {
         planLowRes: 150,   // 已確認的常規內容：D+牛奶 150 c.c.
         peiyaAssigned: null,
         peiyaAssignedAt: null,
-        // actual：新的「牛奶實際量」單一欄位（c.c.）。舊資料只有 actualDM／actualLowRes 時，
-        //         nurse.html 會 fallback 以兩者相加顯示，因此這裡的既有示範資料維持原樣不動
+        // actual：牛奶實際量（c.c.）
         actual: null,
         actualDM: (["05", "11"].includes(h)) ? 40 : null,
         actualLowRes: (["05", "11"].includes(h)) ? 150 : null,
@@ -305,9 +247,7 @@ const CareMasterDB = {
         operator: (h === "05" ? "林護理師" : (h === "11" ? "陳雅婷" : ""))
       },
 
-      // 藥物／INHL：一次儲存 = 一筆紀錄，勾選的藥物共用同一組 execTime / operator
-      // peiyaAssigned／peiyaAssignedAt：培雅臨時調整的藥物／INHL 內容，
-      // 與 CareMasterDB.medicationOrders 的常規醫囑分開保存，不覆蓋常規排程
+      // 藥物／INHL：勾的藥共用一個執行時間；peiyaAssigned 是培雅臨時調整的內容
       meds: {
         items: (DEMO_MEDS_BY_HOUR[h] && (h === "05" || h === "11")) ? DEMO_MEDS_BY_HOUR[h].slice() : [],
         note: "", peiyaAssigned: null, peiyaAssignedAt: null,
@@ -315,9 +255,7 @@ const CareMasterDB = {
         operator: (h === "05" ? "林護理師" : (h === "11" ? "陳雅婷" : ""))
       },
 
-      // iv 的 peiyaAssigned 為培雅指定的點滴內容，護理師實際輸入仍存在 type／custom／ml
-      // IV 公版已改為只有「其他（內容＋輸液量）」，不再預設任何 PICC 固定規格；
-      // 若歷史資料中仍有舊的 "PICC 40ML"，護理師端仍可正常讀取與顯示
+      // iv：peiyaAssigned 是培雅指定的點滴，護理師填的存在 type／custom／ml
       iv: { type: "", custom: "", ml: "", peiyaAssigned: null, peiyaAssignedAt: null, execTime: "", operator: "" },
       glucose: {
         sugar: (h === "05" ? "110" : (h === "11" ? "135" : "")),
@@ -344,7 +282,7 @@ const CareMasterDB = {
         custom: "",
         // 這筆排便／排氣紀錄中是否同時進行腹部按摩；與獨立按摩卡的 rec.belly 完全分開，互不影響
         abdominalMassage: false,
-        // 0914 會議：Anal 排便（勾選＋量）
+        // Anal 排便（勾選＋量）
         anal: { checked: false, amount: "" },
         execTime: "",
         operator: ""
@@ -399,10 +337,7 @@ const CareMasterDB = {
         execTime: "",
         operator: ""
       },
-      // 按摩與四肢水腫同屬一張卡、一次儲存，兩個物件共用同一組 execTime / operator
-      // 按摩：有 execTime 就代表這個時段執行過按摩，沒有「是／否」欄位
-      //       gas（排氣量）選項：無／一點／少／中／多
-      // 0914 會議：一般按摩改為部位勾選（parts），不記排氣量；舊資料的 gas 保留相容
+      // 按摩和水腫同一張卡、一起存；按摩記部位（parts）
       belly: { parts: [], gas: "", execTime: "", operator: "" },
       // 處置按摩（培雅指定）：部位 手／腳／腹部，勾腹部才記錄排氣量 gas（無／一點／少／中／多）
       procMassage: { parts: [], gas: "", execTime: "", operator: "" },
@@ -435,12 +370,7 @@ const CareMasterDB = {
   }
 })();
 
-/* ==========================================================================
- * 16. 護理人員名單（排班用）＋ 新增人員
- *     每個人有「姓名」「在職狀態」（電話欄位保留在資料裡，畫面已不再使用）
- *     staffList（純姓名陣列）維持不變，供既有各處下拉選單相容使用；
- *     staffProfiles 只是 staffList 的在職狀態包裝，新增/移除人員時兩邊同步更新
- * ========================================================================== */
+// 護理人員名單：staffList 是姓名，staffProfiles 多了在職狀態，兩個一起改
 CareMasterDB.staffProfiles = [
   { id: "st1", name: "陳雅婷",   phone: "0912-000-001", active: true },
   { id: "st2", name: "林護理師", phone: "0912-000-002", active: true },
@@ -517,12 +447,7 @@ CareMasterDB.clearUpcomingShifts = function (name) {
   return list;
 };
 
-/* ==========================================================================
- * 17. 排班表（scheduleByDate）
- *     索引：YYYY-MM-DD → { "00-08": 姓名, "08-20": 姓名, "20-24": 姓名 }
- *     涵蓋「過去 10 天～未來 7 天」的示範排班，today 的三段會與 staffSlots 對齊，
- *     確保頂部「值班中」與排班頁面顯示的人員一致
- * ========================================================================== */
+// 排班表：scheduleByDate["YYYY-MM-DD"] = { "00-08": 姓名, "08-20": 姓名, "20-24": 姓名 }（示範：前 10 天到後 7 天）
 CareMasterDB.scheduleByDate = {};
 (function seedSchedule() {
   const names = CareMasterDB.staffList;
@@ -552,17 +477,7 @@ CareMasterDB.scheduleByDate = {};
   }
 })();
 
-/* ==========================================================================
- * 18. AI 訓練資料庫（培雅專屬）
- *     培雅可在「AI 智慧照護」頁新增／刪除「觸發關鍵字 → 回覆內容」，
- *     AI 對話會優先比對這裡的訓練規則，找不到才回退到系統內建的規則式回答
- *     這代表「培雅訓練 AI」的實際操作介面（示範版：關鍵字比對，非真正模型微調）
- *
- *     每筆多了 category 欄位，分兩種：
- *       "case"    個案專屬：只適用奶奶這個案子（個人喜好、過敏禁忌、家屬交代事項）
- *       "general" 通用護理知識：不限個案都適用的照護原則／標準流程，
- *                 之後可以整批匯出這一類內容，直接拿去教育新進護理人員，不用再口頭講一遍
- * ========================================================================== */
+// AI 訓練規則（示範）：關鍵字比對，category 是 case（只適用這位個案）或 general（通用護理知識）
 CareMasterDB.aiTrainingRules = [
   {
     id: "ai1",
@@ -590,13 +505,7 @@ CareMasterDB.aiTrainingRules = [
   }
 ];
 
-/* ==========================================================================
- * 19. 歷史照護紀錄種子資料（historyByDate）
- *     為「過去 180 天」（不含今天，今天一律由 hourlyRecords 即時同步）
- *     產生具備完整欄位（date/time/type/category/content/operator/source/itemKey）
- *     的示範歷史紀錄，讓培雅端的日曆／每日摘要／時間軸一開啟就能看到真實資料，
- *     不必等待護理師實際輸入使用日期字串作種子的可重現亂數，同一天結果一致
- * ========================================================================== */
+// 示範用的歷史紀錄：過去 180 天（今天的從每小時紀錄來），用日期當種子，每次打開都一樣
 (function seedHistoryByDate() {
   CareMasterDB.handoverByDate = {};
   // 固定種子的亂數，每次重新整理假資料都一樣
@@ -718,14 +627,8 @@ CareMasterDB.aiTrainingRules = [
     };
   }
 })();
-/* ==========================================================================
-   0914 會議：培雅（管理端）可自行設定的項目，同一台瀏覽器裡兩個頁面共用
-   （Prototype 沒有後端，用 localStorage 暫代；換瀏覽器或清除資料會回到預設值）
-     houseworks          照護指引（培雅新增／編輯，護理師端「照護指引」唯讀顯示）
-     ivPresetOptions     IV 點滴選項（護理師端公版只有「其他」，其餘由培雅新增，例如白蛋白、抗生素）
-     peiyaMedications    培雅設定的藥物與給藥時間 { name, freq, hours[], addedByPeiya:true }
-     extraSymptomOptions 培雅新增的症狀項目 { key, label, type:"count"|"time" }
-   ========================================================================== */
+// 培雅可以設定的項目（示範模式存在這台瀏覽器）：
+//   houseworks 照護指引、ivPresetOptions 點滴選項、peiyaMedications 培雅加的藥、extraSymptomOptions 培雅加的症狀
 CareMasterDB.ivPresetOptions = ["白蛋白", "抗生素"];
 CareMasterDB.peiyaMedications = [];
 CareMasterDB.extraSymptomOptions = [];
@@ -761,12 +664,7 @@ const CareShared = {
 CareShared.load();
 
 
-/* ==========================================================================
- * 每日數值（CareMasterDB.daily）：圖表、表格、風險評估共用的唯一來源
- *   近 30 天用上面 history30d／monthlyTable 的示範數字；
- *   更早到半年前用同一組數字循環加一點變化，讓「3 個月」「半年」也看得到東西
- *   今天不放這裡：一律由 CareModel 從每小時紀錄即時算
- * ========================================================================== */
+// 每日數值（CareMasterDB.daily）：近 30 天用示範數字，更早的循環加點變化；今天的由 CareModel 即時算
 (function seedDaily() {
   const h = CareMasterDB.chartData.history30d, mt = CareMasterDB.monthlyTable;
   const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

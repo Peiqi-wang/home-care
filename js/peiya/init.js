@@ -6,7 +6,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   renderShiftStatus();
   renderOverviewAll();
-  initSettingsTabs();   // 0914 會議：總覽生命徵象／體液平衡、照護指引、後台設定
+  initSettingsTabs();   // 總覽、照護指引、後台設定
   initScheduleTab();
   renderRiskAlerts();
   renderGlucoseAnalysis();

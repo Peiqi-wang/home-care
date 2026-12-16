@@ -94,7 +94,7 @@ function renderOffscreenChart(kind, d) {
   return dataUrl;
 }
 
-// 依使用者選擇的起迄日期產生報表（不再使用本日／本週／本月的固定天數）
+// 依選的起訖日期產生報表
 function exportDoctorReport(startDate, endDate, win) {
   if (!startDate || !endDate) { showToast('請選擇開始與結束日期'); return; }
   const rangeLabel = `${startDate} ～ ${endDate}`;

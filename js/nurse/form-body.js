@@ -5,7 +5,7 @@
  * 培雅在後台新增的症狀，也會在頁面載入時插進症狀清單。
  */
 
-// ================= 睡眠 / 症狀 / 引流 / 精神活動：共用的顯示文字與表單輔助 =================
+// 睡眠、症狀、引流、精神活動共用的顯示文字和表單小工具
 
 // 睡眠：09:30～11:20　熟睡、哼哼聲
 function sleepRecordText(sl) {
@@ -64,7 +64,7 @@ function onDrainTypeToggle() {
   });
 }
 
-// ===== 症狀：六項固定症狀（次數／起迄時間）＋該時段專屬的自訂症狀 =====
+// 症狀：六項固定症狀＋這個時段自己加的症狀
 const SYMPTOM_FIELDS = [
   { key: "cough",            id: "SymCough",  label: "咳嗽",   type: "count" },
   { key: "sneeze",           id: "SymSneeze", label: "打噴嚏", type: "count" },
@@ -74,8 +74,7 @@ const SYMPTOM_FIELDS = [
   { key: "vomit",            id: "SymVomit",  label: "嘔吐",   type: "count" }
 ];
 
-// 0914 會議：培雅後台新增的症狀項目（次數或起迄時間），插入症狀卡片並併入 SYMPTOM_FIELDS，
-// 後續的還原／收集／文字摘要全部沿用同一套邏輯
+// 培雅在後台加的症狀，插進症狀卡片，存檔和顯示都跟固定症狀一樣
 (function injectExtraSymptoms() {
   const grid = document.getElementById("chkSymVomit") && document.getElementById("chkSymVomit").closest(".grid");
   (CareMasterDB.extraSymptomOptions || []).forEach((opt, i) => {
@@ -230,15 +229,14 @@ const nurseMedicationOrders = () => CareMasterDB.medicationOrders.filter(m => m 
 function setTurnPos(pos) {
   document.querySelectorAll('.turn-pos-btn').forEach(btn => {
     const isActive = (pos && btn.dataset.pos === pos);
-    // 注意：這裡是整串覆蓋 className，一定要含 flex-1，不然按鈕會被打回內容寬度、擠成一團——
-    // 這個函式在每次切換時段／每次點按鈕都會執行，flex-1 沒寫在這裡，畫面上再怎麼加也沒用
+    // className 整串覆蓋，所以一定要含 flex-1，不然按鈕會擠成一團
     btn.className = isActive
       ? "flex-1 py-2 rounded-xl bg-honey-600 text-white font-bold warm-card turn-pos-btn"
       : "flex-1 py-2 rounded-xl bg-white border font-bold hover:bg-honey-50 turn-pos-btn";
   });
 }
 
-// ================= 水腫：部位複選 + 各自程度（1+～4+，沒有「無」）=================
+// 水腫：可以勾多個部位，各自選程度（1+～4+）
 const EDEMA_PARTS = [
   { key: "leftHand",  suffix: "LH", label: "左手" },
   { key: "rightHand", suffix: "RH", label: "右手" },

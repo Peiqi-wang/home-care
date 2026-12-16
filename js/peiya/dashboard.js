@@ -14,10 +14,7 @@ function peiyaLastMonthlyRow() {
   return { date: `${d.getMonth() + 1}/${d.getDate()}`, intake, output, total: t > 0 ? `+${t}` : String(t) };
 }
 
-/* ==================================================================
-   培雅首頁：共用區塊（病人資料、風險、關鍵提醒）
-   由 js/shared/care-model.js 畫，和護理師頁同一套資料與算法；這裡只補培雅頁的稱呼與風險建議
-   ================================================================== */
+// 培雅首頁：病人資料、風險、提醒用 care-model.js 畫（跟護理師頁同一套），這裡只補培雅頁的稱呼和建議
 function renderPeiyaDashboard() {
   if (!document.getElementById("pdRiskScore")) return;
   const p = CareMasterDB.patient || {};

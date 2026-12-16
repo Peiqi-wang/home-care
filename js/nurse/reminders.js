@@ -4,12 +4,10 @@
  * 也會試著用手機／電腦的系統通知（要使用者同意）。右上角鈴鐺的未讀數和提醒清單也在這裡。
  */
 
-// ================= 10. 每小時照護提醒 + 到點提醒中心 =================
+// 每小時照護提醒和到點提醒
 const reminderState = {
   lastHour: null,
-  // 每小時照護提醒：記錄「這個小時上次已彈出過的未完成項目簽章」
-  // 它只用來避免同一份未完成清單在畫面上重複堆疊，
-  // 不代表照護已完成 —— 只要未完成項目有變動（或仍未完成而進入新的小時），就會再次提醒
+  // 這個小時已經跳過的未完成清單，同一份不重複跳；清單有變或過了整點會再提醒
   hourlyShownSignature: {},
   ackedTasks: new Set(),
   ackedHousework: new Set(),
@@ -32,10 +30,7 @@ function initReminderEngine() {
   refreshReminderBadge();
 }
 
-// ===== 裝置通知中心（瀏覽器 Notification API）=====
-// 瀏覽器規定一定要使用者主動授權才能跳系統通知，不能強迫開啟
-// 頁面載入時先嘗試詢問一次；如果瀏覽器擋掉（沒有使用者互動），
-// 就在使用者第一次點擊畫面任何地方時，用那個點擊當作互動再問一次
+// 手機／電腦的系統通知：要使用者允許；第一次被擋就等使用者點畫面時再問一次
 let swRegistration = null; // Service Worker 是否已成功註冊，sendDeviceNotification() 會用這個判斷走哪條路徑
 
 // 手機／電腦通知的準備工作
@@ -61,10 +56,7 @@ function initDeviceNotifications() {
   }
 }
 
-// 跳一則系統層級的裝置通知（會出現在手機/電腦的通知中心，不是頁面內的彈窗）
-// 優先透過 Service Worker 顯示（iOS 需要這個路徑才會真的跳出通知）；
-// 沒有 Service Worker 可用時，退回直接用 new Notification()（桌機瀏覽器多半兩種都支援）
-// 使用者尚未授權、拒絕授權、或瀏覽器不支援時，安靜失敗即可，畫面內的提醒彈窗照常運作不受影響
+// 跳一則系統通知（iOS 要透過 Service Worker）；沒允許或不支援就算了，畫面內的提醒照常
 function sendDeviceNotification(title, body) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   if (swRegistration) {
@@ -102,9 +94,7 @@ function turnRecordTimestamp(dateStr, timeStr) {
   return d.getTime();
 }
 
-// 最後一筆「真正儲存」的翻身紀錄（以 rec.turn.execTime 為準，不因 turn.position 有預設值就當成已完成）
-// 跨日延續：今天的 hourlyRecords 與前一天的 historyByDate（itemKey === "turn"）一起比較，取時間最晚的一筆，
-// 所以午夜之後不會把翻身計時歸零；資料來源沿用既有結構，不另建 previousDayTurns
+// 最後一次翻身的時間（今天的紀錄加上昨天的歷史一起看，過午夜不會歸零）
 function getLastTurnRecordAcrossDays() {
   const today = getTodayDateStr();
   let last = null;
@@ -148,8 +138,7 @@ function checkTimeReminders() {
   const hh_dateForTaskFilter = getTodayDateStr();
   const newItems = [];
 
-  // (a) 每小時照護提醒 —— 常規照護（水／牛奶／藥物）＋ 培雅指定，只列出「尚未完成」的項目
-  //     完成與否一律依各項自己的實際紀錄判斷；提醒視窗出現或被關閉都不會標記為完成
+  // 每小時照護（水、牛奶、藥、培雅指定）還沒做的
   const hourRec = CareMasterDB.hourlyRecords[hh];
   const pendingCare = getHourPendingCareItems(hh, now);
   const signature = pendingCare.map(i => i.key).join(",");
@@ -184,9 +173,7 @@ function checkTimeReminders() {
   }
   reminderState.lastHour = hh;
 
-  // (b) 家務清單 —— 已自護理師端移除，不再產生護理師端提醒（CareMasterDB.houseworks 資料保留）
-
-  // (c) 今日待辦 —— 到達指定時間主動提醒（只提醒指定日期是今天的）
+  // 今日待辦到時間了
   CareMasterDB.todayTasks.forEach(t => {
     if (t.done || reminderState.ackedTasks.has(t.id)) return;
     if ((t.date || hh_dateForTaskFilter) !== hh_dateForTaskFilter) return;
@@ -237,9 +224,7 @@ function checkTimeReminders() {
     }
   });
 
-  // (f) 翻身 —— 距離最後一筆實際翻身紀錄已達 2 小時且期間沒有新紀錄
-  //     以 rec.turn.execTime 判斷，提醒本身不會建立任何翻身紀錄，關閉提醒也不代表已完成
-  // 以完整時間戳計算時間差（跨日仍正確），不使用當日分鐘數相減
+  // 翻身超過 2 小時（用完整時間算，跨日也對）
   const lastTurn = getLastTurnRecordAcrossDays();
   if (lastTurn && (now.getTime() - lastTurn.timestamp) >= TURN_REMINDER_MINUTES * 60 * 1000) {
     // key 一律用「該筆紀錄自己的日期 + 時間」，跨日紀錄才不會產生錯誤 key

@@ -20,12 +20,12 @@
   <script src="js/vendor/supabase.js?v=54aa9c3d"></script>
   <script src="js/shared/escape.js?v=0ebd9d92"></script>
   <script src="js/shared/icons.js?v=bb46f5dc"></script>
-  <script src="js/shared/demo-data.js?v=184ca318"></script>
+  <script src="js/shared/demo-data.js?v=5a70573d"></script>
   <script src="js/shared/offline-queue.js?v=00f3a38d"></script>
-  <script src="js/shared/cloud-sync.js?v=a5be7991"></script>
+  <script src="js/shared/cloud-sync.js?v=2bf9f757"></script>
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
   <script src="js/shared/push.js?v=a695c179"></script>
-  <script src="js/shared/care-model.js?v=e8a24539"></script>
+  <script src="js/shared/care-model.js?v=cf662806"></script>
   <link rel="stylesheet" href="css/tw-main.css?v=a094491e">
   <link rel="stylesheet" href="css/peiya.css?v=d976793a">
 </head>
@@ -135,14 +135,12 @@
   <!-- ================= 主內容容器 ================= -->
   <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 pb-28 flex-1 flex flex-col space-y-4">
 
-    <!-- 今日總覽 4 張統計卡：依 0914 會議紀錄移除 -->
 
     <!-- ============================================================ -->
-    <!-- TAB 0：總覽 -->
+    <!-- 總覽 -->
     <!-- ============================================================ -->
     <div id="tab-overview" class="space-y-4 fade-anim">
-      <!-- 0914 會議：依培雅提供的儀表板參考圖重新設計總覽（與護理師端「總覽儀表板」同一套風格）；
-           病人資料從資料庫讀（共用 js/shared/care-model.js）；AI 風險與決策節點是依紀錄用規則算的，標「示意」 -->
+      <!-- 總覽：病人資料從資料庫讀（js/shared/care-model.js）；AI 風險是依紀錄用規則算的，標「示意」 -->
       <!-- 問候列 -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -286,7 +284,7 @@
             </div>
           </div>
         </div>
-        <!-- 0914 會議：血糖＆胰島素／血氧／舒張壓 不跟主圖畫在一起，分三張小圖 -->
+        <!-- 血糖、血氧、舒張壓各一張小圖 -->
         <div class="pt-5 border-t border-walnut-100">
           <p class="text-sm font-bold text-walnut-700 mb-3">其他指標</p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -341,7 +339,6 @@
     <div id="tab-carelog" class="hidden"></div>
     </div>
 
-    <!-- 「任務指定」分頁：依 0914 會議紀錄刪除，改從「護理紀錄」分頁（管理端的護理師頁面）的「交班與待辦」直接新增 -->
 
     <!-- ============================================================ -->
     <!-- TAB：排班 -->
@@ -393,10 +390,9 @@
       </div>
     </div>
 
-    <!-- 「家務與採購」分頁：依 0914 會議紀錄刪除（照護規範改為「照護指引」分頁；採購清單由護理師端新增） -->
 
     <!-- ============================================================ -->
-    <!-- TAB：照護指引（0914 會議：取代原「照護規範及工作範疇」勾選清單；不需勾選，同步顯示於護理師端「照護指引」） -->
+    <!-- 照護指引（護理師頁同步顯示） -->
     <!-- ============================================================ -->
     <div id="tab-guide" class="hidden space-y-4 fade-anim">
       <div id="guideCard" class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3 max-w-3xl">
@@ -414,7 +410,7 @@
     </div>
 
     <!-- ============================================================ -->
-    <!-- TAB：後台設定（0914 會議：IV 選項／藥物與給藥時間／症狀項目／照護項目歸類，由培雅自行設定） -->
+    <!-- 後台設定 -->
     <!-- ============================================================ -->
     <!-- 後台設定：每一區都可以收合，按標題打開；右邊的小標籤是目前的設定摘要 -->
     <div id="tab-settings" class="hidden space-y-5 fade-anim">
@@ -667,7 +663,7 @@
     </div>
 
     <!-- ============================================================ -->
-    <!-- TAB 4：AI 智慧照護 -->
+    <!-- AI 智慧照護 -->
     <!-- ============================================================ -->
     <div id="tab-ai" class="hidden space-y-4 fade-anim">
 
@@ -818,26 +814,26 @@
 
   <!-- ================= JavaScript 核心邏輯 ================= -->
   <!-- 培雅端的程式，依載入順序排列（後面的檔案會用到前面的） -->
-  <script src="js/peiya/core.js?v=8c3eb8ef"></script>
+  <script src="js/peiya/core.js?v=6078ef0b"></script>
   <script src="js/peiya/side-nav.js?v=e44bcfca"></script>
   <script src="js/shared/patient-notes.js?v=543237ba"></script>
   <script src="js/peiya/overview-layout.js?v=d158cbb0"></script>
-  <script src="js/peiya/modal.js?v=670aa3b4"></script>
-  <script src="js/peiya/overview.js?v=1eecfbc3"></script>
+  <script src="js/peiya/modal.js?v=b1bf7fb1"></script>
+  <script src="js/peiya/overview.js?v=c5dd7d0a"></script>
   <script src="js/peiya/overview-vitals.js?v=bb8850b7"></script>
-  <script src="js/peiya/dashboard.js?v=47f4b0f2"></script>
-  <script src="js/peiya/notifications.js?v=2944dc3a"></script>
+  <script src="js/peiya/dashboard.js?v=85d23328"></script>
+  <script src="js/peiya/notifications.js?v=b63d80d5"></script>
   <script src="js/peiya/quick-adjust.js?v=dc693e0d"></script>
-  <script src="js/peiya/init.js?v=5780c63f"></script>
-  <script src="js/peiya/schedule.js?v=077f025d"></script>
+  <script src="js/peiya/init.js?v=401a0387"></script>
+  <script src="js/peiya/schedule.js?v=ebe3aa68"></script>
   <script src="js/shared/temp-task.js?v=48f8ce86"></script>
   <script src="js/peiya/temp-tasks.js?v=4953a105"></script>
-  <script src="js/peiya/settings.js?v=65436b8c"></script>
+  <script src="js/peiya/settings.js?v=291cf5ca"></script>
   <script src="js/peiya/settings-portal.js?v=64a71e84"></script>
   <script src="js/peiya/accounts.js?v=90dac301"></script>
-  <script src="js/peiya/risks.js?v=4580b4ab"></script>
-  <script src="js/peiya/ai.js?v=5aed70de"></script>
-  <script src="js/peiya/chat.js?v=e59cee0a"></script>
-  <script src="js/peiya/reminders.js?v=b4fc198a"></script>
+  <script src="js/peiya/risks.js?v=355979ff"></script>
+  <script src="js/peiya/ai.js?v=7e05eb30"></script>
+  <script src="js/peiya/chat.js?v=63220760"></script>
+  <script src="js/peiya/reminders.js?v=d2e8074c"></script>
 </body>
 </html>

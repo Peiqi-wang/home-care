@@ -11,7 +11,7 @@ function disposalDaysText(d) { return CareModel.daysText(d); }
    總覽統計
    ------------------------------------------------------------ */
 function refreshOverviewStats() {
-  // 4 張統計卡已依 0914 會議移除；保留函式供其他流程呼叫，畫面上沒有節點就直接略過
+  // 統計卡不一定在畫面上，沒有就跳過
   if (!document.getElementById("statCompletedHours")) return;
   const hours = Object.values(CareMasterDB.hourlyRecords);
   const completedCount = hours.filter(r => r.isCompleted).length;

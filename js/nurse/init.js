@@ -11,7 +11,7 @@ function refreshOverviewStats() {
   const peiyaCount = hours.filter(r => r.peiyaNotice).length;
   const todayStrForStats = getTodayDateStr();
   const pendingTasks = CareMasterDB.todayTasks.filter(t => !t.done && (t.date || todayStrForStats) === todayStrForStats).length;
-  // 首頁 4 張統計卡已依 09/14 會議紀錄移除，DOM 不一定存在 → 一律先取節點再判斷（避免 null.innerText）
+  // 首頁統計卡不一定存在，先找到節點再寫
   const setStat = (id, text) => { const el = document.getElementById(id); if (el) el.innerText = text; };
   setStat("statCompletedHours", `${completedCount}/24`);
   setStat("statPendingTasks", pendingTasks);
@@ -78,7 +78,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initSaveStateWatchers();   // 儲存狀態提示：監看使用者編輯（純 UI）
   renderWoundsList();
   renderHandoverUI();
-  // 家務清單已自護理師端移除，不再呼叫 renderHouseworks()（CareMasterDB.houseworks 資料保留）
   renderTodayTasks();
   renderShopping();
   // 每分鐘檢查一次，讓打勾滿 48 小時的項目就算沒人再點也會自動消失
@@ -100,8 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
   lucide.createIcons();
   // 一進頁面就把 24H 時間軸對準「現在時段」（要等排版完成位置才準）
   requestAnimationFrame(() => centerActiveHour(false));
-  // 頂部「值班中」與三個時段的圓形選取鈕都依現在真實時間判定，跨過 08:00／20:00 交班點時要一起自動更新
-  // （先前只更新了文字、沒有一併更新選取鈕，導致跨過交班點後兩邊顯示的護理師對不上）
+  // 過了 08:00／20:00 交班點，上方「值班中」和三個時段的選取一起更新
   setInterval(syncStaffSlotUI, 60000);
 });
 

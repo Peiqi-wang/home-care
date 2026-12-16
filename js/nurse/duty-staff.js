@@ -6,9 +6,7 @@
 
 // 7. 人員時段：依時間取得護理師 + 三段人員設定 (修改時二次確認)
 
-// 7-1. 依紀錄時間取得所屬人員時段
-//      00:00～07:59 → 00-08 ／ 08:00～19:59 → 08-20 ／ 20:00～23:59 → 20-24
-//      可接受 "05"、5、"07:59" 等格式，含分鐘時仍以實際小時判定
+// 紀錄時間屬於哪個時段：00-08、08-20、20-24（"05"、5、"07:59" 都可以）
 function getStaffSlotKeyByHour(hour) {
   const h = parseInt(String(hour).trim().slice(0, 2), 10);
   if (isNaN(h)) return "08-20";
@@ -23,9 +21,7 @@ function getNurseForHour(hour) {
   return slot ? slot.nurse : "";
 }
 
-// 7-3. 依「現在真實時間」取得正在值班的護理師（頂部值班中、聊天室、管路更換等即時操作使用）
-//      改為看「目前實際顯示為值班中」的時段（有手動選擇就用手動選擇，否則用系統時間），
-//      這樣使用者手動切換值班段後，快速操作（聊天發話人、管路更換執行者等）才會跟著切換的人走
+// 現在值班的護理師（聊天、換管等直接用；有手動切換就用手動選的）
 function getNurseForNow() {
   const slot = CareMasterDB.staffSlots[getActiveDutySlotKey()];
   return slot ? slot.nurse : "";
@@ -42,9 +38,7 @@ function syncOnDutyLabel() {
   if (od) od.textContent = CareModel.onDutyNow();
 }
 
-// 7-4a. 值班段可由使用者手動指定，用來處理「系統時間跟實際交班時間有落差」的情況
-//       （例如提早／延後交班、系統時間校時有誤差）手動選擇存在 localStorage，
-//       重新整理頁面仍會記住；點「改回自動」或 applyAutoDutySlot() 才會清除，回到完全依系統時間判斷
+// 手動指定現在是哪個時段（提早或延後交班時用），存在這台裝置，按「改回自動」才清掉
 const DUTY_OVERRIDE_STORAGE_KEY = "careAssist_manualDutySlotKey";
 let manualDutySlotKey = localStorage.getItem(DUTY_OVERRIDE_STORAGE_KEY) || null;
 
@@ -122,9 +116,7 @@ function updateActiveShiftRadio() {
   renderDutyMismatchBanner();
 }
 
-// 手動選擇的值班段若跟系統目前真實時間對不上（最常見情況：忘記換班），
-// 在頂部顯示醒目的紅點提醒＋「切換」按鈕；每分鐘 syncStaffSlotUI() 都會重算一次，
-// 所以只要時間走到交班點、還沒手動切過來，提醒會自動跳出，不用使用者自己想起來檢查
+// 手動選的時段跟現在時間對不上（多半是忘了換班）就在上面顯示提醒和「切換」按鈕
 function renderDutyMismatchBanner() {
   const resetBtn = document.getElementById("dutyAutoResetBtn");
   const banner = document.getElementById("dutyMismatchBanner");
@@ -143,9 +135,7 @@ function renderDutyMismatchBanner() {
   }
 }
 
-// 7-5a. 打勾式人員清單（取代原生 select）：同一時段一次只能勾選一位
-//       清單用單一共用容器（#staffDropdownHost，fixed 定位）呈現，
-//       避免被 staffSlotBox 的 overflow-x-auto（同時會裁切 overflow-y）擋住看不見
+// 選值班人員的清單（一次只能勾一位）；放在共用的浮動框裡，才不會被外框裁掉
 let openStaffSlotKey = null;
 
 // 把值班人員下拉選單收起來

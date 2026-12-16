@@ -35,9 +35,7 @@ function toggleHousework(id) {
   refreshReminderBadge();
 }
 
-// ===== 照護指引（唯讀）=====
-// 與培雅端「照護規範及工作範疇」共用同一份 CareMasterDB.houseworks，不另建第二套資料。
-// 護理師端只列出文字：不顯示 checkbox、不讀 done、不提供新增／修改／刪除。
+// 照護指引（護理師頁只看，不能改；跟培雅頁同一份）
 function renderCareGuide() {
   const box = document.getElementById("careGuideList");
   if (!box) return;
@@ -53,8 +51,7 @@ function renderCareGuide() {
     </li>`).join('');
 }
 
-// ===== 管路到期 → 自動加入今日待辦 =====
-// 只有下列 6 項「管路／更換項目」會自動產生待辦；洗頭／床單／被子／枕套維持原本的倒數功能，不自動加入
+// 管路快到期就自動加進今日待辦（只有下面 6 項）
 const DISPOSAL_AUTO_TASK_NAMES = new Set(["尿管", "鼻胃管", "造口", "PICC", "PICC CD", "PICC Cap"]);
 
 // 同一個 disposal 在同一天只會有一筆自動待辦（以 date + disposalId 判斷，不比對中文標題）
@@ -110,7 +107,7 @@ function renderTodayTasks() {
   const now = new Date();
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const todayStr = getTodayDateStr();
-  // 只顯示指定日期是「今天」的待辦；沒有 date 欄位的舊資料視為今天（向下相容）
+  // 只顯示今天的待辦（沒有日期的當成今天）
   const todaysOnly = CareMasterDB.todayTasks.filter(t => (t.date || todayStr) === todayStr);
   const sorted = todaysOnly.slice().sort((a, b) => (a.done === b.done) ? 0 : (a.done ? 1 : -1));
   document.getElementById("todayTasksContainer").innerHTML = sorted.map(t => {

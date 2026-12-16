@@ -4,10 +4,8 @@
  * 買好打勾，保留一週後自動從清單消失。
  */
 
-// ===== 7. 購物清單：期限狀態一律依 start／end 與「當日日期」即時計算 =====
-// 只比較日期（不含時分秒），所以同一天的早上與下午得到的天數完全相同
-// 支援既有的 MM/DD 格式，同時相容 YYYY-MM-DD；MM/DD 沒有年份，
-// 若與今天相差超過半年就視為跨年（例如今天 12/31、期限 01/02）
+// 採購清單：依開始、截止日和今天算狀態（只比日期）
+// MM/DD 沒有年份，跟今天差超過半年就當跨年
 function parseShoppingDate(str, todayDate) {
   if (!str) return null;
   const raw = String(str).trim();
@@ -29,13 +27,7 @@ function parseShoppingDate(str, todayDate) {
   return dt;
 }
 
-// 回傳這筆購物任務目前的日期狀態（renderShopping()、checkTimeReminders()、
-// 提醒鈴鐺共用同一套判斷，不再讀取 demo-data.js 的固定 daysLeft）
-//   daysLeft   ：截止日距今天的天數（今天到期 = 0、明天到期 = 1、昨天到期 = -1）
-//   notStarted ：今天還沒到開始日
-//   inProgress ：已開始且尚未逾期
-//   dueToday   ：今天就是截止日（屬於今天到期，不算逾期）
-//   overdue    ：已超過截止日；overdueDays 為逾期天數
+// 這筆採購現在的狀態：daysLeft（今天到期＝0）、notStarted、inProgress、dueToday、overdue
 function getShoppingDateStatus(item) {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());

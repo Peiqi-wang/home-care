@@ -4,18 +4,13 @@
  * 方便一眼看完今天做了什麼。歷史紀錄和交班總結也用同一套整理方式。
  */
 
-// ===== 8. 護理紀錄預覽：以「每一筆實際照護紀錄」為單位，依實際 execTime 由早到晚排序 =====
-// 判斷原則：
-//   1. 不使用 rec.isCompleted 判斷整個小時（存任何一項就會是 true，不代表全部都有紀錄）
-//   2. 每個照護項目各自成為一筆預覽紀錄，時間與護理師一律取該項自己的 execTime／operator
-//      （備註取 noteMeta），不使用 hour:00 代替真正執行時間
-//   3. 沒有 execTime＝尚未實際保存，不進入預覽；常規 plan、培雅指定值、預設勾選都不算實際紀錄
+// 護理紀錄預覽：每一項存過的紀錄各一筆，依執行時間排；沒存過的（只有常規量或培雅指定）不算
 function parsePreviewTime(t) {
   const m = String(t || "").match(/^(\d{1,2}):(\d{2})/);
   return m ? (parseInt(m[1], 10) * 60 + parseInt(m[2], 10)) : null;
 }
 
-// 單一時段的實際紀錄 → 一筆一筆的紀錄事件（第 30 項預覽與第 37 項歷史時間軸共用同一套整理邏輯）
+// 一個時段的紀錄拆成一筆一筆（紀錄預覽和歷史時間軸共用）
 // 每筆帶 itemKey（對應照護項目）與 category（歷史摘要分類），時間／人員一律取該項自己的 execTime／operator
 const HISTORY_CATEGORY_BY_ITEM = {
   water: "飲食", milk: "飲食", iv: "飲食",
@@ -97,9 +92,7 @@ function collectPreviewEntries() {
   return entries;
 }
 
-// 紀錄預覽：同一小時的紀錄共用一個外框；精簡呈現不顯示執行護理師／紀錄人員時段的小字，
-// 但資料層的 operator／execTime 完全保留（buildRecordEntries 未更動），歷史／稽核仍可使用
-// 紀錄預覽每一類的顏色：圖示底色、圖示文字色、時間軸圓點
+// 紀錄預覽：同一小時放同一個框；每一類的顏色
 const PREVIEW_CATEGORY_STYLE = {
   "生命體徵": ["bg-rose-50", "text-rose-600", "bg-rose-400"],
   "血糖": ["bg-amber-50", "text-amber-600", "bg-amber-400"],

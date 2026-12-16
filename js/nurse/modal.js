@@ -4,7 +4,7 @@
  * showAppModal() 傳入標題、內容、按鈕文字和按下確定要做的事就能用；也可以帶一個輸入框（例如選日期）。
  */
 
-// ================= 平板專用自訂彈窗（取代醜醜的瀏覽器 confirm/alert/prompt） =================
+// 自己做的彈出視窗（取代瀏覽器的 confirm／alert）
 let _appModalConfirmCb = null;
 let _appModalCancelCb = null;
 

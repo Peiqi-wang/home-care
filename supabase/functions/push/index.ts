@@ -1,18 +1,10 @@
-// Supabase Edge Function「push」：真正把通知送到 iPhone／iPad／電腦的通知列
-//
-// 兩種呼叫方式：
-//   { "action": "key" }                     網頁要訂閱時拿公開金鑰（第一次會自動產生一組金鑰存進資料庫）
-//   { "secret": "...", "users": [...], ... } 資料庫（007 的觸發器和排程）要送通知時呼叫，secret 對了才送
-//
-// 部署：Supabase 後台 → Edge Functions → Deploy a new function → 名稱填 push → 貼上這個檔案
-//      部署後到這個函式的 Details 把「Enforce JWT Verification」關掉（資料庫呼叫時不會帶登入憑證）
-// 金鑰全部存在資料庫的 push_settings，只有這個函式（用 Supabase 自動提供的管理權限）讀得到，不用另外設定密碼
+// Supabase Edge Function「push」：把通知送到手機、平板、電腦的通知列
+// { action: "key" } 給網頁拿公開金鑰；資料庫要送通知時帶 secret 呼叫
+// 部署後要把「Enforce JWT Verification」關掉；金鑰存在資料庫 push_settings，不用另外設定
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-// ---- 推播加密（開始；本機測試會抽出這一段） ----
-// 推播加密和簽章（標準 Web Push：RFC 8291 aes128gcm 加密、RFC 8292 VAPID 簽章）
-// 只用瀏覽器標準的 Web Crypto，Supabase Edge Function（Deno）和 Node 都能跑，不需要外部套件
+// ---- 推播加密（Web Push：RFC 8291 加密、RFC 8292 VAPID 簽章，只用 Web Crypto） ----
 
 const enc = new TextEncoder();
 

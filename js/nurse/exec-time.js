@@ -5,12 +5,8 @@
  * 護理師自己選過時間，或存檔之後，就不再跟著時鐘動。
  */
 
-// ================= 每小時照護紀錄的「執行時間」選擇器（純 UI） =================
-// 規則：小時 00～23、分鐘 00～59 都可以選，按「完成」關閉選單
-// 「完成」只是確認畫面上的分鐘並關閉選單，絕不寫入 CareMasterDB／history／isCompleted，
-// 也不呼叫 appendCareHistory()；正式儲存仍只有各卡片下方原本的「儲存○○紀錄」
-// 值一律存在同 id 的 hidden input，格式維持 HH:mm，
-// 因此 getRecordExecTime() 與 loadHourData() 原本的 .value 讀寫方式完全不用改
+// 照護紀錄的「執行時間」選單：只改畫面上的時間，按各卡片的「儲存」才真的存
+// 值放在同 id 的隱藏欄位，格式 HH:mm
 
 function initExecTimePickers() {
   document.querySelectorAll(".exec-time-field").forEach(box => {
@@ -72,10 +68,7 @@ function stopFollowClock(id) {
   if (box) box.dataset.follow = "";
 }
 
-// 時間選單改用「單一共用浮動面板」（跟人員打勾清單 #staffDropdownHost 同一套做法）：
-// 面板用 position:fixed、依觸發按鈕在畫面上的實際座標定位，不再是每個欄位自己內嵌一個選單
-// 這樣不管觸發按鈕本身多窄（例如排尿卡片裡「時間:」那個小按鈕），選單都是浮在最上層、
-// 貼齊按鈕本身定位，不會被旁邊的欄位擠壓、也不會蓋住鄰近欄位的文字
+// 時間選單用一個共用的浮動框，貼著按鈕顯示，按鈕再窄也不會被擠到
 let openExecTimeId = null;
 
 // 把執行時間的選單收起來
@@ -167,15 +160,9 @@ function syncExecTimePickers(hour) {
   closeAllExecTimePickers();
 }
 
-// 3. 單項即時儲存核心機制 (Item-by-Item Saving)
-// ===== 照護紀錄的執行時間與執行護理師（統一處理）=====
-// 統一原則：一次儲存 = 一筆照護紀錄 = 一組執行時間 + 一位執行護理師
-// 同一筆紀錄的多個欄位（例如生命徵象 BP/HR/BT/RR/SpO2）共用同一組 execTime / operator，
-// 不為個別欄位另外建立時間與護理師
+// 一次儲存＝一筆紀錄＝一個執行時間＋一位護理師（生命徵象五個數值共用）
 
-// 取得這筆紀錄的執行時間：
-//   有獨立時間輸入欄位的項目（水／牛奶／排便／引流／翻身）→ 用護理師實際輸入的值
-//   其餘項目 → 沿用程式既有做法（原精神活動紀錄）：紀錄小時 + 目前分鐘
+// 這筆紀錄的執行時間：有時間欄位的用填的時間，其他用「紀錄小時＋現在分鐘」
 function getRecordExecTime(hour, inputId) {
   if (inputId) {
     const el = document.getElementById(inputId);

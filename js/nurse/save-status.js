@@ -4,9 +4,7 @@
  * 卡片下方的一行摘要文字也在這裡產生。不會改動任何照護資料。
  */
 
-// ===== 各卡片摘要文字：一律由資料重建 =====
-// 原則：顯示某一項紀錄時，只能使用「該項自己的 execTime / operator」
-//       舊資料若沒有 metadata，顯示「未紀錄」，不得複製其他項目的執行人員
+// 各卡片的摘要文字：只用這一項自己的時間和護理師，沒有就寫「未紀錄」
 function metaText(meta) {
   if (!meta || (!meta.execTime && !meta.operator)) return "未紀錄";
   return escHtml(`${meta.execTime || "未紀錄"} ${meta.operator || "未紀錄"}`);
@@ -20,10 +18,7 @@ function setSummary(id, savedHtml, hasRecord, emptyText) {
   else el.textContent = emptyText;   // 沒有紀錄就還原成預設說明文字，不留上一時段的結果
 }
 
-// ================= 儲存狀態提示（純畫面 UI，不寫入任何照護資料） =================
-// 原則：只讀取每筆紀錄「已經存在」的 execTime／operator 來顯示，
-//       絕不產生新的時間或護理師，也不寫入 CareMasterDB／history
-//       「尚未儲存」只是前端暫時狀態，切換時段即消失，不會被保存
+// 「已儲存／尚未儲存」提示，只顯示不寫資料
 
 // 儲存用 itemKey → 卡片上的 data-item-key（兩者只有這一個不同）
 const SAVE_STATE_CARD_KEY = {};   // 目前所有 itemKey 與卡片 data-item-key 一致

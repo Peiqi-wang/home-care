@@ -5,18 +5,13 @@
  * 提醒功能也會用這裡的判斷來知道哪些項目還沒做。
  */
 
-// ================= 6. 首頁時段篩選（時段判斷 與 類別篩選 分開保存）=================
-// 顯示與否由兩件事各自決定，互不覆蓋：
-//   (1) 時段：這個項目是否屬於 activeHour 需執行 → 決定它被放進「目前時段需執行」或「其他照護項目」
-//   (2) 類別：使用者選的分類 → 只在各自區塊內用 hidden 過濾
-// 卡片固定順序（與 HTML 原始排列相同，搬移後仍維持此順序）
+// 首頁照護項目：先依時段分成「目前需執行」和「其他」，再依分類篩選
+// 卡片固定順序（跟 HTML 一樣）
 const CARE_ITEM_KEYS = ["water","milk","iv","meds","sugar","vitals","urine","stool","drain","turn","clean","wounds","mental","sleep","belly","procMassage","edema","chest","symptoms","note"];
 let requiredItemKeys = [];   // 目前時段需執行的項目（時段篩選結果）
 let activeCategory = "all";  // 目前選取的類別（類別篩選條件）
 
-// 培雅指定提示文字 → 對應照護項目的關鍵字表
-// 註：這只用於「把培雅指定的項目顯示出來讓護理師填寫」，不是排班規則，
-//     不會新增任何固定照護時程，也不會寫入任何資料
+// 培雅指定的提示文字 → 對應哪個照護項目（只用來把項目顯示出來，不會寫資料）
 const PEIYA_NOTICE_KEYWORDS = [
   { key: "water",       re: /水分|補水|喝水|飲水|水量/ },
   { key: "milk",        re: /牛奶|配方|營養品/ },
@@ -39,9 +34,7 @@ const PEIYA_NOTICE_KEYWORDS = [
 // 有沒有填東西（空字串、null 都算沒填）
 const hasVal = (v) => v !== null && v !== undefined && String(v).trim() !== "";
 
-// 6-1. 依現有資料判斷這個小時「需要執行／已有紀錄」的照護項目
-//      只使用專案既有資料：常規量、isRegular、medicationOrders[].hours、培雅指定、已存在的實際紀錄
-//      沒有明確時段設定的項目（翻身、精神活動、傷口等）不猜測執行時間，一律歸入「其他照護項目」
+// 這個小時要做或已經做過的照護項目；沒有固定時間的項目（翻身、傷口等）一律放「其他」
 function getRequiredCareItemsForHour(hour) {
   const rec = CareMasterDB.hourlyRecords[hour];
   if (!rec) return [];
@@ -49,7 +42,7 @@ function getRequiredCareItemsForHour(hour) {
 
   // 水：只有「真的已設定常規值」／培雅指定／已有實際紀錄才列入（常規未設定時不列入）
   if ((hasVal(rec.water.plan) && Number(rec.water.plan) > 0) || hasVal(rec.water.peiyaAssigned) || hasVal(rec.water.actual)) keys.add("water");
-  // 牛奶：依資料中的常規時段設定（isRegular）／培雅指定／已有實際紀錄，不再使用任何硬編碼時段
+  // 牛奶：常規時段、培雅指定或已經有紀錄
   if (rec.milk.isRegular || hasVal(rec.milk.peiyaAssigned) || hasVal(rec.milk.peiyaAssignedDM) || hasVal(rec.milk.peiyaAssignedLowRes) || hasMilkActual(rec.milk)) keys.add("milk");
   // 藥物：使用統一的醫囑判斷（含 Iron 的星期規則）／或這個時段已有用藥紀錄
   if (nurseMedicationOrders().some(m => isMedicationDue(m, hour))) keys.add("meds");
@@ -211,7 +204,7 @@ function applyCategoryFilter() {
   updateSectionHeading();
 }
 
-// ===== 10-0. 每小時照護提醒的共用判斷（與照護紀錄頁共用同一份資料，不另建時程表）=====
+// 每小時照護提醒用的判斷（跟照護紀錄頁讀同一份資料）
 const CARE_ITEM_LABELS = {
   water: "水", milk: "牛奶", iv: "IV／點滴", meds: "藥物／INHL", sugar: "血糖／胰島素",
   vitals: "生命徵象", urine: "排尿", stool: "排便", drain: "引流", turn: "翻身",
@@ -272,12 +265,7 @@ function isCareItemCompleted(rec, itemKey) {
   }
 }
 
-// 這個小時「應執行」的照護項目：只讀既有資料
-//   水    → hourlyRecords[h].water.plan / peiyaAssigned
-//   牛奶  → milk.isRegular / peiyaAssigned
-//   藥物  → CareMasterDB.medicationOrders + isMedicationDue()（含 Iron 的週二/四/六規則）
-//   培雅  → rec.peiyaNotice + PEIYA_NOTICE_KEYWORDS
-// 不新增任何硬編碼時段表
+// 這個小時該做的項目：水、牛奶、到時間的藥、培雅指定的
 function getHourCareDueItems(hour, date) {
   const rec = CareMasterDB.hourlyRecords[hour];
   if (!rec) return [];

@@ -5,10 +5,8 @@
  * 給藥：列出這個時段該給的藥，也可以臨時新增藥物。點滴：選項由培雅在後台設定。
  */
 
-// ===== 09/14 會議第 2／3 項：水／牛奶「實際量與要求量相同」直接勾選帶入 =====
-// 原則：勾選只把數值帶進畫面上的實際量輸入框，絕不直接寫入 CareMasterDB；
-//       正式儲存一律仍由原本的 saveSingleItem('water') / saveSingleItem('milk') 負責。
-//       數值來源：培雅指定值優先，其次才是該時段既有的常規值；兩者都沒有就不顯示這個勾選列。
+// 水、牛奶「跟要求量一樣」：勾了只把數字帶進輸入框，按儲存才真的存
+// 數字用培雅指定的，沒有才用常規的；兩個都沒有就不顯示
 
 // 水：培雅指定 > 常規值
 function getWaterTargetAmount(rec) {
@@ -21,10 +19,7 @@ function getWaterTargetAmount(rec) {
 // 兩個值是不是同一個數字
 const sameNumber = (a, b) => hasVal(a) && hasVal(b) && Number(a) === Number(b);
 
-// ===== 儲存時採用的數值（2026-09-22 Joyce 確認的規則）=====
-//   有自行輸入 → 以護理師輸入的實際量為準
-//   完全沒輸入 → 以該時段的要求量（培雅指定 > 常規）記錄
-//   兩者都沒有 → 回傳空字串，由 saveSingleItem 擋下不建立紀錄
+// 存檔用的數字：有填就用填的，沒填就用要求量（培雅指定 > 常規），都沒有就不存
 function resolveWaterSaveValue() {
   const input = document.getElementById("inputActualWater");
   if (input && hasVal(input.value)) return String(input.value).trim();
@@ -76,8 +71,7 @@ function onWaterActualInput() {
   chk.checked = sameNumber(input.value, getWaterTargetAmount(rec).value);
 }
 
-// 牛奶：要求量＝培雅指定優先，其次沿用常規內容；DM＋D+ 合計為「本次要求的牛奶總量」
-// （護理師端已改為單一「牛奶實際量」欄位，DM／D+ 僅作為要求量來源與舊資料相容）
+// 牛奶要求量：培雅指定優先，沒有就用常規（DM＋D+ 合計）
 function getMilkTargetAmounts(rec) {
   if (!rec || !rec.milk) return { dm: "", low: "", total: "", from: "" };
   const m = rec.milk;
@@ -94,8 +88,7 @@ function getMilkTargetAmounts(rec) {
   return { dm, low, total, from };
 }
 
-// 牛奶實際量（單一欄位）：新資料以 rec.milk.actual 為主，
-// 舊資料沒有 actual 時 fallback 為 actualDM + actualLowRes，避免既有紀錄消失
+// 牛奶實際量：讀 actual，舊紀錄沒有的話用 actualDM＋actualLowRes
 function getMilkActualTotal(m) {
   if (!m) return null;
   if (hasVal(m.actual)) return Number(m.actual);
@@ -168,7 +161,7 @@ function onMilkProteinToggle() {
   if (!chk.checked) document.getElementById("inputMilkScoops").value = "";
 }
 
-// ===== 給藥：護理師自行新增藥物（只記錄名稱＋頻率，不推算給藥時段）=====
+// 護理師自己加的藥（只記名稱和頻率）
 function toggleAddMedForm(force) {
   const box = document.getElementById("addMedForm");
   if (!box) return;
@@ -277,11 +270,7 @@ function updateMilkSummary(m) {
   }
 }
 
-// 4. 藥物清單生成
-// 藥物是否「此時應執行」的統一判斷（renderMedsListForHour 與 getRequiredCareItemsForHour 共用）
-//   hours    ：醫囑時間，必須包含這個小時
-//   weekdays ：只有特定星期才執行的醫囑（JS getDay()：0=週日 … 6=週六），
-//              例如 Iron 為 [2, 4, 6] → 只有星期二／四／六的 21:00 才算常規用藥
+// 這個小時要不要給這個藥：時間要對，有指定星期的話星期也要對（0=週日）
 function isMedicationDue(order, hour, date) {
   if (!order || !Array.isArray(order.hours) || !order.hours.includes(hour)) return false;
   if (Array.isArray(order.weekdays) && order.weekdays.length > 0) {

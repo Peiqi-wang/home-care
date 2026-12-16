@@ -4,17 +4,8 @@
  * 打勾代表已處理，48 小時後自動消失。右上角鈴鐺的未讀數和下拉清單也在這裡。
  */
 
-/* ==================================================================
-   8. 通知與重要提醒：依 🔴緊急／🟠重要／🟡提醒／🔵一般 分類
-
-   三種狀態分開處理，「看過」不等於「處理好了」：
-     - 未打勾＋未看過：紅點會計入，出現在「待處理」清單最上面
-     - 未打勾＋已看過（點開過鈴鐺）：紅點消掉，但還是留在「待處理」清單裡，不會假裝沒事
-     - 已打勾：移到「已完成」清單，48 小時內都還看得到（方便回頭確認做過什麼），超過 48 小時自動清除
-   打勾只是培雅自己的工作記錄，不會去改任務／處置本身的完成狀態——那些狀態一律以護理師
-   實際執行、或系統即時計算為準；如果底層狀態之後又惡化（例如任務還是沒完成、數值又更差），
-   會被視為新的一筆通知重新出現在待處理，不會因為之前打勾過就永遠消失。
-   ================================================================== */
+// 通知分緊急／重要／提醒／一般；看過只是紅點消失，打勾才算處理好（48 小時後自動清掉）
+// 打勾不會改到護理師那邊的狀態；之後狀態又變差會再出現
 const NOTIF_CHECKED_STORAGE_KEY = "peiya_notifCheckedMap";
 const NOTIF_SEEN_STORAGE_KEY = "peiya_notifSeenKeys";
 const NOTIF_CHECKED_EXPIRE_MS = 48 * 60 * 60 * 1000; // 48 小時
@@ -41,7 +32,7 @@ function getPeiyaNotifications() {
     list.push({ level: 'urgent', icon: 'dot-red', title: '護理師緊急通知', body: `聊天室有 ${unreadNurseMsgs.length} 則未讀訊息，請盡快查看`, key: `chat-unread-${latest.time}-${latest.text.slice(0, 10)}`, action: () => togglePeiyaChatDrawer() });
   }
 
-  // 🔴／🟠 異常數據提醒：依安全範圍即時掃描（規格書第8項）
+  // 數值超出安全範圍的提醒
   computeAbnormalReadings().forEach(a => {
     list.push({
       level: a.level === 'danger' ? 'urgent' : 'important',
@@ -216,8 +207,7 @@ function toggleBellPanel() {
   if (!isHidden) { panel.classList.add("hidden"); return; }
   const list = renderBellPanelContent();
   panel.classList.remove("hidden");
-  // 點開鈴鐺本身就算「看過了」，紅點提醒馬上消失；面板裡這批項目還是照常顯示給你看，
-  // 只是之後不會再讓紅點因為這些項目重新跳出來——除非狀態真的變了（見上方 key 的說明）。
+  // 打開鈴鐺就算看過，紅點消失；狀態有變才會再亮
   list.forEach(item => notifSeenKeys.add(item.key));
   saveNotifSeenKeys();
   refreshBellBadge();
@@ -257,8 +247,7 @@ function bellPanelItemClick(idx) {
 
 // 鈴鐺上的紅點數字
 function refreshBellBadge() {
-  // 紅點只計「還沒打勾完成」且「還沒看過」的緊急／重要項目——看過但沒打勾的仍在待處理清單裡，
-  // 只是不會一直閃紅點吵你；真的處理完（打勾）才會從這個計算裡消失。
+  // 紅點只算還沒打勾、也還沒看過的緊急和重要項目
   const count = getPeiyaNotifications()
     .filter(n => !n.checkedAt && !notifSeenKeys.has(n.key) && (n.level === 'urgent' || n.level === 'important'))
     .length;

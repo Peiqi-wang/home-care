@@ -21,19 +21,14 @@ function jumpToAdjacentDay(offset) {
   goToDateInHistory(dateStr);
 }
 
-// ================= 15. 歷史資料與日曆（第 37 項）＋ 培雅調整同步（第 36 項）=================
-// 資料層：CareMasterDB.historyByDate["YYYY-MM-DD"] = [ 事件 ]，
-//         事件 = { date, time, type, category, content, operator, source, itemKey }
-//         source：nurse＝護理師實際紀錄；peiya＝培雅指定／調整（兩者在畫面上必須可區分）
-// Prototype 階段只存在記憶體中，未引入 localStorage／IndexedDB／後端
+// 歷史紀錄和日曆：historyByDate["YYYY-MM-DD"] = [ 事件 ]
+// 事件的 source：nurse＝護理師紀錄，peiya＝培雅指定或調整
 
 function historyKeyOf(evt) {
   return [evt.date, evt.time, evt.source, evt.itemKey || evt.type, evt.content, evt.operator].join("|");
 }
 
-// 集中式歷史寫入：只有「真正儲存／修改／培雅調整」時才呼叫
-// 內容完全相同的事件不重複加入（重新 render、切換頁籤、重新載入都不會產生重複）；
-// 內容不同就是一筆新的修改事件，舊事件一律保留、不覆蓋
+// 寫一筆歷史（存檔或培雅調整時才呼叫）；一模一樣的不重複加
 function recordHistoryEvent(evt) {
   if (!evt || !evt.date || !evt.time) return null;
   const list = CareMasterDB.historyByDate[evt.date] || (CareMasterDB.historyByDate[evt.date] = []);
@@ -44,11 +39,7 @@ function recordHistoryEvent(evt) {
   return saved;
 }
 
-// 把「某個照護項目剛剛實際儲存的內容」寫進歷史（由 saveSingleItem() 成功儲存後呼叫）
-// ===== 培雅端內嵌同步：本頁若被 peiya.html 用 iframe 嵌入，重要異動要讓外層也記一筆 =====
-// 沒有被內嵌（直接開 nurse.html）時 window.parent === window，直接跳過，不影響一般使用
-// 用 postMessage 而不是直接呼叫外層函式，因為 iframe 是完全獨立的頁面／JS 執行環境，
-// 沒有共用變數或函式可以直接呼叫，這是唯一能跨頁面溝通的方式
+// 培雅頁用 iframe 嵌入這頁時，重要的改動也通知外層記一筆
 function notifyParentCareEdit(icon, title, detail, actor) {
   try {
     if (window.parent === window) return; // 沒有被內嵌，不用送
@@ -171,9 +162,7 @@ function selectHistoryDate(dateStr) {
   renderHistoryTimeline(dateStr);
   const timelineLabel = document.getElementById("historyTimelineDateLabel");
   if (timelineLabel) timelineLabel.textContent = dateStr;
-  // 當日摘要（含護理師交班紀錄／AI 交班總結）一律捲到可見範圍最上方，
-  // 避免在行事曆下方（例如月底）點日期後，摘要面板的標題與交班內容被捲出畫面外，
-  // 看起來像是「沒有交班資料」，其實只是被捲上去看不到
+  // 當日摘要捲到畫面最上面，不然在月底點日期時摘要會被捲出畫面
   const summaryTitle = document.getElementById("historySelectedDateLabel");
   if (summaryTitle) summaryTitle.closest(".bg-white")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }

@@ -3,9 +3,6 @@
  * 取代瀏覽器內建的 confirm／alert：showAppModal() 傳入標題、內容、按鈕和按下確定要做的事。
  */
 
-/* ==================================================================
-   自訂彈窗（取代瀏覽器 confirm/alert/prompt）— 與護理師端共用邏輯
-   ================================================================== */
 let _appModalConfirmCb = null;
 let _appModalCancelCb = null;
 const appModalTones = {

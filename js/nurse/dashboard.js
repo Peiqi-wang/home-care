@@ -6,10 +6,7 @@
  * 和培雅頁同一套資料、同一套算法；這裡只畫護理師頁獨有的生理數據小圖、趨勢。
  */
 
-// ===================== 總覽儀表板（tab-dashboard）=====================
-// 生理數據與趨勢：讀 CareModel.range（每日數值，和圖表頁、總表同一份），各自可選時間區間
-// 近期關鍵提醒：讀 disposals／todayTasks／wounds／chatMessages 的實際狀態
-// AI 風險分數：以上述資料做簡單規則加權的「示意」評估，不是醫療診斷
+// 總覽：生理數據、近期提醒、AI 風險分數（簡單規則估的，不是診斷）
 
 // 風險等級的小標籤（顏色依等級）
 function dashLevelBadge(level) {
@@ -54,7 +51,7 @@ function syncDashboardNow() {
   showToast("儀表板資料已同步更新");
 }
 
-// ===================== 生理數據概覽（區間內每天一個點；右上角是區間內最新一筆）=====================
+// 生理數據概覽：區間內每天一個點，右上角是最新一筆
 let dashVitalRange = null, dashTrendRange = null;
 const dashVitalCharts = [], dashTrendCharts = [];
 function renderDashVitals() {
@@ -115,7 +112,7 @@ function renderDashVitals() {
   });
 }
 
-// ===================== 趨勢分析：區間內有紀錄的日子，前段平均 vs 後段平均 =====================
+// 趨勢：區間前半段平均和後半段平均比較
 function renderDashTrends() {
   const tg = document.getElementById("dashTrendGrid");
   if (!tg || !dashTrendRange) return;

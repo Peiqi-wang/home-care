@@ -4,16 +4,14 @@
  * 血糖分析圖也在這裡。
  */
 
-/* ==================================================================
-   4.(C) 風險提醒（依即時資料動態計算，不是寫死文字）／ 8. 異常數據提醒
-   ================================================================== */
+// 風險提醒和異常數據（依現在的資料算）
 const riskLevelMeta = {
   warn: { bg: 'bg-amber-50', border: 'border-amber-200', tag: 'bg-amber-500' },
   ok:   { bg: 'bg-honey-50', border: 'border-honey-200', tag: 'bg-honey-500' },
   danger: { bg: 'bg-red-50', border: 'border-red-200', tag: 'bg-red-500' }
 };
 
-// 系統示範用安全範圍（體溫／脈搏／呼吸依規格書第12項數值範圍；SpO2／血壓／血糖為臨床常見警戒值示範）
+// 安全範圍（體溫、脈搏、呼吸、血氧、血壓、血糖）
 const VITAL_THRESHOLDS = {
   bt:     { warnMin: 37.5, dangerMax: 39.0, sysMin: 35, sysMax: 40, unit: '°C', label: '體溫' },
   pulse:  { sysMin: 50, sysMax: 120, unit: '次/分', label: '脈搏' },
