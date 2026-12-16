@@ -125,9 +125,9 @@ function setEmailField(mail) {
   emailInput.value = /@gmail\.com$/i.test(m) ? m.replace(/@gmail\.com$/i, "") : m;
   refreshEmailSuffix();
 }
-emailInput.addEventListener("input", () => { delete emailInput.dataset.typed; refreshEmailSuffix(); });
+emailInput.addEventListener("input", refreshEmailSuffix);
 emailInput.addEventListener("change", refreshEmailSuffix);
-emailInput.addEventListener("blur", () => { if (!emailInput.readOnly && emailInput.value.trim()) { const before = emailInput.value; setEmailField(readEmail()); if (emailInput.value !== before) emailInput.dataset.typed = before; } });   // 離開欄位時把打錯的 Email 整理好給使用者看
+emailInput.addEventListener("blur", () => { if (!emailInput.readOnly && emailInput.value.trim()) setEmailField(readEmail()); });   // 離開欄位時把打錯的 Email 整理好給使用者看
 // 瀏覽器自動帶入帳號時不一定會通知，開頁後再檢查幾次
 [300, 1000, 2500].forEach(t => setTimeout(refreshEmailSuffix, t));
 
@@ -247,12 +247,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     if (mode === "forgot") { await doForgot(email); btn.disabled = false; btn.textContent = MODES[mode].btn; return; }
     if (mode === "reset") { await doReset(password); return; }
     if (mode === "code") { await doCode(email, password); return; }
-    let { data, error } = await sb.auth.signInWithPassword({ email, password });
-    // 舊帳號註冊時 Email 打錯（例如 @gmail.com.com），整理過登不進去就照原樣再試一次
-    const typed = (emailInput.dataset.typed || emailInput.value).replace(/[\s\u3000]+/g, "").toLowerCase();
-    if (error && /Invalid login/i.test(error.message) && typed.includes("@") && typed !== email) {
-      ({ data, error } = await sb.auth.signInWithPassword({ email: typed, password }));
-    }
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) throw new Error(/Invalid login/i.test(error.message) ? "Email 或密碼錯誤（第一次使用請按「第一次使用？設定密碼」）" : /not confirmed/i.test(error.message) ? "這個帳號還沒完成 Email 驗證，請到信箱按確認信裡的連結" : /banned/i.test(error.message) ? "這個帳號已停用（離職），如需復職請聯絡培雅" : /rate limit|too many/i.test(error.message) ? "嘗試太多次了，請等幾分鐘再試" : error.message);
     await routeByRole(data.user.id);
   } catch (err) {
