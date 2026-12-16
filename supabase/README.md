@@ -19,6 +19,7 @@
 | `patches/012-patient-notes.sql` | 病人備註：總覽的「病人備註」卡片（醫護人員寫、可標重要；刪除只是從畫面拿掉、資料庫留紀錄；家屬看不到）（要在 011 之後跑；新建的不用跑；可以重跑） |
 | `patches/013-inactive-staff-shifts.sql` | 離職的人不能再被排班：改成離職或移出名單時，他還沒上的班自動變成未排班；之前已離職卻還排著的班也一併清掉（要在 012 之後跑；新建的不用跑；可以重跑） |
 | `patches/014-account-not-staff-note-edit.sql` | 共用登入帳號不能被排班（之前排到的未來班清成未排班）；病人備註可以修改內容和分類（署名、時間不能改，刪除的不能改）（要在 013 之後跑；新建的不用跑；可以重跑） |
+| `patches/015-push-function-grants.sql` | 手機通知函式讀不到推播設定（permission denied for table push_settings）時跑：把需要的權限給函式用的 service_role（要在 007 之後跑；新建的不用跑；可以重跑） |
 | `functions/push/index.ts` | Supabase Edge Function「push」：真正把通知送到手機通知列。部署步驟見下面「手機通知（推播）」 |
 | `tools/shared-nurse-account.sql` | 建立（或改密碼）護理師共用帳號，例如 nurse@gmail.com。把 `CHANGE_ME` 改成密碼再跑；可以重跑 |
 | `tools/add-user.sql` | （備用）用 SQL 新增家屬。平常請用網站的「帳號管理」 |
@@ -77,7 +78,8 @@ iPhone／iPad 關著 App 也能在通知列收到：聊天新訊息、生命徵�
 3. 函式名稱填 `push`，把 `functions/push/index.ts` 全部內容貼上，按 **Deploy function**
 4. 部署完到這個函式的 **Details**（或 Settings），把 **Enforce JWT Verification** 關掉並儲存
    （資料庫呼叫它時不會帶登入憑證；它自己會用資料庫裡的密碼確認是資料庫本人）
-5. 不用另外設定任何金鑰：第一次有人按「開啟手機通知」時會自動產生，存在資料庫的 `push_settings`（網站讀不到）
+5. SQL Editor 跑 `patches/015-push-function-grants.sql`（新的 Supabase 專案不會自動給函式讀資料表的權限）
+6. 不用另外設定任何金鑰：第一次有人按「開啟手機通知」時會自動產生，存在資料庫的 `push_settings`（網站讀不到）
 
 **每一台手機／平板**
 1. iPhone／iPad 要 iOS 16.4 以上，用 **Safari** 打開網站 → 按「分享」→ **加入主畫面**

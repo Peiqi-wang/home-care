@@ -1668,3 +1668,9 @@ begin
   return new;
 end $$;
 revoke execute on function public.guard_patient_note() from public, anon, authenticated;
+
+-- ===== 015 手機通知函式（service_role）要讀得到推播設定 =====
+-- 推播金鑰：函式要讀，第一次要寫入自動產生的金鑰
+grant select, update on public.push_settings to service_role;
+-- 每台裝置的訂閱：函式要讀、記錄最後成功時間、刪掉已失效的
+grant select, update, delete on public.push_subscriptions to service_role;
