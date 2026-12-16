@@ -65,6 +65,12 @@
       </div>
 
       <div class="flex items-center gap-2.5 flex-shrink-0 ml-auto">
+        <!-- 護理師聊天室：放在右上角按鈕最前面 -->
+        <button type="button" onclick="togglePeiyaChatDrawer()" class="relative h-10 px-3 rounded-2xl bg-plum-600 hover:bg-plum-700 active:scale-95 text-white flex items-center gap-1.5 text-xs font-bold warm-card transition-all" title="護理師通訊" aria-label="護理師通訊">
+          <i data-lucide="message-circle" class="w-[18px] h-[18px]"></i><span class="hidden sm:inline">護理師通訊</span>
+          <span id="peiyaChatUnreadBadge" class="hidden absolute -top-1.5 -right-1.5 bg-red-500 text-white w-5 h-5 rounded-full text-xs flex items-center justify-center font-bold border-2 border-white">0</span>
+        </button>
+
         <a href="nurse.html?admin=1" class="hidden sm:flex items-center gap-1.5 text-xs font-bold text-walnut-500 hover:text-honey-700 bg-white border border-walnut-200 px-3 py-2 rounded-xl warm-card transition-all">
           <i data-lucide="external-link" class="w-3.5 h-3.5"></i> 查看護理師頁面
         </a>
@@ -74,14 +80,9 @@
 
         <!-- 手機通知：iPhone／iPad 加到主畫面後，App 關著也會在通知列跳出（聊天、異常、臨時指定、到點提醒） -->
         <button type="button" data-push-btn onclick="PushSetup.enable()" class="relative w-10 h-10 rounded-2xl bg-white border border-plum-200 flex items-center justify-center text-walnut-600 hover:bg-plum-50 warm-card transition-all" title="開啟手機通知" aria-label="手機通知">
-          <i data-lucide="bell-ring" class="w-[18px] h-[18px]"></i>
+          <i data-lucide="smartphone" class="w-[18px] h-[18px]"></i>
           <span data-push-dot class="absolute w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-white" style="top:-2px;right:-2px"></span>
         </button>
-        <!-- 護理師聊天室：放在標題列，不會擋到畫面內容 -->
-        <button type="button" onclick="togglePeiyaChatDrawer()" class="relative h-10 px-3 rounded-2xl bg-plum-600 hover:bg-plum-700 active:scale-95 text-white flex items-center gap-1.5 text-xs font-bold warm-card transition-all" title="護理師通訊" aria-label="護理師通訊">
-        <i data-lucide="message-circle" class="w-[18px] h-[18px]"></i><span class="hidden sm:inline">護理師通訊</span>
-        <span id="peiyaChatUnreadBadge" class="hidden absolute -top-1.5 -right-1.5 bg-red-500 text-white w-5 h-5 rounded-full text-xs flex items-center justify-center font-bold border-2 border-white">0</span>
-      </button>
         <!-- 通知中心鈴鐺 -->
         <div class="relative">
           <button onclick="toggleBellPanel()" class="relative w-10 h-10 rounded-2xl bg-white border border-plum-200 flex items-center justify-center text-walnut-600 hover:bg-plum-50 active:scale-90 active:bg-plum-100 warm-card transition-all" title="通知中心">
