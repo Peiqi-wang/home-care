@@ -24,9 +24,9 @@
   <script src="js/shared/offline-queue.js?v=00f3a38d"></script>
   <script src="js/shared/cloud-sync.js?v=e27151c7"></script>
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
-  <script src="js/shared/push.js?v=2d3c7e12"></script>
+  <script src="js/shared/push.js?v=a695c179"></script>
   <script src="js/shared/care-model.js?v=e8a24539"></script>
-  <link rel="stylesheet" href="css/tw-main.css?v=bf471a6c">
+  <link rel="stylesheet" href="css/tw-main.css?v=a5bfb6bb">
   <link rel="stylesheet" href="css/peiya.css?v=e304a857">
 </head>
 
@@ -417,7 +417,7 @@
         <details id="peiyaAssignCard" class="set-sec">
           <summary class="set-sum">
             <span class="set-ico set-ico--plum"><i data-lucide="pin" class="w-5 h-5"></i></span>
-            <span class="flex-1 min-w-0"><span class="set-title">臨時指定</span><span class="set-desc">只改某一天、某個時段：水量、牛奶量、點滴、藥物或提醒</span></span>
+            <span class="flex-1 min-w-0"><span class="set-title">臨時指定</span><span class="set-desc">只改某一天、某個時段：水量、牛奶量、點滴、藥物、提醒；臨時待辦（抽血等）</span></span>
             <span id="assignBadge" class="set-badge"></span>
             <i data-lucide="chevron-down" class="set-chev w-5 h-5"></i>
           </summary>
@@ -440,6 +440,27 @@
             </div>
             <button type="button" onclick="submitPeiyaAssignment()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold w-full md:w-auto">送到護理師頁</button>
             <div id="assignedHoursContainer" class="space-y-2 pt-3 border-t border-walnut-100"></div>
+
+            <!-- 臨時待辦：跟護理師頁「培雅指定」區塊是同一份（js/peiya/temp-tasks.js） -->
+            <div class="pt-4 border-t border-walnut-100 space-y-3">
+              <p class="text-sm font-bold text-walnut-800 flex items-center gap-1.5"><i data-lucide="list-plus" class="w-4 h-4 text-plum-600"></i>臨時待辦（抽血等非固定時間處置）</p>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                <label class="space-y-1 col-span-2"><span class="font-bold text-walnut-600 block">任務內容</span>
+                  <input type="text" id="paTaskTitle" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white"></label>
+                <label class="space-y-1"><span class="font-bold text-walnut-600 block">哪一天</span>
+                  <input type="date" id="paTaskDate" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white font-mono"></label>
+                <label class="space-y-1"><span class="font-bold text-walnut-600 block">幾點</span>
+                  <input type="time" id="paTaskTime" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white font-mono"></label>
+                <label class="space-y-1 col-span-2 md:col-span-3"><span class="font-bold text-walnut-600 block">備註</span>
+                  <input type="text" id="paTaskNote" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white"></label>
+                <label class="col-span-2 md:col-span-1 flex items-center gap-1.5 font-bold text-red-600 md:pt-5"><input type="checkbox" id="paTaskUrgent" class="w-4 h-4 accent-red-600"> 緊急</label>
+              </div>
+              <button type="button" onclick="addPeiyaTempTask()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold w-full md:w-auto">新增臨時待辦</button>
+              <div class="space-y-1.5">
+                <p class="text-xs font-bold text-walnut-500">還沒完成的臨時待辦</p>
+                <div id="paTaskList" class="space-y-1.5"></div>
+              </div>
+            </div>
           </div>
         </details>
         <details id="medCard" class="set-sec">
@@ -507,7 +528,7 @@
           </summary>
           <div class="set-body">
             <p class="text-xs text-walnut-500">寫給護理師的牛奶注意事項，會顯示在護理師頁每個時段的牛奶卡片上。</p>
-            <textarea id="milkNoteInput" rows="3" placeholder="例如：DM 先溫水化開、灌食前先反抽、速度放慢" class="w-full text-xs p-2.5 border border-walnut-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-plum-300"></textarea>
+            <textarea id="milkNoteInput" rows="3" class="w-full text-xs p-2.5 border border-walnut-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-plum-300"></textarea>
             <button onclick="saveMilkNote()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">儲存牛奶備註</button>
           </div>
         </details>
@@ -607,7 +628,7 @@
           <p class="text-xs text-walnut-700 whitespace-pre-line leading-relaxed bg-white/70 p-3 rounded-2xl border border-plum-100" id="aiSummaryFull"></p>
           <div class="pt-1 border-t border-plum-100/70">
             <label class="text-xs font-bold text-walnut-500">培雅補充照護資訊（供 AI 後續分析參考）</label>
-            <textarea id="peiyaSupplementNote" rows="2" placeholder="例如：奶奶家屬提到近期食慾略降，請留意進食狀況..." class="w-full text-xs p-2.5 mt-1 bg-white border border-plum-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300"></textarea>
+            <textarea id="peiyaSupplementNote" rows="2" class="w-full text-xs p-2.5 mt-1 bg-white border border-plum-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300"></textarea>
             <button onclick="savePeiyaSupplementNote()" class="mt-2 bg-plum-600 hover:bg-plum-700 text-white font-bold text-xs px-4 py-2 rounded-xl warm-card">儲存補充資訊</button>
             <div id="supplementNoteList"></div>
           </div>
@@ -749,16 +770,18 @@
   <!-- 培雅端的程式，依載入順序排列（後面的檔案會用到前面的） -->
   <script src="js/peiya/core.js?v=8c3eb8ef"></script>
   <script src="js/peiya/side-nav.js?v=e44bcfca"></script>
-  <script src="js/shared/patient-notes.js?v=349adc23"></script>
+  <script src="js/shared/patient-notes.js?v=6e949b95"></script>
   <script src="js/peiya/overview-layout.js?v=d158cbb0"></script>
   <script src="js/peiya/modal.js?v=670aa3b4"></script>
   <script src="js/peiya/overview.js?v=1eecfbc3"></script>
   <script src="js/peiya/overview-vitals.js?v=0104a121"></script>
   <script src="js/peiya/dashboard.js?v=47f4b0f2"></script>
-  <script src="js/peiya/notifications.js?v=f08762d7"></script>
+  <script src="js/peiya/notifications.js?v=2944dc3a"></script>
   <script src="js/peiya/quick-adjust.js?v=cd45b5c1"></script>
   <script src="js/peiya/init.js?v=5780c63f"></script>
   <script src="js/peiya/schedule.js?v=5c591d75"></script>
+  <script src="js/shared/temp-task.js?v=48f8ce86"></script>
+  <script src="js/peiya/temp-tasks.js?v=4953a105"></script>
   <script src="js/peiya/settings.js?v=c3251b48"></script>
   <script src="js/peiya/accounts.js?v=90dac301"></script>
   <script src="js/peiya/risks.js?v=4580b4ab"></script>

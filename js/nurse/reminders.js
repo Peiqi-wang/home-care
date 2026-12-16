@@ -425,7 +425,7 @@ function reminderPanelItemClick(idx) {
 document.addEventListener("click", (e) => {
   const panel = document.getElementById("reminderPanel");
   const bellWrap = panel && panel.parentElement;
-  if (panel && !panel.classList.contains("hidden") && bellWrap && !bellWrap.contains(e.target)) {
+  if (panel && !panel.classList.contains("hidden") && bellWrap && !e.composedPath().includes(bellWrap)) {
     panel.classList.add("hidden");
   }
 });

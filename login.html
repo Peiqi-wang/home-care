@@ -15,7 +15,7 @@
   <title>安心居家照護｜登入</title>
   <link rel="stylesheet" href="css/home.css?v=3b163909">
   <script src="js/vendor/supabase.js?v=54aa9c3d"></script>
-  <link rel="stylesheet" href="css/login.css?v=91026546">
+  <link rel="stylesheet" href="css/login.css?v=9d1bb3bf">
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
 </head>
 <body class="page">
@@ -37,32 +37,50 @@
     <main class="main">
       <form class="login-card" id="loginForm" novalidate data-mode="login">
         <h1 id="formTitle">帳號登入</h1>
-        <p class="sub" id="formSub">護理師、培雅與家屬請用 Email 和密碼登入</p>
+        <p class="sub" id="formSub">護理師、培雅、家屬都從這裡登入</p>
+
         <label for="email">Email</label>
-        <div class="email-box">
-          <input id="email" type="text" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="@ 前面的部分" required>
+        <div class="field email-box">
+          <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
+          <input id="email" type="text" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="例如 wang123" required>
           <span id="emailSuffix" class="email-suffix">@gmail.com</span>
         </div>
+        <p class="hint" id="emailHint">Gmail 只打 @ 前面，其他信箱打完整的</p>
+
         <div id="passwordBox">
           <label for="password" id="passwordLabel">密碼</label>
-          <input id="password" type="password" autocomplete="current-password" required>
+          <div class="field">
+            <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+            <input id="password" type="password" autocomplete="current-password" required>
+            <button type="button" class="pw-eye" data-pw-eye aria-label="顯示密碼" title="顯示密碼"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
         </div>
         <div id="password2Box" hidden>
           <label for="password2">再輸入一次密碼</label>
-          <input id="password2" type="password" autocomplete="new-password">
+          <div class="field">
+            <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+            <input id="password2" type="password" autocomplete="new-password">
+          </div>
         </div>
-        <button type="submit" id="submitBtn">登入</button>
+
+        <button type="submit" id="submitBtn" class="submit-btn">登入</button>
         <div class="msg" id="msg" role="alert"></div>
+
         <div class="switch-links" id="switchLinks">
-          <a href="#" data-go="signup">第一次使用？設定密碼</a>
-          <a href="#" data-go="forgot">忘記密碼</a>
-          <a href="#" data-go="login" hidden>回到登入</a>
+          <a href="#" data-go="forgot">忘記密碼？</a>
+          <a href="#" data-go="login" hidden>← 回到登入</a>
         </div>
-        <span class="demo-link">只是想看看畫面？<a href="index.html">以示範模式瀏覽</a>（資料不會儲存）</span>
+
+        <div class="family-first" id="familyFirst">
+          <span>家屬第一次使用？</span>
+          <a href="#" data-go="signup">用培雅登記的 Email 設定密碼</a>
+        </div>
+
+        <a class="demo-link" href="index.html">只是想看看畫面？以示範模式瀏覽（資料不會儲存）</a>
       </form>
     </main>
   </div>
 
-  <script src="js/login.js?v=21e2cc4e"></script>
+  <script src="js/login.js?v=2eab7f05"></script>
 </body>
 </html>

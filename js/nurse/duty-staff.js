@@ -233,10 +233,11 @@ function selectStaffDropdown(slotKey, newNurse) {
 document.addEventListener("click", (e) => {
   const host = document.getElementById("staffDropdownHost");
   if (!host || host.classList.contains("hidden")) return;
-  const insideHost = host.contains(e.target);
+  const path = e.composedPath();   // 點下去後圖示可能被重畫，用點擊當下的路徑判斷
+  const insideHost = path.includes(host);
   const insideTriggerBtn = STAFF_SLOT_KEYS.some(key => {
     const btn = document.getElementById(`nurseBtn-${key}`);
-    return btn && btn.contains(e.target);
+    return btn && path.includes(btn);
   });
   if (!insideHost && !insideTriggerBtn) closeAllStaffDropdowns();
 });

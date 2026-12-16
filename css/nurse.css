@@ -52,6 +52,7 @@ body { background-color: #F1F8FD; background-image: radial-gradient(circle at 10
 /* 讓沿用的頁籤按鈕在垂直選單中滿版、靠左對齊 */
 #mainNavPanel > button { width: 100%; justify-content: flex-start; }
 #mainNavBackdrop.is-show { opacity: 1; pointer-events: auto; }
+#mainNavBackdrop { top: var(--nav-top, 0px); }   /* 遮罩從標題列下面開始，選單打開時上面的鈴鐺、登出還是點得到 */
 @media (prefers-reduced-motion: reduce) {
   #mainNavDock { transition: none; }
 }

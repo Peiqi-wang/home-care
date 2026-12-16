@@ -76,7 +76,7 @@ const PatientNotes = (() => {
         <div class="flex flex-wrap gap-1.5">
           ${Object.entries(CATS).map(([k, c]) => `<button type="button" onclick="PatientNotes.pickCat('${px}','${k}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${k === cur ? `${c.chip} border-transparent ring-2 ring-plum-300` : "bg-white text-walnut-500 border-walnut-200"}"><i data-lucide="${c.icon}" class="w-3 h-3"></i>${esc(c.label)}</button>`).join("")}
         </div>
-        <textarea id="${px}NotesInput" rows="3" maxlength="${MAX_LEN}" placeholder="例如：右耳重聽，請站在左邊說話" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white text-sm"></textarea>
+        <textarea id="${px}NotesInput" rows="3" maxlength="${MAX_LEN}" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white text-sm"></textarea>
         <div class="flex items-center gap-2">
           <label class="flex items-center gap-1.5 text-xs font-bold text-walnut-600 mr-auto"><input id="${px}NotesPin" type="checkbox" class="w-4 h-4 accent-red-500"> 重要（排最上面）</label>
           <button type="button" onclick="PatientNotes.closeForm('${px}')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-walnut-500 hover:bg-walnut-100">取消</button>

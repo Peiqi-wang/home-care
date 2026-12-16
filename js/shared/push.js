@@ -41,7 +41,11 @@ window.PushSetup = (function () {
     const { data } = await Cloud.sb.rpc("push_public_key");
     if (data) return data;
     const { data: r, error } = await Cloud.sb.functions.invoke("push", { body: { action: "key" } });
-    if (error || !r || !r.publicKey) throw new Error("推播服務還沒部署好（Supabase 的 Edge Function「push」）");
+    if (error || !r || !r.publicKey) {
+      const st = error && error.context && error.context.status;
+      if (st === 404) throw new Error("手機通知還沒啟用：要先到 Supabase 的 Edge Functions 部署「push」（步驟在 supabase/README.md「手機通知」）");
+      throw new Error("手機通知服務沒有回應" + (st ? "（錯誤 " + st + "）" : "") + "，請到 Supabase → Edge Functions → push → Logs 看原因");
+    }
     return r.publicKey;
   }
 

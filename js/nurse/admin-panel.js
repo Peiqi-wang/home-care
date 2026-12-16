@@ -33,37 +33,16 @@ function initAdminAssignPanel() {
       history.replaceState(null, "", location.pathname + location.search);
     }, 300);
   }
-  const today = getTodayDateStr();
-  const d = document.getElementById("adminTaskDate");
-  if (d) { d.value = getTodayDateStr(); d.min = getTodayDateStr(); }   // 不能選過去的日期
-}
-// 現在幾點幾分，寫紀錄時用
-function adminNowStr() {
-  const n = new Date();
-  return `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`;
+  TempTask.initDate("admin");   // 預設今天、不能選過去的日期
 }
 // 管理者從這裡加一筆今日待辦
 function addTaskFromAdmin() {
-  const title = document.getElementById("adminTaskTitle").value.trim();
-  const time = document.getElementById("adminTaskTime").value;
-  const date = document.getElementById("adminTaskDate").value || getTodayDateStr();
-  const urgent = document.getElementById("adminTaskUrgent").checked;
-  const note = document.getElementById("adminTaskNote").value.trim();
-  if (!title || !time) { showToast("請輸入任務內容與指定時間"); return; }
-  // 不能指定已經過去的日期、時間（今天的話容許 5 分鐘內，例如「現在去做」）
-  if (date < getTodayDateStr()) { showToast("日期已經過了，請選今天或之後"); return; }
-  if (date === getTodayDateStr()) {
-    const [hh, mm] = time.split(":").map(Number), n = new Date();
-    if (hh * 60 + mm < n.getHours() * 60 + n.getMinutes() - 5) { showToast("這個時間已經過了，請選現在之後的時間"); return; }
-  }
-  CareMasterDB.todayTasks.push({ id: "t" + Date.now(), title, time, date, note, done: false, isUrgent: urgent, assignedAt: adminNowStr(), notified: false });
-  ["adminTaskTitle", "adminTaskTime", "adminTaskNote"].forEach(id => { document.getElementById(id).value = ""; });
-  document.getElementById("adminTaskUrgent").checked = false;
+  // 檢查和新增跟培雅頁「臨時指定」共用（js/shared/temp-task.js）
+  if (!TempTask.add("admin")) return;
   renderTodayTasks();
   refreshReminderBadge();
   refreshOverviewStats();
   if (typeof renderDashboard === "function") renderDashboard();
-  showToast(date === getTodayDateStr() ? `已指定任務【${title}】${time}` : `已排定 ${date} ${time}【${title}】`);
 }
 // 刪掉管理者加的待辦，先跳確認
 function deleteTaskFromAdmin(id) {

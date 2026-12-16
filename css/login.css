@@ -1,27 +1,64 @@
 /* 登入頁｜登入卡片的樣式（背景和品牌區沿用 css/home.css） */
 
-.login-card { width: 100%; max-width: 400px; margin: 0 auto; background: #fff; border: 1px solid #DCE7F2; border-radius: 1.25rem;
-  padding: 28px 24px; box-shadow: 0 10px 30px -18px rgba(20,45,80,.35); }
-.login-card h1 { font-size: 24px; font-weight: 800; color: #1A232E; margin: 0 0 4px; }
-.login-card p.sub { font-size: 16px; color: #64748B; margin: 0 0 20px; }
-.login-card label { display: block; font-size: 16px; font-weight: 700; color: #334155; margin: 14px 0 6px; }
-.login-card input { width: 100%; box-sizing: border-box; padding: 12px 14px; font-size: 16px; border: 1px solid #CBD5E1; border-radius: .75rem; outline: none; }
-.login-card input:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
-.login-card button { width: 100%; margin-top: 20px; padding: 15px; font-size: 18px; font-weight: 800; color: #fff; border: 0; border-radius: .75rem;
-  background: linear-gradient(90deg, #2F6FD6, #3B82F6); cursor: pointer; }
-.login-card button:disabled { opacity: .6; cursor: wait; }
-.msg { margin-top: 14px; font-size: 16px; font-weight: 700; border-radius: .6rem; padding: 10px 12px; display: none; }
+.login-card { width: 100%; max-width: 420px; margin: 0 auto; background: #fff; border: 1px solid #DCE7F2; border-radius: 1.5rem;
+  padding: 32px 28px 24px; box-shadow: 0 18px 40px -24px rgba(20,45,80,.4); box-sizing: border-box; }
+.login-card h1 { font-size: 26px; font-weight: 800; color: #16273D; margin: 0 0 6px; letter-spacing: .02em; }
+.login-card p.sub { font-size: 16px; color: #61758D; margin: 0 0 22px; line-height: 1.5; }
+.login-card label { display: block; font-size: 16px; font-weight: 700; color: #334155; margin: 16px 0 8px; }
+.login-card [hidden] { display: none !important; }
+
+/* 輸入欄：左邊小圖示、右邊可以放 @gmail.com 或眼睛 */
+.field { position: relative; display: flex; align-items: center; background: #F8FAFD; border: 1.5px solid #D5E0EC; border-radius: 14px;
+  transition: border-color .15s, box-shadow .15s, background .15s; }
+.field:focus-within { border-color: #3B82F6; background: #fff; box-shadow: 0 0 0 4px rgba(59,130,246,.14); }
+.field__icon { width: 20px; height: 20px; flex-shrink: 0; margin-left: 14px; color: #8C9CB0; }
+.field:focus-within .field__icon { color: #2F6FD6; }
+.field input { flex: 1; min-width: 0; width: 100%; box-sizing: border-box; padding: 14px 12px 14px 10px; font: inherit; font-size: 17px;
+  color: #16273D; background: transparent; border: 0; outline: none; border-radius: 14px; }
+.field input::placeholder { color: #A3B1C2; }
+.field input[readonly] { color: #61758D; }
+/* 瀏覽器自動帶入時不要變成整塊黃色或藍色 */
+.field input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #F8FAFD inset; -webkit-text-fill-color: #16273D; }
+
+/* Email：預設 Gmail，只要打 @ 前面；打了 @ 或瀏覽器自動帶入完整 Email 時，後面的 @gmail.com 藏起來 */
+.email-suffix { flex-shrink: 0; padding: 0 14px 0 2px; font-size: 17px; color: #61758D; pointer-events: none; white-space: nowrap; }
+.email-box.full .email-suffix,
+.email-box:has(input:-webkit-autofill) .email-suffix,
+.email-box:has(input:autofill) .email-suffix { display: none; }
+.hint { margin: 6px 2px 0; font-size: 14px; color: #8C9CB0; }
+
+/* 密碼旁的眼睛 */
+.pw-eye { flex-shrink: 0; width: 44px; height: 44px; margin-right: 4px; display: flex; align-items: center; justify-content: center;
+  background: none; border: 0; border-radius: 10px; color: #8C9CB0; cursor: pointer; }
+.pw-eye svg { width: 20px; height: 20px; }
+.pw-eye:hover, .pw-eye.is-on { color: #2F6FD6; background: #EEF4FD; }
+
+/* 主要按鈕 */
+.submit-btn { width: 100%; margin-top: 24px; padding: 15px; font: inherit; font-size: 18px; font-weight: 800; letter-spacing: .1em; color: #fff;
+  border: 0; border-radius: 14px; background: linear-gradient(90deg, #2F6FD6, #3B82F6); cursor: pointer;
+  box-shadow: 0 10px 20px -10px rgba(47,111,214,.7); transition: transform .1s, filter .15s; }
+.submit-btn:hover { filter: brightness(1.05); }
+.submit-btn:active { transform: translateY(1px); }
+.submit-btn:disabled { opacity: .6; cursor: wait; }
+
+.msg { margin-top: 14px; font-size: 16px; font-weight: 700; border-radius: .75rem; padding: 10px 12px; display: none; line-height: 1.5; }
 .msg.err { display: block; background: #FEF2F2; color: #B91C1C; }
 .msg.ok { display: block; background: #ECFDF5; color: #047857; }
-.demo-link { display: block; text-align: center; margin-top: 18px; font-size: 16px; color: #64748B; }
-.demo-link a { color: #1D4ED8; font-weight: 700; }
-.switch-links { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 16px; }
-.switch-links a { color: #1D4ED8; font-weight: 700; text-decoration: none; }
-.switch-links a[hidden] { display: none; }
-.login-card [hidden] { display: none; }
-/* Email 欄：預設 Gmail，只要打 @ 前面；打了 @ 就當作完整 Email，後面的 @gmail.com 藏起來 */
-.email-box { position: relative; }
-.email-box input { padding-right: 118px; }
-.email-suffix { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; color: #64748B; pointer-events: none; }
-.email-box.full .email-suffix { display: none; }
-.email-box.full input { padding-right: 14px; }
+
+/* 忘記密碼／回到登入 */
+.switch-links { display: flex; justify-content: flex-end; gap: 12px; margin-top: 14px; font-size: 16px; }
+.switch-links a { color: #1D4ED8; font-weight: 700; text-decoration: none; padding: 4px 2px; }
+.switch-links a:hover { text-decoration: underline; }
+.login-card[data-mode="signup"] .switch-links, .login-card[data-mode="forgot"] .switch-links { justify-content: flex-start; }
+
+/* 家屬第一次使用 */
+.family-first { margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: #F3F7FB; border: 1px solid #E3EBF4;
+  font-size: 15px; color: #61758D; line-height: 1.6; }
+.family-first span { display: block; }
+.family-first a { color: #1D4ED8; font-weight: 700; text-decoration: none; }
+.family-first a:hover { text-decoration: underline; }
+
+/* 示範模式 */
+.demo-link { display: block; text-align: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid #EEF2F7;
+  font-size: 14px; color: #8C9CB0; text-decoration: none; line-height: 1.5; }
+.demo-link:hover { color: #1D4ED8; }

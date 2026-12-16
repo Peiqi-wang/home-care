@@ -28,8 +28,8 @@ function initExecTimePickers() {
   });
   // 點選其他地方時收起選單（只做關閉，不影響任何資料）；面板本身跟觸發按鈕都不算「外面」
   document.addEventListener("click", e => {
-    if (e.target.closest(".exec-time-field")) return;
-    if (e.target.closest("#execTimePanelHost")) return;
+    // 點下去後圖示可能被重畫，用點擊當下的路徑判斷是不是點在選單或按鈕上
+    if (e.composedPath().some(n => n.classList && (n.classList.contains("exec-time-field") || n.id === "execTimePanelHost"))) return;
     closeAllExecTimePickers();
   });
   // 捲動或縮放視窗時，浮動面板的座標會失準，直接收起（跟人員清單那個浮動選單同一套做法）

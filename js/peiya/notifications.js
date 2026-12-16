@@ -271,7 +271,7 @@ function refreshBellBadge() {
 document.addEventListener("click", (e) => {
   const panel = document.getElementById("bellPanel");
   const wrap = panel && panel.parentElement;
-  if (panel && !panel.classList.contains("hidden") && wrap && !wrap.contains(e.target)) {
+  if (panel && !panel.classList.contains("hidden") && wrap && !e.composedPath().includes(wrap)) {
     panel.classList.add("hidden");
   }
 });

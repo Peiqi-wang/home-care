@@ -56,8 +56,10 @@ function applyPinnedNav(onlyReposition) {
   }
   if (onlyReposition) return;
   const wide = window.matchMedia("(min-width: 1024px)").matches;
+  const wasWide = document.body.classList.contains("nav-wide");
   document.body.classList.toggle("nav-wide", wide);
   if (wide) setMainNav(true);
+  else if (wasWide) setMainNav(false);   // 從寬螢幕縮成手機／平板：收起選單，不然半透明遮罩會蓋住上面的按鈕
 }
 
 document.addEventListener("DOMContentLoaded", () => {

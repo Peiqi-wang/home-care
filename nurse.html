@@ -28,10 +28,10 @@
   <script src="js/shared/offline-queue.js?v=00f3a38d"></script>
   <script src="js/shared/cloud-sync.js?v=e27151c7"></script>
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
-  <script src="js/shared/push.js?v=2d3c7e12"></script>
+  <script src="js/shared/push.js?v=a695c179"></script>
   <script src="js/shared/care-model.js?v=e8a24539"></script>
-  <link rel="stylesheet" href="css/tw-main.css?v=bf471a6c">
-  <link rel="stylesheet" href="css/nurse.css?v=0897bea2">
+  <link rel="stylesheet" href="css/tw-main.css?v=a5bfb6bb">
+  <link rel="stylesheet" href="css/nurse.css?v=02a916fd">
 </head>
 
 <body class="text-walnut-800 min-h-screen flex flex-col font-sans selection:bg-honey-100">
@@ -699,7 +699,7 @@
               <!-- 給藥備註：例如拒服、延後、改由鼻胃管給藥 -->
               <label class="block mt-3">
                 <span class="text-xs text-walnut-500 font-bold">備註</span>
-                <textarea id="inputMedsNote" rows="2" placeholder="例如：Tramadol 病人拒服、Forlax 延後到 10 點" class="w-full mt-1 text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-honey-300"></textarea>
+                <textarea id="inputMedsNote" rows="2" class="w-full mt-1 text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-honey-300"></textarea>
               </label>
 
               <!-- 護理師自行新增藥物：只記錄「藥物名稱＋頻率」，不自行推算給藥時段 -->
@@ -1287,7 +1287,7 @@
                   <div>痰量: <select id="selectSuctionAmt" class="p-1 border rounded text-xs"><option value="" disabled selected>請選擇</option><option value="一點點">一點點</option><option value="少">少</option><option value="多">多</option></select></div>
                   <div>顏色: <select id="selectSuctionColor" class="p-1 border rounded text-xs"><option value="" disabled selected>請選擇</option><option value="白">白</option><option value="黃">黃</option></select></div>
                   <div>稀稠: <select id="selectSuctionDensity" class="p-1 border rounded text-xs"><option value="" disabled selected>請選擇</option><option value="稀">稀</option><option value="稠">稠</option></select></div>
-                  <div>備註: <input type="text" id="inputSuctionNote" placeholder="呼吸音轉清" class="p-1 border rounded text-xs"></div>
+                  <div>備註: <input type="text" id="inputSuctionNote" class="p-1 border rounded text-xs"></div>
                 </div>
               </div>
               <div class="flex justify-end pt-3 border-t border-walnut-200/60 mt-3">
@@ -1384,7 +1384,7 @@
             </div>
 
             <div id="acc-note" class="acc-panel border-t border-walnut-100 bg-walnut-50/50 p-4">
-              <textarea id="inputHourNote" rows="3" placeholder="請填寫上方症狀項目未涵蓋的其他病患症狀" class="w-full text-xs p-3 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-honey-300"></textarea>
+              <textarea id="inputHourNote" rows="3" class="w-full text-xs p-3 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-honey-300"></textarea>
               <div class="flex justify-end pt-3 border-t border-walnut-200/60 mt-3">
                 <button onclick="saveSingleItem('note')" class="bg-honey-600 hover:bg-honey-700 text-white font-bold text-xs px-4 py-2 rounded-xl warm-card flex items-center gap-1.5 transition-all">
                   <i data-lucide="check" class="w-4 h-4"></i> 儲存備註（其他）
@@ -1420,18 +1420,21 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
           <div class="bg-white rounded-xl border border-plum-100 p-3 space-y-2">
             <p class="font-bold text-walnut-800">臨時待辦（抽血等非固定時間處置）</p>
-            <input type="text" id="adminTaskTitle" placeholder="任務內容，例如：協助抽血檢查 CBC/DC" class="w-full p-2 border border-walnut-200 rounded-lg">
+            <label class="block"><span class="font-bold text-walnut-600 block mb-1">任務內容</span>
+            <input type="text" id="adminTaskTitle" class="w-full p-2 border border-walnut-200 rounded-lg"></label>
             <div class="flex flex-wrap gap-2">
               <input type="date" id="adminTaskDate" class="p-2 border border-walnut-200 rounded-lg font-mono">
               <input type="time" id="adminTaskTime" class="p-2 border border-walnut-200 rounded-lg font-mono">
               <label class="flex items-center gap-1.5 font-bold text-red-600"><input type="checkbox" id="adminTaskUrgent" class="accent-red-600"> 緊急</label>
             </div>
-            <input type="text" id="adminTaskNote" placeholder="備註，例如：檢體請放置冰箱 2 號保鮮盒" class="w-full p-2 border border-walnut-200 rounded-lg">
+            <label class="block"><span class="font-bold text-walnut-600 block mb-1">備註</span>
+            <input type="text" id="adminTaskNote" class="w-full p-2 border border-walnut-200 rounded-lg"></label>
             <button type="button" onclick="addTaskFromAdmin()" class="w-full py-2 rounded-lg bg-plum-600 hover:bg-plum-700 text-white font-bold">新增至今日待辦</button>
           </div>
-          <div class="bg-white rounded-xl border border-plum-100 p-3 space-y-1.5">
+          <div class="bg-white rounded-xl border border-plum-100 p-3 space-y-2 flex flex-col">
             <p class="font-bold text-walnut-800">要指定水量、牛奶量、點滴、藥物或提醒？</p>
-            <p class="text-walnut-500">請到培雅頁「後台設定 → 臨時指定」，可以指定任何一天、任何時段。</p>
+            <p class="text-walnut-500">在培雅頁「後台設定 → 臨時指定」，可以指定任何一天、任何時段；臨時待辦那裡也能新增。</p>
+            <a href="peiya.html#assign" class="mt-auto w-full py-2 rounded-lg border border-plum-300 bg-plum-50 hover:bg-plum-100 text-plum-700 font-bold text-center">前往臨時指定</a>
           </div>
         </div>
       </div>
@@ -1757,15 +1760,16 @@
   <script src="js/nurse/core.js?v=37a31189"></script>
   <script src="js/nurse/modal.js?v=6b68459e"></script>
   <script src="js/nurse/care-items.js?v=4a7ea1b8"></script>
-  <script src="js/nurse/duty-staff.js?v=8ea4d1f5"></script>
+  <script src="js/nurse/duty-staff.js?v=46a69943"></script>
   <script src="js/nurse/timeline.js?v=7240859d"></script>
   <script src="js/nurse/load-hour.js?v=ce1a20a4"></script>
   <script src="js/nurse/form-intake.js?v=add98c24"></script>
   <script src="js/nurse/form-body.js?v=0f65efa0"></script>
   <script src="js/nurse/save-status.js?v=cfd27d79"></script>
-  <script src="js/nurse/exec-time.js?v=832d8056"></script>
+  <script src="js/nurse/exec-time.js?v=7e973723"></script>
   <script src="js/nurse/save-record.js?v=c4e62066"></script>
-  <script src="js/nurse/admin-panel.js?v=a06d3da2"></script>
+  <script src="js/shared/temp-task.js?v=48f8ce86"></script>
+  <script src="js/nurse/admin-panel.js?v=7dd75346"></script>
   <script src="js/nurse/wounds.js?v=79215492"></script>
   <script src="js/nurse/handover.js?v=88e70281"></script>
   <script src="js/nurse/tasks.js?v=4e855a11"></script>
@@ -1777,10 +1781,10 @@
   <script src="js/nurse/charts.js?v=f9366da9"></script>
   <script src="js/nurse/doctor-report.js?v=374f464a"></script>
   <script src="js/nurse/chat.js?v=7d6c92f0"></script>
-  <script src="js/nurse/reminders.js?v=9fc53429"></script>
+  <script src="js/nurse/reminders.js?v=8bea11d5"></script>
   <script src="js/nurse/init.js?v=6b948e04"></script>
-  <script src="js/nurse/side-nav.js?v=6f69c30f"></script>
+  <script src="js/nurse/side-nav.js?v=200f8833"></script>
   <script src="js/nurse/dashboard.js?v=2cad3be3"></script>
-  <script src="js/shared/patient-notes.js?v=349adc23"></script>
+  <script src="js/shared/patient-notes.js?v=6e949b95"></script>
 </body>
 </html>

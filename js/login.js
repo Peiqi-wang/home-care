@@ -56,8 +56,8 @@ if (sb && !next && !/type=recovery/.test(location.hash)) {
 
 // 切換卡片上的畫面：login／signup／forgot／reset
 const MODES = {
-  login:  { title: "帳號登入", sub: "請用 Email 和密碼登入（Gmail 只要打 @ 前面）", btn: "登入", pw: "密碼", pw2: false, showPw: true, links: ["signup", "forgot"] },
-  signup: { title: "第一次使用：設定密碼", sub: "請輸入培雅幫你登記的 Email，設定一組密碼（至少 8 個字，英文和數字都要有）", btn: "設定密碼", pw: "設定密碼", pw2: true, showPw: true, links: ["login"] },
+  login:  { title: "帳號登入", sub: "護理師、培雅、家屬都從這裡登入", btn: "登入", pw: "密碼", pw2: false, showPw: true, links: ["signup", "forgot"] },
+  signup: { title: "家屬第一次使用：設定密碼", sub: "請輸入培雅幫你登記的 Email，設定一組密碼（至少 8 個字，英文和數字都要有）", btn: "設定密碼", pw: "設定密碼", pw2: true, showPw: true, links: ["login"] },
   forgot: { title: "忘記密碼", sub: "輸入你的 Email，我們會寄一封重設密碼的信給你", btn: "寄重設信", pw: "", pw2: false, showPw: false, links: ["login"] },
   reset:  { title: "設定新密碼", sub: "請輸入新的密碼（至少 8 個字，英文和數字都要有）", btn: "儲存新密碼", pw: "新密碼", pw2: true, showPw: true, links: [] }
 };
@@ -76,19 +76,21 @@ function setMode(m) {
   document.getElementById("email").readOnly = m === "reset";
   document.getElementById("password").autocomplete = m === "login" ? "current-password" : "new-password";
   document.querySelectorAll("#switchLinks a").forEach(a => { a.hidden = !c.links.includes(a.dataset.go); });
+  document.getElementById("familyFirst").hidden = !c.links.includes("signup");
   msg.className = "msg"; msg.textContent = "";
 }
-document.querySelectorAll("#switchLinks a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); setMode(a.dataset.go); }));
+document.querySelectorAll("#loginForm a[data-go]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); setMode(a.dataset.go); }));
 
 // Email 欄：預設是 Gmail，只要打 @ 前面；打了 @ 就照打的完整 Email
 const emailInput = document.getElementById("email");
 function refreshEmailSuffix() {
   emailInput.parentElement.classList.toggle("full", emailInput.value.includes("@"));
 }
-// 畫面上要用的 Email（沒打 @ 就補 @gmail.com）
+// 畫面上要用的 Email（沒打 @ 就補 @gmail.com；多打的 .com 或重複的 @gmail.com 自動修掉）
 function readEmail() {
-  const v = emailInput.value.trim().toLowerCase();
+  let v = emailInput.value.trim().toLowerCase().replace(/\s+/g, "");
   if (!v) return "";
+  v = v.replace(/(@gmail\.com)+$/, "@gmail.com").replace(/@gmail\.com(\.com)+$/, "@gmail.com");
   return v.includes("@") ? v : v + "@gmail.com";
 }
 // 把完整 Email 放進欄位：Gmail 只顯示 @ 前面
@@ -98,6 +100,19 @@ function setEmailField(mail) {
   refreshEmailSuffix();
 }
 emailInput.addEventListener("input", refreshEmailSuffix);
+emailInput.addEventListener("change", refreshEmailSuffix);
+emailInput.addEventListener("blur", () => { if (!emailInput.readOnly && emailInput.value.trim()) setEmailField(readEmail()); });   // 離開欄位時把打錯的 Email 整理好給使用者看
+// 瀏覽器自動帶入帳號時不一定會通知，開頁後再檢查幾次
+[300, 1000, 2500].forEach(t => setTimeout(refreshEmailSuffix, t));
+
+// 密碼旁的眼睛：顯示／隱藏密碼（兩個密碼欄一起）
+document.querySelectorAll("[data-pw-eye]").forEach(b => b.addEventListener("click", () => {
+  const show = document.getElementById("password").type === "password";
+  ["password", "password2"].forEach(id => { document.getElementById(id).type = show ? "text" : "password"; });
+  b.classList.toggle("is-on", show);
+  b.setAttribute("aria-label", show ? "隱藏密碼" : "顯示密碼");
+  b.title = show ? "隱藏密碼" : "顯示密碼";
+}));
 
 // 網址 ?signup=1&email=...（培雅傳的通知）→ 直接打開設定密碼
 if (params.get("signup") === "1") setMode("signup");
