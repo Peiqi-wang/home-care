@@ -15,8 +15,17 @@ try { notifCheckedMap = JSON.parse(localStorage.getItem(NOTIF_CHECKED_STORAGE_KE
 let notifSeenKeys = new Set();
 try { notifSeenKeys = new Set(JSON.parse(localStorage.getItem(NOTIF_SEEN_STORAGE_KEY) || "[]")); } catch (e) { notifSeenKeys = new Set(); }
 
-// 哪些通知打勾過、看過，記在瀏覽器裡
-function saveNotifCheckedMap() { try { localStorage.setItem(NOTIF_CHECKED_STORAGE_KEY, JSON.stringify(notifCheckedMap)); } catch (e) {} }
+// 打勾過的通知：登入時存在資料庫（培雅手機、電腦看到的一樣），示範模式記在這台瀏覽器
+function checkedMap() {
+  return window.Cloud && Cloud.enabled && CareMasterDB.notifChecked ? CareMasterDB.notifChecked : notifCheckedMap;
+}
+// 存打勾狀態，順便清掉超過 48 小時的舊紀錄（登入時下一秒會自動存上雲端）
+function saveNotifCheckedMap() {
+  const m = checkedMap(), now = Date.now();
+  Object.keys(m).forEach(k => { if (now - m[k] > NOTIF_CHECKED_EXPIRE_MS) delete m[k]; });
+  if (m === notifCheckedMap) { try { localStorage.setItem(NOTIF_CHECKED_STORAGE_KEY, JSON.stringify(notifCheckedMap)); } catch (e) {} }
+}
+// 看過哪些通知（紅點），記在這台瀏覽器
 function saveNotifSeenKeys() { try { localStorage.setItem(NOTIF_SEEN_STORAGE_KEY, JSON.stringify(Array.from(notifSeenKeys))); } catch (e) {} }
 
 // 整理出現在要給培雅看的通知
@@ -88,10 +97,10 @@ function getPeiyaNotifications() {
   const nowMs = Date.now();
   let mapChanged = false;
   const withChecked = list.filter(n => {
-    const checkedAt = notifCheckedMap[n.key];
+    const checkedAt = checkedMap()[n.key];
     if (checkedAt) {
       if (nowMs - checkedAt > NOTIF_CHECKED_EXPIRE_MS) {
-        delete notifCheckedMap[n.key];
+        delete checkedMap()[n.key];
         mapChanged = true;
         return false;
       }
@@ -107,10 +116,11 @@ function getPeiyaNotifications() {
 
 // 打勾／取消打勾：只記錄培雅自己「看過且處理了」的狀態，不動任務／處置本身的資料
 function toggleNotifChecked(key) {
-  if (notifCheckedMap[key]) {
-    delete notifCheckedMap[key]; // 取消打勾：移回待處理
+  const m = checkedMap();
+  if (m[key]) {
+    delete m[key]; // 取消打勾：移回待處理
   } else {
-    notifCheckedMap[key] = Date.now();
+    m[key] = Date.now();
     notifSeenKeys.add(key); // 打勾當然也算看過
     saveNotifSeenKeys();
   }

@@ -21,6 +21,7 @@
 | `patches/014-account-not-staff-note-edit.sql` | 共用登入帳號不能被排班（之前排到的未來班清成未排班）；病人備註可以修改內容和分類（署名、時間不能改，刪除的不能改）（要在 013 之後跑；新建的不用跑；可以重跑） |
 | `patches/015-push-function-grants.sql` | 手機通知函式讀不到推播設定（permission denied for table push_settings）時跑：把需要的權限給函式用的 service_role（要在 007 之後跑；新建的不用跑；可以重跑） |
 | `patches/016-ai-logs.sql` | AI 問答紀錄：誰問了什麼、AI 怎麼回答、用了多少字數（只有培雅看得到；用來算每人每小時次數上限）（新建的不用跑；可以重跑） |
+| `patches/017-guide-checks.sql` | 家務打勾存進資料庫：護理師頁「家務」勾了重新整理不會不見、別台裝置也看得到、隔天自動重來（要在 016 之後跑；新建的不用跑；可以重跑） |
 | `functions/ai-ask/index.ts` | Supabase Edge Function「ai-ask」：培雅頁「AI 對話」用的真 AI。部署步驟見下面「AI 問答」 |
 | `functions/push/index.ts` | Supabase Edge Function「push」：真正把通知送到手機通知列。部署步驟見下面「手機通知（推播）」 |
 | `tools/shared-nurse-account.sql` | 建立（或改密碼）護理師共用帳號，例如 nurse@gmail.com。把 `CHANGE_ME` 改成密碼再跑；可以重跑 |

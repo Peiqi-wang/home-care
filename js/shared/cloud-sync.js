@@ -296,6 +296,8 @@
     const since30 = dayStartIso(-29), since31 = dayStartIso(-30), todayStart = dayStartIso(0), tomorrow = dayStartIso(1);
     // 病人資料、排班／聊天／傷口…不用等主要資料，先一起送出去抓，下面要用時再拿結果
     const profileP = fetchProfileRow(), extrasP = fetchExtras();
+    // 今天家務勾了哪些（還沒跑 017 的資料庫沒有這張表，就當都沒勾）
+    const checksP = soft(sb.from("guide_checks").select("guide_id, staff_name, created_by, created_at").eq("patient_id", pid).eq("check_date", todayStr()));
 
     const [members, careRows, vitals, io, cfg, guides, tasks, handovers, tubes, meds] = await Promise.all([
       q(sb.from("patient_members").select("profiles(id, display_name, role)").eq("patient_id", pid)),
@@ -363,7 +365,11 @@
     });
     if (!conf.aiTrainingRules) DB.aiTrainingRules = [];
     if (!conf.milkNote) DB.milkNote = "";
-    DB.houseworks = guides.map(g => ({ id: g.id, task: g.content, done: false }));
+    const checks = (await checksP) || [];
+    DB.houseworks = guides.map(g => {
+      const c = checks.find(x => x.guide_id === g.id);
+      return { id: g.id, task: g.content, done: !!c, doneAt: c ? new Date(c.created_at).getTime() : null, doneBy: c ? (c.staff_name || profileName[c.created_by] || "") : "" };
+    });
 
     // ---- 藥物醫囑（預設常規藥物＋護理師新增的藥物＋培雅在後台新增的藥物，全部在 medication_orders） ----
     buildMedicationOrders(meds);
@@ -995,6 +1001,9 @@
       if (plan && plan.items && !Array.isArray(plan.items)) { DB.regularPlan = plan.items; applyRegularPlan(plan.items); }
       const lay = opts.find(o => o.list_key === "overviewLayout");
       DB.overviewLayout = lay && Array.isArray(lay.items) ? lay.items : null;
+      // 培雅打勾「已處理」的通知（手機、電腦共用一份）
+      const nc = opts.find(o => o.list_key === "notifChecked");
+      DB.notifChecked = nc && nc.items && !Array.isArray(nc.items) ? nc.items : {};
     }
 
     // ---- 傷口與每次塗藥紀錄（新的在前面） ----
@@ -1049,6 +1058,7 @@
     snap.options = {}; Object.keys(OPTION_LISTS).forEach(k => { snap.options[k] = JSON.stringify(DB[OPTION_LISTS[k]] || []); });
     snap.options.regularPlan = JSON.stringify(DB.regularPlan || null);
     snap.options.overviewLayout = JSON.stringify(DB.overviewLayout || null);
+    snap.options.notifChecked = JSON.stringify(DB.notifChecked || {});
     snap.peiyaMeds = {}; (DB.peiyaMedications || []).forEach(m => { if (isUuid(m.dbId)) snap.peiyaMeds[m.dbId] = peiyaMedKey(m); });
     snap.supPhone = DB.supervisorPhone || "";
     snap.wounds = {}; (DB.wounds || []).forEach(w => { if (w.dbId) snap.wounds[w.id] = woundKey(w); });
@@ -1349,6 +1359,14 @@
         if (ok) snap.options.overviewLayout = now;
       }
     }
+    // 培雅打勾「已處理」的通知
+    if (Cloud.me.role === "admin" && CareMasterDB.notifChecked) {
+      const now = JSON.stringify(CareMasterDB.notifChecked);
+      if (snap.options.notifChecked !== now) {
+        const ok = await guarded("通知已處理", () => q(Cloud.sb.from("option_lists").upsert({ patient_id: PID(), list_key: "notifChecked", items: CareMasterDB.notifChecked })));
+        if (ok) snap.options.notifChecked = now;
+      }
+    }
     // 常規水量、牛奶時段：培雅在後台設定改
     if (Cloud.me.role === "admin" && CareMasterDB.regularPlan) {
       const now = JSON.stringify(CareMasterDB.regularPlan);
@@ -1526,7 +1544,7 @@
   let reloadTimer = null;
   let lastOwnWriteAt = 0;   // 這個分頁最後一次成功寫入雲端的時間（剛寫完收到的通知就是自己的，不用重抓）
   // 這個頁面要聽的資料表（護理師頁、培雅頁、培雅頁裡的護理師畫面都一樣，全部都聽）
-  const LIVE_TABLES = ["care_records", "tasks", "handover_notes", "tubes", "medication_orders", "patient_config", "care_guides",
+  const LIVE_TABLES = ["care_records", "tasks", "handover_notes", "tubes", "medication_orders", "patient_config", "care_guides", "guide_checks",
     "shifts", "staff_roster", "shopping_items", "wounds", "wound_assessments", "team_notes", "hour_assignments", "option_lists", "chat_messages", "patient_notes"];
   // 別人（或同一個帳號在別的裝置、別的分頁）改了資料，這裡即時收到
   function subscribeRealtime() {
@@ -1583,6 +1601,12 @@
   Cloud.staffNameFor = staffNameFor;
   Cloud.nameOf = id => profileName[id] || "";
   Cloud.markOwnWrite = () => { lastOwnWriteAt = Date.now(); };
+  // 做完很久的待辦從畫面拿掉時呼叫：不再比對它，資料庫維持「已完成」
+  Cloud.forgetTask = id => { delete snap.tasks[id]; };
+  // 家務打勾／取消：直接寫進資料庫（今天這一項勾了就一筆，取消就刪掉）
+  Cloud.setGuideCheck = (guideId, on, dutyName) => guarded(on ? "家務打勾" : "取消家務打勾", () => on
+    ? q(Cloud.sb.from("guide_checks").upsert({ patient_id: PID(), guide_id: guideId, check_date: todayStr(), staff_name: staffNameFor(dutyName) }, { onConflict: "guide_id,check_date", ignoreDuplicates: true }))
+    : q(Cloud.sb.from("guide_checks").delete().eq("guide_id", guideId).eq("check_date", todayStr())));
   // 整頁重畫：頁面一打開時畫的每一塊，這裡都再畫一次
   function refreshAllViews() {
     if (PAGE === "nurse.html") {

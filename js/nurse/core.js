@@ -163,6 +163,8 @@ function purgeExpiredDoneItems(list, expireMs = DONE_ITEM_EXPIRE_MS) {
     const it = list[i];
     if (it.done && it.doneAt && (now - it.doneAt > expireMs)) {
       list.splice(i, 1);
+      // 只是從畫面拿掉，資料庫裡還是「已完成」，不能被當成刪除
+      if (window.Cloud && Cloud.forgetTask) Cloud.forgetTask(it.id);
       removed = true;
     }
   }

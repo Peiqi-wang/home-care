@@ -9,7 +9,6 @@ function renderHouseworks() {
   const container = document.getElementById("houseworkContainer");
   const countEl = document.getElementById("houseworkCount");
   if (!container || !countEl) return;
-  purgeExpiredDoneItems(CareMasterDB.houseworks);
   const sorted = CareMasterDB.houseworks.slice().sort((a, b) => (a.done === b.done) ? 0 : (a.done ? 1 : -1));
   container.innerHTML = sorted.map(h => `
     <div data-key="${escHtml(h.id)}" class="flex items-center space-x-2 p-2 rounded-xl border text-xs transition-colors ${h.done ? 'bg-honey-50/60 border-honey-100' : 'bg-walnut-50 border-walnut-200'}">
@@ -24,15 +23,28 @@ function renderHouseworks() {
   lucide.createIcons();
 }
 
-// 家務打勾／取消
-function toggleHousework(id) {
+// 家務打勾／取消（登入時存進資料庫，每天重新開始；示範模式只在這一頁有效）
+async function toggleHousework(id) {
   const h = CareMasterDB.houseworks.find(x => x.id === id);
   if (!h) return;
   h.done = !h.done;
   h.doneAt = h.done ? Date.now() : null;
   flipRerender("houseworkContainer", renderHouseworks);
-  showToast(h.done ? `已完成【${h.task}】` : `已取消完成【${h.task}】`);
   refreshReminderBadge();
+  if (window.Cloud && Cloud.enabled && Cloud.setGuideCheck) {
+    const duty = typeof window.getNurseForNow === "function" ? window.getNurseForNow() : "";
+    const ok = await Cloud.setGuideCheck(h.id, h.done, duty);
+    if (!ok) {
+      // 沒存成功就改回去，免得畫面跟資料庫不一樣
+      h.done = !h.done;
+      h.doneAt = h.done ? Date.now() : null;
+      flipRerender("houseworkContainer", renderHouseworks);
+      refreshReminderBadge();
+      showToast("家務打勾沒存成功，請再按一次");
+      return;
+    }
+  }
+  showToast(h.done ? `已完成【${h.task}】` : `已取消完成【${h.task}】`);
 }
 
 // 照護指引（護理師頁只看，不能改；跟培雅頁同一份）
