@@ -7,11 +7,11 @@
  */
 
 const ASSIGN_TYPES = {
-  water:  { icon: "droplet", label: "水", unit: "c.c.", placeholder: "例如：100", numeric: true },
-  milk:   { icon: "milk", label: "牛奶", unit: "c.c.", placeholder: "例如：190", numeric: true },
-  iv:     { icon: "syringe", label: "IV 點滴", unit: "", placeholder: "例如：白蛋白 100 c.c.", numeric: false },
-  meds:   { icon: "pill", label: "藥物／INHL", unit: "", placeholder: "例如：加給 Panadol 1 顆", numeric: false },
-  notice: { icon: "bell", label: "測量／處置提醒", unit: "", placeholder: "例如：量體溫、驗飯前血糖", numeric: false }
+  water:  { icon: "droplet", label: "水", unit: "c.c.", placeholder: "", numeric: true },
+  milk:   { icon: "milk", label: "牛奶", unit: "c.c.", placeholder: "", numeric: true },
+  iv:     { icon: "syringe", label: "IV 點滴", unit: "", placeholder: "", numeric: false },
+  meds:   { icon: "pill", label: "藥物／INHL", unit: "", placeholder: "", numeric: false },
+  notice: { icon: "bell", label: "測量／處置提醒", unit: "", placeholder: "", numeric: false }
 };
 const nowHm = () => { const n = new Date(); return `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`; };
 

@@ -1,4 +1,4 @@
-/* 培雅端｜總覽的「生命徵象與體液平衡」
+/* 培雅端｜總覽的「生命徵象」（含每日進出量）
  *
  * 可選任何時間區間、可往前往後翻。上方六格是今日最新值或區間平均，
  * 主圖畫體溫／心率／呼吸，下面三張小圖分別是血糖＆胰島素、血氧、舒張壓，右邊是 Intake／Output／Total 表。
@@ -61,7 +61,7 @@ function renderOverviewVitals() {
   ];
   const tileBox = document.getElementById("ovVitalTiles");
   if (tileBox) tileBox.innerHTML = tiles.map(([t, v, u, c]) => `
-    <div class="rounded-xl border border-walnut-200 bg-walnut-50/60 p-2.5">
+    <div class="rounded-xl border border-walnut-200 bg-walnut-50/60 px-3 py-2.5">
       <p class="text-xs font-bold text-walnut-500">${t}</p>
       <p class="text-lg font-extrabold font-mono" style="color:${c}">${v}<span class="text-xs text-walnut-400 font-semibold ml-0.5">${u}</span></p>
     </div>`).join("");
@@ -71,12 +71,12 @@ function renderOverviewVitals() {
   if (ct) ct.textContent = d.hourly ? "今日生命徵象（依實際量測時段）" : "生命徵象（每日平均）";
   const body = document.getElementById("ovIoBody");
   if (body) body.innerHTML = d.io.length ? d.io.map(r => `
-    <tr class="border-b border-walnut-100">
-      <td class="text-left py-1.5 text-walnut-700">${r.date}</td>
-      <td class="text-honey-700">${Math.round(r.intake)}</td>
-      <td class="text-amber-700">${Math.round(r.output)}</td>
-      <td class="font-bold ${r.total < 0 ? "text-red-600" : "text-emerald-700"}">${r.total > 0 ? "+" : ""}${Math.round(r.total)}</td>
-    </tr>`).join("") : `<tr><td colspan="4" class="text-center text-walnut-400 py-3">此區間沒有紀錄</td></tr>`;
+    <tr class="border-t border-walnut-100">
+      <td class="text-left py-2 px-3 text-walnut-700">${escHtml(r.date)}</td>
+      <td class="py-2 px-3 text-honey-700">${Math.round(r.intake)}</td>
+      <td class="py-2 px-3 text-amber-700">${Math.round(r.output)}</td>
+      <td class="py-2 px-3 font-bold ${r.total < 0 ? "text-red-600" : "text-emerald-700"}">${r.total > 0 ? "+" : ""}${Math.round(r.total)}</td>
+    </tr>`).join("") : `<tr><td colspan="4" class="text-center text-walnut-400 py-4">此區間沒有紀錄</td></tr>`;
 
   ovCharts.splice(0).forEach(c => { try { c.destroy(); } catch (e) {} });
   const cv = document.getElementById("ovVitalsChart");

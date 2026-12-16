@@ -30,7 +30,7 @@
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
   <script src="js/shared/push.js?v=a695c179"></script>
   <script src="js/shared/care-model.js?v=e8a24539"></script>
-  <link rel="stylesheet" href="css/tw-main.css?v=a5bfb6bb">
+  <link rel="stylesheet" href="css/tw-main.css?v=89e04814">
   <link rel="stylesheet" href="css/nurse.css?v=02a916fd">
 </head>
 
@@ -125,7 +125,7 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-end gap-2 ml-auto sm:ml-0 max-w-full">
+      <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 ml-auto sm:ml-0 max-w-full">
       <!-- 手機通知：iPhone／iPad 加到主畫面後，App 關著也會在通知列跳出（聊天、異常、臨時指定、到點提醒） -->
       <button type="button" data-push-btn onclick="PushSetup.enable()" class="relative w-10 h-10 rounded-2xl bg-white border border-honey-200 flex items-center justify-center text-walnut-600 hover:bg-honey-50 warm-card transition-all" title="開啟手機通知" aria-label="手機通知">
         <i data-lucide="bell-ring" class="w-[18px] h-[18px]"></i>
@@ -149,6 +149,12 @@
 
       <!-- 字級大小：標準／大／特大，每按一次換一級 -->
       <button type="button" data-font-size-btn onclick="cycleFontSize()" class="font-size-btn h-10 px-3 rounded-2xl bg-white border border-honey-200 text-walnut-700 hover:bg-honey-50 warm-card transition-all text-xs" title="字級大小"></button>
+
+      <!-- 聯絡培雅（聊天室）：放在標題列，不會擋到畫面內容 -->
+      <button type="button" onclick="toggleChatDrawer()" class="relative h-10 px-3 rounded-2xl bg-plum-600 hover:bg-plum-700 active:scale-95 text-white flex items-center gap-1.5 text-xs font-bold warm-card transition-all" title="聯絡培雅" aria-label="聯絡培雅">
+        <i data-lucide="message-circle" class="w-[18px] h-[18px]"></i><span class="hidden sm:inline">聯絡培雅</span>
+        <span id="chatUnreadBadge" class="hidden absolute -top-1.5 -right-1.5 bg-red-500 text-white w-5 h-5 rounded-full text-xs flex items-center justify-center font-bold border-2 border-white">0</span>
+      </button>
 
       <!-- 提醒中心鈴鐺 -->
       <div class="relative">
@@ -550,7 +556,7 @@
                   <input type="number" id="inputWaterUndigestedAmt" class="w-20 border-b font-mono font-bold" disabled>
                   <span class="text-xs text-walnut-400">c.c.</span>
                   <span class="text-xs text-walnut-500 font-bold ml-2">顏色</span>
-                  <input type="text" id="inputWaterUndigestedColor" placeholder="例如: 淡黃色" class="w-28 border-b font-bold" disabled>
+                  <input type="text" id="inputWaterUndigestedColor" class="w-28 border-b font-bold" disabled>
                 </div>
               </div>
               <!-- 單項獨立儲存按鈕 -->
@@ -659,7 +665,7 @@
                 <span class="font-bold text-walnut-700">其他</span>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-xs text-walnut-500 font-bold">內容</span>
-                  <input type="text" id="inputIvCustom" placeholder="點滴內容／備註名稱（例如抗生素藥名）" class="p-1 border rounded text-xs flex-1 min-w-[120px]">
+                  <input type="text" id="inputIvCustom" placeholder="點滴內容" class="p-1 border rounded text-xs flex-1 min-w-[120px]">
                   <span class="text-xs text-walnut-500 font-bold">輸液量</span>
                   <input type="number" id="inputIvML" class="w-16 p-1 border rounded text-xs font-mono"><span class="text-xs text-walnut-500 font-bold">c.c.</span>
                 </div>
@@ -711,7 +717,7 @@
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
                       <span class="text-xs text-walnut-500 font-bold block">藥物名稱</span>
-                      <input type="text" id="inputNewMedName" placeholder="例如：Panadol 1#" class="w-full mt-1 p-1.5 border border-walnut-300 rounded-lg focus:outline-none">
+                      <input type="text" id="inputNewMedName" class="w-full mt-1 p-1.5 border border-walnut-300 rounded-lg focus:outline-none">
                     </div>
                     <div>
                       <span class="text-xs text-walnut-500 font-bold block">頻率</span>
@@ -728,7 +734,7 @@
                   </div>
                   <div id="newMedQhBox" class="hidden items-center gap-1.5">
                     <span class="text-xs text-walnut-500 font-bold">每</span>
-                    <input type="number" id="inputNewMedQh" placeholder="6" class="w-16 p-1.5 border border-walnut-300 rounded-lg font-mono font-bold focus:outline-none">
+                    <input type="number" id="inputNewMedQh" class="w-16 p-1.5 border border-walnut-300 rounded-lg font-mono font-bold focus:outline-none">
                     <span class="text-xs text-walnut-500 font-bold">小時（顯示為 Q6h）</span>
                   </div>
                   <div id="newMedOtherBox" class="hidden">
@@ -770,11 +776,11 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="bg-white p-3 rounded-xl border border-walnut-200">
                   <span class="text-xs text-walnut-500 font-bold block mb-1">血糖數值</span>
-                  <div class="flex items-center gap-1"><input type="number" id="inputSugar1" placeholder="128" class="w-full min-w-0 text-sm font-mono font-bold text-walnut-900 focus:outline-none"><span class="text-xs text-walnut-500 font-bold flex-shrink-0">mg/dL</span></div>
+                  <div class="flex items-center gap-1"><input type="number" id="inputSugar1" class="w-full min-w-0 text-sm font-mono font-bold text-walnut-900 focus:outline-none"><span class="text-xs text-walnut-500 font-bold flex-shrink-0">mg/dL</span></div>
                 </div>
                 <div class="bg-white p-3 rounded-xl border border-walnut-200">
                   <span class="text-xs text-walnut-500 font-bold block mb-1">胰島素施打</span>
-                  <div class="flex items-center gap-1"><input type="number" id="inputInsulin" placeholder="例如: 2" class="w-full min-w-0 text-sm font-mono font-bold text-walnut-900 focus:outline-none"><span class="text-xs text-walnut-500 font-bold flex-shrink-0">U</span></div>
+                  <div class="flex items-center gap-1"><input type="number" id="inputInsulin" class="w-full min-w-0 text-sm font-mono font-bold text-walnut-900 focus:outline-none"><span class="text-xs text-walnut-500 font-bold flex-shrink-0">U</span></div>
                 </div>
               </div>
               <div class="flex justify-end pt-3 border-t border-walnut-200/60 mt-3">
@@ -803,11 +809,11 @@
 
             <div id="acc-vitals" class="acc-panel border-t border-walnut-100 bg-walnut-50/50 p-4">
               <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-                <div class="bg-white p-2 rounded-xl border text-center"><span class="text-xs text-walnut-400 block font-bold">BP (血壓)</span><div class="flex items-center justify-center gap-1 mt-1"><input type="number" id="inputBPSys" placeholder="120" title="收縮壓" class="w-full min-w-0 text-center font-mono font-bold"><span class="text-walnut-400 font-bold flex-shrink-0">/</span><input type="number" id="inputBPDia" placeholder="80" title="舒張壓" class="w-full min-w-0 text-center font-mono font-bold"><span class="text-[10px] text-walnut-400 font-bold flex-shrink-0">mmHg</span></div></div>
-                <div class="bg-white p-2 rounded-xl border text-center"><span class="text-xs text-walnut-400 block font-bold">HR (心率)</span><div class="flex items-center justify-center gap-1 mt-1"><input type="number" id="inputHR" placeholder="例如：72" class="w-full min-w-0 text-center font-mono font-bold"><span class="text-[10px] text-walnut-400 font-bold flex-shrink-0">次/分</span></div></div>
-                <div class="bg-white p-2 rounded-xl border text-center"><span class="text-xs text-walnut-400 block font-bold">BT (體溫)</span><div class="flex items-center justify-center gap-1 mt-1"><input type="text" id="inputBT" placeholder="例如：36.5" class="w-full min-w-0 text-center font-mono font-bold"><span class="text-[10px] text-walnut-400 font-bold flex-shrink-0">°C</span></div></div>
-                <div class="bg-white p-2 rounded-xl border text-center"><span class="text-xs text-walnut-400 block font-bold">RR (呼吸)</span><div class="flex items-center justify-center gap-1 mt-1"><input type="number" id="inputRR" placeholder="例如：18" class="w-full min-w-0 text-center font-mono font-bold"><span class="text-[10px] text-walnut-400 font-bold flex-shrink-0">次/分</span></div></div>
-                <div class="bg-white p-2 rounded-xl border text-center"><span class="text-xs text-walnut-400 block font-bold">SpO2 (血氧)</span><div class="flex items-center justify-center gap-1 mt-1"><input type="text" id="inputSPO2" placeholder="例如：98" class="w-full min-w-0 text-center font-mono font-bold"><span class="text-[10px] text-walnut-400 font-bold flex-shrink-0">%</span></div></div>
+                <div class="bg-white p-2 rounded-xl border text-center"><span class="text-xs text-walnut-400 block font-bold">BP (血壓)</span><div class="flex items-center justify-center gap-1 mt-1"><input type="number" id="inputBPSys" title="收縮壓" class="w-full min-w-0 text-center font-mono font-bold"><span class="text-walnut-400 font-bold flex-shrink-0">/</span><input type="number" id="inputBPDia" title="舒張壓" class="w-full min-w-0 text-center font-mono font-bold"><span class="text-[10px] text-walnut-400 font-bold flex-shrink-0">mmHg</span></div></div>
+                <div class="bg-white p-2 rounded-xl border text-center"><span class="text-xs text-walnut-400 block font-bold">HR (心率)</span><div class="flex items-center justify-center gap-1 mt-1"><input type="number" id="inputHR" class="w-full min-w-0 text-center font-mono font-bold"><span class="text-[10px] text-walnut-400 font-bold flex-shrink-0">次/分</span></div></div>
+                <div class="bg-white p-2 rounded-xl border text-center"><span class="text-xs text-walnut-400 block font-bold">BT (體溫)</span><div class="flex items-center justify-center gap-1 mt-1"><input type="text" id="inputBT" class="w-full min-w-0 text-center font-mono font-bold"><span class="text-[10px] text-walnut-400 font-bold flex-shrink-0">°C</span></div></div>
+                <div class="bg-white p-2 rounded-xl border text-center"><span class="text-xs text-walnut-400 block font-bold">RR (呼吸)</span><div class="flex items-center justify-center gap-1 mt-1"><input type="number" id="inputRR" class="w-full min-w-0 text-center font-mono font-bold"><span class="text-[10px] text-walnut-400 font-bold flex-shrink-0">次/分</span></div></div>
+                <div class="bg-white p-2 rounded-xl border text-center"><span class="text-xs text-walnut-400 block font-bold">SpO2 (血氧)</span><div class="flex items-center justify-center gap-1 mt-1"><input type="text" id="inputSPO2" class="w-full min-w-0 text-center font-mono font-bold"><span class="text-[10px] text-walnut-400 font-bold flex-shrink-0">%</span></div></div>
               </div>
               <!-- 09/14 會議：生命徵象可自行選擇紀錄時間（沿用專案既有 exec-time-field 元件；五項共用同一組時間與護理師） -->
               <div class="mt-2.5 bg-white p-2.5 rounded-xl border border-walnut-300 warm-card flex items-center gap-2 w-full sm:w-56">
@@ -885,7 +891,7 @@
               <!-- 0914 會議：排便新增勾選 Anal 排便量（勾選後才啟用量欄位） -->
               <div class="bg-white p-2.5 rounded-xl border text-xs mt-2.5 flex flex-wrap items-center gap-3">
                 <label class="font-bold flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chkStoolAnal" onchange="onStoolAnalToggle()" class="w-3.5 h-3.5 accent-honey-600"> Anal 排便</label>
-                <span class="flex items-center gap-1">量 <input type="text" inputmode="decimal" id="inputStoolAnalAmt" placeholder="例如: 5" class="w-20 border-b font-mono font-bold disabled:opacity-40" disabled> <span class="text-xs text-walnut-500 font-bold">c.c.</span></span>
+                <span class="flex items-center gap-1">量 <input type="text" inputmode="decimal" id="inputStoolAnalAmt" class="w-20 border-b font-mono font-bold disabled:opacity-40" disabled> <span class="text-xs text-walnut-500 font-bold">c.c.</span></span>
               </div>
               <div class="flex justify-end pt-3 border-t border-walnut-200/60 mt-3">
                 <button onclick="saveSingleItem('stool')" class="bg-honey-600 hover:bg-honey-700 text-white font-bold text-xs px-4 py-2 rounded-xl warm-card flex items-center gap-1.5 transition-all">
@@ -913,7 +919,7 @@
 
             <div id="acc-drain" class="acc-panel border-t border-walnut-100 bg-walnut-50/50 p-4">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div class="bg-white p-2.5 rounded-xl border">引流內容/量: <input type="text" id="inputDrainVal" placeholder="例如: Anal 5" class="w-28 border-b font-mono font-bold ml-1"></div>
+                <div class="bg-white p-2.5 rounded-xl border">引流內容/量: <input type="text" id="inputDrainVal" class="w-28 border-b font-mono font-bold ml-1"></div>
                 <div class="bg-white p-2.5 rounded-xl border">記錄時間: <div class="exec-time-field inline-block ml-1 align-middle" data-exec-id="inputDrainTime" data-exec-default="00"></div></div>
               </div>
               <!-- 胃液引流與 PTCD（勾選後才啟用顏色與量；可辨識的量納入 Output＝U＋S＋引流） -->
@@ -922,7 +928,7 @@
                   <label class="font-bold flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chkDrainGastric" onchange="onDrainTypeToggle()" class="w-3.5 h-3.5 accent-honey-600"> 胃液引流</label>
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="text-xs text-walnut-500 font-bold">顏色</span>
-                    <input type="text" id="inputDrainGastricColor" placeholder="例如: 黃" class="w-20 border-b font-bold" disabled>
+                    <input type="text" id="inputDrainGastricColor" class="w-20 border-b font-bold" disabled>
                     <span class="text-xs text-walnut-500 font-bold ml-1">量</span>
                     <input type="number" id="inputDrainGastricAmt" class="w-16 border-b font-mono font-bold" disabled>
                     <span class="text-xs text-walnut-400">c.c.</span>
@@ -932,7 +938,7 @@
                   <label class="font-bold flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chkDrainPtcd" onchange="onDrainTypeToggle()" class="w-3.5 h-3.5 accent-honey-600"> PTCD</label>
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="text-xs text-walnut-500 font-bold">顏色</span>
-                    <input type="text" id="inputDrainPtcdColor" placeholder="例如: 淡黃" class="w-20 border-b font-bold" disabled>
+                    <input type="text" id="inputDrainPtcdColor" class="w-20 border-b font-bold" disabled>
                     <span class="text-xs text-walnut-500 font-bold ml-1">量</span>
                     <input type="number" id="inputDrainPtcdAmt" class="w-16 border-b font-mono font-bold" disabled>
                     <span class="text-xs text-walnut-400">c.c.</span>
@@ -1038,7 +1044,7 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs" id="woundsContainer"></div>
               <div class="flex items-center space-x-2 pt-2 border-t text-xs">
-                <input type="text" id="newWoundName" placeholder="新增傷口部位..." class="p-1.5 border rounded-lg flex-1 bg-white">
+                <input type="text" id="newWoundName" placeholder="新增傷口部位..." class="p-1.5 border rounded-lg flex-1 min-w-0 bg-white">
                 <button onclick="addNewWound()" class="px-3 py-1.5 bg-orange-600 text-white rounded-lg font-bold">+ 新增傷口</button>
               </div>
               <div class="text-xs space-y-1">
@@ -1046,7 +1052,7 @@
                 <div class="flex flex-wrap gap-1.5" id="ointmentManageList"></div>
               </div>
               <div class="flex items-center space-x-2 text-xs">
-                <input type="text" id="newOintmentName" placeholder="新增藥膏名稱..." class="p-1.5 border rounded-lg flex-1 bg-white">
+                <input type="text" id="newOintmentName" placeholder="新增藥膏名稱..." class="p-1.5 border rounded-lg flex-1 min-w-0 bg-white">
                 <button onclick="addNewOintment()" class="px-3 py-1.5 bg-walnut-600 text-white rounded-lg font-bold">+ 新增藥膏</button>
               </div>
               <div class="flex justify-end pt-2 border-t border-walnut-200/60">
@@ -1462,7 +1468,7 @@
             <div id="addShoppingForm" class="hidden mt-2 bg-white border border-honey-200 rounded-xl p-3 space-y-2 text-xs">
               <div>
                 <span class="text-xs text-walnut-500 font-bold block">採購項目</span>
-                <input type="text" id="inputNewShoppingItem" placeholder="例如：3M 滅菌紗布 4x4 (5包)" class="w-full mt-1 p-1.5 border border-walnut-300 rounded-lg focus:outline-none">
+                <input type="text" id="inputNewShoppingItem" class="w-full mt-1 p-1.5 border border-walnut-300 rounded-lg focus:outline-none">
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
@@ -1731,17 +1737,10 @@
 
   </main>
 
-  <!-- ================= 14. 聯絡培雅即時通訊 (右下角常駐) ================= -->
-  <button onclick="toggleChatDrawer()" class="fixed bottom-6 right-6 z-40 bg-plum-600 hover:bg-plum-700 active:scale-95 text-white px-4 py-3 rounded-full shadow-2xl flex items-center space-x-2 text-xs font-bold border-2 border-white">
-    <div class="relative">
-      <i data-lucide="message-circle" class="w-4 h-4"></i>
-      <span id="chatUnreadBadge" class="hidden absolute -top-1.5 -right-2 bg-red-500 text-white w-4 h-4 rounded-full text-xs flex items-center justify-center font-bold">0</span>
-    </div>
-    <span> 聯絡培雅</span>
-  </button>
+  <!-- ================= 14. 聯絡培雅聊天室（按鈕在上方標題列，不會擋到畫面內容） ================= -->
 
   <!-- 通訊抽屜 -->
-  <div id="chatDrawer" class="fixed bottom-20 left-3 right-3 sm:left-auto sm:right-6 z-[110] sm:w-96 max-h-[calc(100dvh-6rem)] bg-white rounded-2xl shadow-2xl border border-walnut-200 overflow-hidden flex hidden flex-col">
+  <div id="chatDrawer" style="top: calc(var(--nav-top, 72px) + 8px); max-height: calc(100dvh - var(--nav-top, 72px) - 16px)" class="fixed left-3 right-3 sm:left-auto sm:right-6 z-[110] sm:w-96 bg-white rounded-2xl shadow-2xl border border-walnut-200 overflow-hidden flex hidden flex-col">
     <div class="bg-plum-600 text-white p-3.5 flex justify-between items-center">
       <div class="flex items-center space-x-2 min-w-0">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 flex-shrink-0"></span>

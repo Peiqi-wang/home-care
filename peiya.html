@@ -26,7 +26,7 @@
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
   <script src="js/shared/push.js?v=a695c179"></script>
   <script src="js/shared/care-model.js?v=e8a24539"></script>
-  <link rel="stylesheet" href="css/tw-main.css?v=a5bfb6bb">
+  <link rel="stylesheet" href="css/tw-main.css?v=89e04814">
   <link rel="stylesheet" href="css/peiya.css?v=e304a857">
 </head>
 
@@ -76,6 +76,11 @@
           <i data-lucide="bell-ring" class="w-[18px] h-[18px]"></i>
           <span data-push-dot class="absolute w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-white" style="top:-2px;right:-2px"></span>
         </button>
+        <!-- 護理師聊天室：放在標題列，不會擋到畫面內容 -->
+        <button type="button" onclick="togglePeiyaChatDrawer()" class="relative h-10 px-3 rounded-2xl bg-plum-600 hover:bg-plum-700 active:scale-95 text-white flex items-center gap-1.5 text-xs font-bold warm-card transition-all" title="護理師通訊" aria-label="護理師通訊">
+        <i data-lucide="message-circle" class="w-[18px] h-[18px]"></i><span class="hidden sm:inline">護理師通訊</span>
+        <span id="peiyaChatUnreadBadge" class="hidden absolute -top-1.5 -right-1.5 bg-red-500 text-white w-5 h-5 rounded-full text-xs flex items-center justify-center font-bold border-2 border-white">0</span>
+      </button>
         <!-- 通知中心鈴鐺 -->
         <div class="relative">
           <button onclick="toggleBellPanel()" class="relative w-10 h-10 rounded-2xl bg-white border border-plum-200 flex items-center justify-center text-walnut-600 hover:bg-plum-50 active:scale-90 active:bg-plum-100 warm-card transition-all" title="通知中心">
@@ -253,41 +258,50 @@
           </div>
           <p class="text-xs text-walnut-700 whitespace-pre-line leading-relaxed bg-white/80 p-3 rounded-xl border border-plum-100" id="overviewAiSummaryBox"></p>
         </div>
-        <div data-card="vitals" data-name="生命徵象與體液平衡" class="ov-card dash-card col-span-full p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-walnut-100 pb-2.5">
-          <h3 class="dash-title">生命徵象與體液平衡</h3>
+        <div data-card="vitals" data-name="生命徵象" class="ov-card dash-card col-span-full p-4 sm:p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-walnut-100 pb-3">
+          <h3 class="dash-title">生命徵象</h3>
           <div id="ovRangePicker"></div>
         </div>
-        <p id="ovTileNote" class="text-xs text-walnut-400 -mb-1"></p>
-        <div id="ovVitalTiles" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
-        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
-          <div class="lg:col-span-3">
-            <p class="text-xs font-bold text-walnut-500 mb-1.5" id="ovChartTitle">生命徵象趨勢</p>
-            <div class="h-52"><canvas id="ovVitalsChart"></canvas></div>
+        <div>
+          <p id="ovTileNote" class="text-xs text-walnut-400 mb-2"></p>
+          <div id="ovVitalTiles" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+        </div>
+        <!-- 左：生命徵象趨勢圖；右：每日進出量；中間用紅線隔開 -->
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-5 lg:gap-0 pt-5 border-t border-walnut-100">
+          <div class="lg:col-span-3 lg:pr-6 min-w-0">
+            <p class="text-sm font-bold text-walnut-700 mb-3" id="ovChartTitle">生命徵象趨勢</p>
+            <div class="h-60"><canvas id="ovVitalsChart"></canvas></div>
           </div>
-          <div class="lg:col-span-2 overflow-x-auto max-h-64 overflow-y-auto">
-            <p class="text-xs font-bold text-walnut-500 mb-1.5">體液平衡 <span class="font-normal text-walnut-400">（Intake＝水＋牛奶＋IVF／Output＝U＋S＋引流）</span></p>
-            <table class="w-full text-xs text-right">
-              <thead class="text-xs text-walnut-500 border-b border-walnut-200">
-                <tr><th class="text-left py-1.5 font-bold">日期</th><th class="font-bold">Intake</th><th class="font-bold">Output</th><th class="font-bold">Total</th></tr>
-              </thead>
-              <tbody id="ovIoBody" class="font-mono"></tbody>
-            </table>
+          <div class="lg:col-span-2 min-w-0 pt-5 lg:pt-0 border-t-2 lg:border-t-0 lg:border-l-2 border-red-300 lg:pl-6">
+            <p class="text-sm font-bold text-walnut-700">每日進出量</p>
+            <p class="text-xs text-walnut-400 mt-0.5 mb-3">進＝水＋牛奶＋點滴；出＝尿＋便＋引流</p>
+            <div class="max-h-60 overflow-y-auto overflow-x-auto rounded-xl border border-walnut-100">
+              <table class="w-full text-sm text-right">
+                <thead class="text-xs text-walnut-500 bg-walnut-50 sticky top-0">
+                  <tr><th class="text-left py-2 px-3 font-bold">日期</th><th class="py-2 px-3 font-bold">進 Intake</th><th class="py-2 px-3 font-bold">出 Output</th><th class="py-2 px-3 font-bold">差</th></tr>
+                </thead>
+                <tbody id="ovIoBody" class="font-mono"></tbody>
+              </table>
+            </div>
           </div>
         </div>
         <!-- 0914 會議：血糖＆胰島素／血氧／舒張壓 不跟主圖畫在一起，分三張小圖 -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="rounded-xl border border-walnut-200 p-2.5">
-            <p class="text-xs font-bold text-walnut-500 mb-1">血糖 <span class="font-normal text-walnut-400">＆ 胰島素（僅顯示過去施打量）</span></p>
-            <div class="h-32"><canvas id="ovSugarChart"></canvas></div>
-          </div>
-          <div class="rounded-xl border border-walnut-200 p-2.5">
-            <p class="text-xs font-bold text-walnut-500 mb-1">血氧 SpO₂ <span class="font-normal text-walnut-400">%</span></p>
-            <div class="h-32"><canvas id="ovSpo2Chart"></canvas></div>
-          </div>
-          <div class="rounded-xl border border-walnut-200 p-2.5">
-            <p class="text-xs font-bold text-walnut-500 mb-1">舒張壓 <span class="font-normal text-walnut-400">mmHg</span></p>
-            <div class="h-32"><canvas id="ovDiaChart"></canvas></div>
+        <div class="pt-5 border-t border-walnut-100">
+          <p class="text-sm font-bold text-walnut-700 mb-3">其他指標</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-xl border border-walnut-200 p-3">
+              <p class="text-xs font-bold text-walnut-600 mb-2">血糖 <span class="font-normal text-walnut-400">＆ 胰島素（僅顯示過去施打量）</span></p>
+              <div class="h-36"><canvas id="ovSugarChart"></canvas></div>
+            </div>
+            <div class="rounded-xl border border-walnut-200 p-3">
+              <p class="text-xs font-bold text-walnut-600 mb-2">血氧 SpO₂ <span class="font-normal text-walnut-400">%</span></p>
+              <div class="h-36"><canvas id="ovSpo2Chart"></canvas></div>
+            </div>
+            <div class="rounded-xl border border-walnut-200 p-3">
+              <p class="text-xs font-bold text-walnut-600 mb-2">舒張壓 <span class="font-normal text-walnut-400">mmHg</span></p>
+              <div class="h-36"><canvas id="ovDiaChart"></canvas></div>
+            </div>
           </div>
         </div>
       </div>
@@ -343,7 +357,7 @@
           </div>
 
           <div class="flex flex-wrap gap-2 bg-walnut-50 p-3 rounded-2xl border border-walnut-200">
-            <input type="text" id="newStaffName" aria-label="新人員姓名" placeholder="姓名，例如：王護理師" class="flex-[2_1_10rem] min-w-0 text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-honey-300" onkeydown="if(event.key==='Enter') addStaffAdmin()">
+            <input type="text" id="newStaffName" aria-label="新人員姓名" placeholder="姓名" class="flex-[2_1_10rem] min-w-0 text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-honey-300" onkeydown="if(event.key==='Enter') addStaffAdmin()">
             <button onclick="addStaffAdmin()" aria-label="新增人員" class="bg-honey-600 hover:bg-honey-700 text-white font-bold text-xs px-4 rounded-xl warm-card flex items-center justify-center gap-1.5 transition-all flex-shrink-0">
               <i data-lucide="user-plus" class="w-4 h-4"></i><span class="hidden sm:inline">新增</span>
             </button>
@@ -392,7 +406,7 @@
         </div>
         <p class="text-xs text-walnut-500">顯示即可、不需每天勾選；新增或修改後，護理師頁面的「照護指引」會同步顯示。</p>
         <div class="flex gap-2">
-          <input type="text" id="newGuideInput" placeholder="新增照護指引，例如：翻身時注意薦椎傷口避免受壓" onkeydown="if(event.key==='Enter') addGuideAdmin()" class="flex-1 text-xs p-2.5 border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-200">
+          <input type="text" id="newGuideInput" placeholder="新增照護指引" onkeydown="if(event.key==='Enter') addGuideAdmin()" class="flex-1 text-xs p-2.5 border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-200">
           <button onclick="addGuideAdmin()" class="px-4 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">新增</button>
         </div>
         <ul id="guideAdminList" class="space-y-2 text-xs"></ul>
@@ -477,11 +491,11 @@
             </div>
             <div id="medAddForm" class="hidden rounded-2xl border border-plum-200 bg-plum-50/50 p-3 space-y-3 text-xs">
               <div class="flex flex-wrap gap-2">
-                <input type="text" id="newPeiyaMedName" placeholder="藥名，例如：Cefazolin 1g" class="flex-1 min-w-[160px] p-2.5 border border-walnut-200 rounded-xl bg-white">
+                <input type="text" id="newPeiyaMedName" placeholder="藥名" class="flex-1 min-w-[160px] p-2.5 border border-walnut-200 rounded-xl bg-white">
                 <select id="newPeiyaMedFreq" onchange="onPeiyaMedFreqChange()" class="p-2.5 border border-walnut-200 rounded-xl bg-white">
                   <option value="QD">QD（一天 1 次）</option><option value="QDAC">QDAC（早餐前）</option><option value="Bid">Bid（一天 2 次）</option><option value="Tid">Tid（一天 3 次）</option><option value="Qid">Qid（一天 4 次）</option><option value="Q-h">Q-h（每幾小時）</option><option value="其他">其他</option>
                 </select>
-                <input type="text" id="newPeiyaMedFreqOther" placeholder="例如 Q6h" class="hidden w-28 p-2.5 border border-walnut-200 rounded-xl bg-white">
+                <input type="text" id="newPeiyaMedFreqOther" placeholder="頻率" class="hidden w-28 p-2.5 border border-walnut-200 rounded-xl bg-white">
               </div>
               <div>
                 <p class="font-bold text-walnut-600 mb-1">給藥時間 <span class="font-normal text-walnut-500">（選了頻率會先幫你點好常用時間，可以再改）</span></p>
@@ -546,9 +560,9 @@
           <div class="set-body">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
               <label class="space-y-1"><span class="font-bold text-walnut-600 block">病人稱呼</span>
-                <input id="pfName" type="text" placeholder="例如：奶奶" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white"></label>
+                <input id="pfName" type="text" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white"></label>
               <label class="space-y-1"><span class="font-bold text-walnut-600 block">照護等級</span>
-                <input id="pfCareLevel" type="text" placeholder="例如：居家全日照護" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white"></label>
+                <input id="pfCareLevel" type="text" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white"></label>
               <label class="space-y-1"><span class="font-bold text-walnut-600 block">下一次返診</span>
                 <input id="pfNextVisit" type="datetime-local" class="w-full p-2.5 border border-walnut-200 rounded-xl bg-white"></label>
             </div>
@@ -567,7 +581,7 @@
               <div class="space-y-2">
                 <p class="text-xs font-bold text-walnut-700 flex items-center gap-1.5"><i data-lucide="syringe" class="w-4 h-4 text-plum-600"></i> IV 點滴下拉選單</p>
                 <div class="flex gap-2">
-                  <input type="text" id="newIvOption" placeholder="例如：白蛋白" onkeydown="if(event.key==='Enter') addIvOption()" class="flex-1 min-w-0 text-xs p-2.5 border border-walnut-200 rounded-xl bg-white">
+                  <input type="text" id="newIvOption" placeholder="點滴名稱" onkeydown="if(event.key==='Enter') addIvOption()" class="flex-1 min-w-0 text-xs p-2.5 border border-walnut-200 rounded-xl bg-white">
                   <button onclick="addIvOption()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">新增</button>
                 </div>
                 <div id="ivOptionList" class="flex flex-wrap gap-2"></div>
@@ -575,7 +589,7 @@
               <div class="space-y-2">
                 <p class="text-xs font-bold text-walnut-700 flex items-center gap-1.5"><i data-lucide="thermometer" class="w-4 h-4 text-plum-600"></i> 症狀項目</p>
                 <div class="flex flex-wrap gap-2">
-                  <input type="text" id="newSymptomLabel" placeholder="例如：皮膚癢" onkeydown="if(event.key==='Enter') addSymptomOption()" class="flex-1 min-w-[120px] text-xs p-2.5 border border-walnut-200 rounded-xl bg-white">
+                  <input type="text" id="newSymptomLabel" placeholder="症狀名稱" onkeydown="if(event.key==='Enter') addSymptomOption()" class="flex-1 min-w-[120px] text-xs p-2.5 border border-walnut-200 rounded-xl bg-white">
                   <select id="newSymptomType" class="text-xs p-2.5 border border-walnut-200 rounded-xl bg-white">
                     <option value="count">記次數</option>
                     <option value="time">記起迄時間</option>
@@ -601,7 +615,7 @@
           <div class="set-body">
             <p class="text-xs text-walnut-500">護理師共用一個帳號，不用在這裡開；護理師名單請到「排班」新增。這裡只開家屬帳號：對方第一次用這個 Email 登入時自己設密碼。</p>
             <div class="grid grid-cols-1 md:grid-cols-[1fr_1.4fr_auto] gap-2 bg-walnut-50 p-3 rounded-2xl border border-walnut-200 text-xs">
-              <input type="text" id="acName" placeholder="家屬姓名，例如：王小美" autocomplete="off" class="min-w-0 p-2.5 border border-walnut-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-plum-300">
+              <input type="text" id="acName" placeholder="家屬姓名" autocomplete="off" class="min-w-0 p-2.5 border border-walnut-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-plum-300">
               <input type="text" id="acEmail" inputmode="email" placeholder="Email（Gmail 只要打 @ 前面）" autocomplete="off" class="min-w-0 p-2.5 border border-walnut-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-plum-300" onkeydown="if(event.key==='Enter') submitAccountInvite()">
               <select id="acRole" class="hidden"><option value="family">家屬</option></select>
               <button type="button" id="acSubmit" onclick="submitAccountInvite()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"><i data-lucide="user-plus" class="w-4 h-4"></i> 新增家屬帳號</button>
@@ -681,11 +695,11 @@
           </div>
           <div>
             <label class="text-xs font-bold text-walnut-500">觸發關鍵字（逗號分隔，例如：喜歡,興趣,聊天話題）</label>
-            <input type="text" id="newAiRuleTrigger" placeholder="例如：過敏,禁忌" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1">
+            <input type="text" id="newAiRuleTrigger" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1">
           </div>
           <div>
             <label class="text-xs font-bold text-walnut-500">AI 應該回覆的內容</label>
-            <textarea id="newAiRuleResponse" rows="2" placeholder="例如：奶奶對盤尼西林類藥物過敏，用藥前務必再次確認藥物成分。" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1"></textarea>
+            <textarea id="newAiRuleResponse" rows="2" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1"></textarea>
           </div>
           <button onclick="addAiTrainingRule()" class="bg-plum-600 hover:bg-plum-700 text-white font-bold text-xs py-2.5 rounded-xl warm-card flex items-center justify-center gap-1.5 transition-all">
             <i data-lucide="brain-circuit" class="w-4 h-4"></i> 新增訓練內容
@@ -724,7 +738,7 @@
         </div>
         <div class="p-3.5 h-72 overflow-y-auto space-y-3 text-xs bg-walnut-50/40" id="aiChatContainer"></div>
         <div class="p-2.5 bg-white border-t flex items-center space-x-2">
-          <input type="text" id="aiChatInput" placeholder="輸入問題，例如：這週排便狀況正常嗎？" class="flex-1 text-xs p-2.5 bg-walnut-100 rounded-xl focus:outline-none" onkeydown="if(event.key==='Enter') sendAiChatMessage()">
+          <input type="text" id="aiChatInput" placeholder="輸入問題" class="flex-1 text-xs p-2.5 bg-walnut-100 rounded-xl focus:outline-none" onkeydown="if(event.key==='Enter') sendAiChatMessage()">
           <button onclick="sendAiChatMessage()" class="bg-plum-600 hover:bg-plum-700 text-white p-2.5 rounded-xl"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>
         </div>
       </div>
@@ -732,16 +746,9 @@
 
   </main>
 
-  <!-- ================= 14. 緊急聊天室／對話視窗 (右下角常駐) ================= -->
-  <button onclick="togglePeiyaChatDrawer()" class="fixed bottom-6 right-6 z-40 bg-plum-600 hover:bg-plum-700 active:scale-95 text-white px-4 py-3 rounded-full shadow-2xl flex items-center space-x-2 text-xs font-bold border-2 border-white">
-    <div class="relative">
-      <i data-lucide="message-circle" class="w-4 h-4"></i>
-      <span id="peiyaChatUnreadBadge" class="hidden absolute -top-1.5 -right-2 bg-red-500 text-white w-4 h-4 rounded-full text-xs flex items-center justify-center font-bold">0</span>
-    </div>
-    <span> 護理師通訊</span>
-  </button>
+  <!-- ================= 14. 護理師聊天室（按鈕在上方標題列，不會擋到畫面內容） ================= -->
 
-  <div id="peiyaChatDrawer" class="fixed bottom-20 left-3 right-3 sm:left-auto sm:right-6 z-[110] sm:w-96 max-h-[calc(100dvh-6rem)] bg-white rounded-2xl shadow-2xl border border-walnut-200 overflow-hidden flex hidden flex-col">
+  <div id="peiyaChatDrawer" style="top: calc(var(--hdr, 72px) + 8px); max-height: calc(100dvh - var(--hdr, 72px) - 16px)" class="fixed left-3 right-3 sm:left-auto sm:right-6 z-[110] sm:w-96 bg-white rounded-2xl shadow-2xl border border-walnut-200 overflow-hidden flex hidden flex-col">
     <div class="bg-plum-600 text-white p-3.5 flex justify-between items-center">
       <div class="flex items-center space-x-2 min-w-0">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 flex-shrink-0"></span>
@@ -774,10 +781,10 @@
   <script src="js/peiya/overview-layout.js?v=d158cbb0"></script>
   <script src="js/peiya/modal.js?v=670aa3b4"></script>
   <script src="js/peiya/overview.js?v=1eecfbc3"></script>
-  <script src="js/peiya/overview-vitals.js?v=0104a121"></script>
+  <script src="js/peiya/overview-vitals.js?v=bb8850b7"></script>
   <script src="js/peiya/dashboard.js?v=47f4b0f2"></script>
   <script src="js/peiya/notifications.js?v=2944dc3a"></script>
-  <script src="js/peiya/quick-adjust.js?v=cd45b5c1"></script>
+  <script src="js/peiya/quick-adjust.js?v=dc693e0d"></script>
   <script src="js/peiya/init.js?v=5780c63f"></script>
   <script src="js/peiya/schedule.js?v=5c591d75"></script>
   <script src="js/shared/temp-task.js?v=48f8ce86"></script>
