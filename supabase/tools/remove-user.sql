@@ -1,16 +1,11 @@
 -- 刪除一個帳號（例如測試帳號）：Supabase 後台直接刪會失敗，因為很多資料記著「是誰建立／修改的」
 -- 做法：這個帳號留下的測試資料刪掉，還在用的資料改成記在接手的人名下，最後刪帳號
 -- 用法：改下面要刪的 Email（接手的人預設是「培雅」）再整段執行；可以重跑
-begin;
-
-create temp table _who on commit drop as
-select (select id from auth.users where email = 'claude-test@example.com') as gone,   -- 要刪的帳號
-       (select id from public.profiles where display_name = '培雅' and role = 'admin' limit 1) as heir;   -- 接手的人
-
 do $$
 declare g uuid; h uuid; r record; n int;
 begin
-  select gone, heir into g, h from _who;
+  select id into g from auth.users where email = 'claude-test@example.com';                       -- 要刪的帳號
+  select id into h from public.profiles where display_name = '培雅' and role = 'admin' limit 1;   -- 接手的人
   if g is null then raise notice '找不到要刪的帳號（可能已經刪掉了）'; return; end if;
   if h is null then raise exception '找不到接手的人（名字叫「培雅」的管理者）'; end if;
 
@@ -39,5 +34,3 @@ begin
   delete from auth.users where id = g;
   raise notice '帳號已刪除';
 end $$;
-
-commit;
