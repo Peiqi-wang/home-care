@@ -26,11 +26,11 @@
   <script src="js/shared/icons.js?v=bb46f5dc"></script>
   <script src="js/shared/demo-data.js?v=5a70573d"></script>
   <script src="js/shared/offline-queue.js?v=00f3a38d"></script>
-  <script src="js/shared/cloud-sync.js?v=203bc825"></script>
+  <script src="js/shared/cloud-sync.js?v=d17c35ce"></script>
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
   <script src="js/shared/push.js?v=a695c179"></script>
   <script src="js/shared/care-model.js?v=cf662806"></script>
-  <link rel="stylesheet" href="css/tw-main.css?v=17d99639">
+  <link rel="stylesheet" href="css/tw-main.css?v=c3ef4427">
   <link rel="stylesheet" href="css/nurse.css?v=02a916fd">
 </head>
 
@@ -60,7 +60,7 @@
             <span class="whitespace-nowrap text-xs bg-honey-50 text-honey-700 px-2 py-0.5 rounded-full font-bold border border-honey-200">護理師端</span>
             <span class="hidden sm:inline-block whitespace-nowrap text-xs bg-plum-50 text-plum-700 px-2 py-0.5 rounded-full font-bold border border-plum-100">主管：培雅</span>
           </div>
-          <span class="text-xs text-walnut-400">現在值班護理師：<b class="text-honey-700 font-bold" id="currentNurseLabel">—</b><button type="button" id="dutyAutoResetBtn" onclick="applyAutoDutySlot()" class="hidden ml-1.5 text-xs font-bold text-walnut-400 hover:text-honey-700 underline underline-offset-2" title="清除手動選擇，改回依系統時間自動判斷">（手動選取・點此改回自動）</button></span>
+          <span class="text-xs text-walnut-400 break-all">現在值班護理師：<b class="text-honey-700 font-bold" id="currentNurseLabel">—</b><button type="button" id="dutyAutoResetBtn" onclick="applyAutoDutySlot()" class="hidden ml-1.5 text-xs font-bold text-walnut-400 hover:text-honey-700 underline underline-offset-2" title="清除手動選擇，改回依系統時間自動判斷">（手動選取・點此改回自動）</button></span>
           <!-- 手動選擇的值班段若與系統目前真實時間對不上（忘記換班時最容易發生），顯示醒目提醒；平常隱藏 -->
           <div id="dutyMismatchBanner" class="hidden mt-1 flex items-start gap-1.5">
             <span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-red-500 animate-pulse flex-shrink-0"></span>
@@ -89,8 +89,7 @@
           <div class="text-left text-xs leading-tight min-w-0">
             <span class="staff-shift-label block truncate text-xs font-bold text-walnut-400"><span class="hidden sm:inline">00-08 </span>大夜</span>
             <button type="button" id="nurseBtn-00-08" onclick="event.stopPropagation(); toggleStaffDropdown('00-08')" class="max-w-full text-xs font-bold text-walnut-900 bg-transparent focus:outline-none cursor-pointer flex items-center gap-1">
-              <span id="nurseBtnLabel-00-08" class="truncate">—</span>
-              <span id="nurseLock-00-08" class="hidden" title="培雅排的班，護理師不能改"><i data-lucide="lock" class="w-3 h-3 text-plum-500 flex-shrink-0"></i></span>
+              <span id="nurseBtnLabel-00-08" class="truncate sm:max-w-[9rem]">—</span>
               <i data-lucide="chevron-down" class="w-3 h-3 text-walnut-400 flex-shrink-0"></i>
             </button>
           </div>
@@ -103,8 +102,7 @@
           <div class="text-left text-xs leading-tight min-w-0">
             <span class="staff-shift-label block truncate text-xs font-bold text-walnut-400"><span class="hidden sm:inline">08-20 </span>白班</span>
             <button type="button" id="nurseBtn-08-20" onclick="event.stopPropagation(); toggleStaffDropdown('08-20')" class="max-w-full text-xs font-bold text-walnut-900 bg-transparent focus:outline-none cursor-pointer flex items-center gap-1">
-              <span id="nurseBtnLabel-08-20" class="truncate">—</span>
-              <span id="nurseLock-08-20" class="hidden" title="培雅排的班，護理師不能改"><i data-lucide="lock" class="w-3 h-3 text-plum-500 flex-shrink-0"></i></span>
+              <span id="nurseBtnLabel-08-20" class="truncate sm:max-w-[9rem]">—</span>
               <i data-lucide="chevron-down" class="w-3 h-3 text-walnut-400 flex-shrink-0"></i>
             </button>
           </div>
@@ -117,8 +115,7 @@
           <div class="text-left text-xs leading-tight min-w-0">
             <span class="staff-shift-label block truncate text-xs font-bold text-walnut-400"><span class="hidden sm:inline">20-24 </span>小夜</span>
             <button type="button" id="nurseBtn-20-24" onclick="event.stopPropagation(); toggleStaffDropdown('20-24')" class="max-w-full text-xs font-bold text-walnut-900 bg-transparent focus:outline-none cursor-pointer flex items-center gap-1">
-              <span id="nurseBtnLabel-20-24" class="truncate">—</span>
-              <span id="nurseLock-20-24" class="hidden" title="培雅排的班，護理師不能改"><i data-lucide="lock" class="w-3 h-3 text-plum-500 flex-shrink-0"></i></span>
+              <span id="nurseBtnLabel-20-24" class="truncate sm:max-w-[9rem]">—</span>
               <i data-lucide="chevron-down" class="w-3 h-3 text-walnut-400 flex-shrink-0"></i>
             </button>
           </div>
@@ -246,10 +243,10 @@
 
       <!-- 問候列 -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <span class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-500"><i data-lucide="sun" class="w-6 h-6"></i></span>
-          <div>
-            <h1 class="text-lg sm:text-xl font-extrabold text-walnut-900"><span id="dashGreeting">早安</span>，<span id="dashNurseName">護理師</span></h1>
+        <div class="flex items-center gap-3 min-w-0 max-w-full">
+          <span class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-500 flex-shrink-0"><i data-lucide="sun" class="w-6 h-6"></i></span>
+          <div class="min-w-0">
+            <h1 class="text-lg sm:text-xl font-extrabold text-walnut-900 break-all"><span id="dashGreeting">早安</span>，<span id="dashNurseName">護理師</span></h1>
             <p class="text-xs text-walnut-500">一起守護<span id="dashPatientName1">—</span>的健康與生活品質！</p>
           </div>
         </div>
@@ -1754,7 +1751,7 @@
   <script src="js/nurse/core.js?v=d2901ec7"></script>
   <script src="js/nurse/modal.js?v=4738eaa9"></script>
   <script src="js/nurse/care-items.js?v=367b627b"></script>
-  <script src="js/nurse/duty-staff.js?v=117a93db"></script>
+  <script src="js/nurse/duty-staff.js?v=cfa7ce43"></script>
   <script src="js/nurse/timeline.js?v=7240859d"></script>
   <script src="js/nurse/load-hour.js?v=be4e0825"></script>
   <script src="js/nurse/form-intake.js?v=932ba42e"></script>

@@ -1484,23 +1484,11 @@ alter table public.tubes             add column if not exists staff_name text;
 alter table public.wound_assessments add column if not exists staff_name text;
 
 -- ---------------------------------------------------------------------
--- 2. 培雅排的班優先：培雅排好的時段，護理師帳號不能改、不能刪
---    （沒排或護理師自己選的時段，護理師可以改；培雅永遠可以改）
+-- 2. 排班：培雅排好的班，護理師也可以在護理師頁手動改；沒排的時段護理師自己選
+--    （之前的「培雅排的班護理師不能改」已經拿掉，見 patches/018）
 -- ---------------------------------------------------------------------
-create or replace function public.guard_admin_shift() returns trigger
-language plpgsql security definer set search_path = public as $$
-begin
-  if auth.uid() is null or public.is_admin() then return coalesce(new, old); end if;
-  if exists (select 1 from public.profiles p
-             where p.id = coalesce(old.updated_by, old.created_by) and p.role = 'admin') then
-    raise exception 'shift_locked: 這個時段培雅已經排班，護理師不能改' using errcode = 'insufficient_privilege';
-  end if;
-  return coalesce(new, old);
-end $$;
-revoke execute on function public.guard_admin_shift() from public, anon, authenticated;
 drop trigger if exists shifts_guard_admin on public.shifts;
-create trigger shifts_guard_admin before update or delete on public.shifts
-  for each row execute function public.guard_admin_shift();
+drop function if exists public.guard_admin_shift();
 
 -- =====================================================================
 -- 病人備註（跟 patches/012-patient-notes.sql 內容一樣）

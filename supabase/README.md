@@ -22,6 +22,7 @@
 | `patches/015-push-function-grants.sql` | 手機通知函式讀不到推播設定（permission denied for table push_settings）時跑：把需要的權限給函式用的 service_role（要在 007 之後跑；新建的不用跑；可以重跑） |
 | `patches/016-ai-logs.sql` | AI 問答紀錄：誰問了什麼、AI 怎麼回答、用了多少字數（只有培雅看得到；用來算每人每小時次數上限）（新建的不用跑；可以重跑） |
 | `patches/017-guide-checks.sql` | 家務打勾存進資料庫：護理師頁「家務」勾了重新整理不會不見、別台裝置也看得到、隔天自動重來（要在 016 之後跑；新建的不用跑；可以重跑） |
+| `patches/018-nurse-can-change-shift.sql` | 培雅排好的班護理師也可以手動改；沒排的時段護理師自己選（拿掉 011 的「護理師不能改」；要在 011 之後跑；新建的不用跑；可以重跑） |
 | `functions/ai-ask/index.ts` | Supabase Edge Function「ai-ask」：培雅頁「AI 對話」用的真 AI。部署步驟見下面「AI 問答」 |
 | `functions/push/index.ts` | Supabase Edge Function「push」：真正把通知送到手機通知列。部署步驟見下面「手機通知（推播）」 |
 | `tools/shared-nurse-account.sql` | 建立（或改密碼）護理師共用帳號，例如 nurse@gmail.com。把 `CHANGE_ME` 改成密碼再跑；可以重跑 |
@@ -42,7 +43,7 @@
    - 密碼只改在 SQL Editor 裡，**不要存回 GitHub**
 3. 培雅頁「排班 → 護理人員名單」新增每位護理師的名字（不用開帳號）
 4. 護理師在登入頁打 `nurse`（自動補 @gmail.com）和密碼登入
-   - 培雅排好的時段會直接顯示那位護理師，旁邊有鎖頭，護理師不能改
+   - 培雅排好的時段會直接顯示那位護理師；臨時換人，護理師可以自己點名字改（會跳確認）
    - 培雅沒排的時段，護理師登入後會跳出名單讓她選自己
    - 照護紀錄、聊天、管路、傷口都會記下當時選的護理師名字
 

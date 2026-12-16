@@ -80,9 +80,6 @@ function syncStaffSlotUI() {
     const label = document.getElementById(`nurseBtnLabel-${key}`);
     if (!slot || !label) return;
     label.innerText = slot.nurse;
-    // 培雅排的班：名字旁邊加鎖頭
-    const lock = document.getElementById(`nurseLock-${key}`);
-    if (lock) lock.classList.toggle("hidden", !slot.locked);
   });
   updateActiveShiftRadio();
   syncOnDutyLabel();
@@ -150,14 +147,9 @@ function isSharedNurseLogin() {
   return !!(window.Cloud && Cloud.me && Cloud.me.role === "nurse");
 }
 
-// 點值班人員按鈕：開或關下拉選單（培雅排好的時段，護理師不能改）
+// 點值班人員按鈕：開或關下拉選單
 function toggleStaffDropdown(slotKey) {
   if (openStaffSlotKey === slotKey) { closeAllStaffDropdowns(); return; }
-  const slot = CareMasterDB.staffSlots[slotKey];
-  if (slot && slot.locked && isSharedNurseLogin()) {
-    showToast(`${slot.label} 培雅已經排班（${slot.nurse}），如需更改請聯絡培雅`);
-    return;
-  }
   openStaffSlotKey = slotKey;
   renderStaffDropdown(slotKey);
 }

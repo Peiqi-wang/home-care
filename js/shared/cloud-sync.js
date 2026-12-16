@@ -943,15 +943,11 @@
     has.schedule = shifts !== null && has.roster;
     if (has.schedule) {
       DB.scheduleByDate = {};
-      DB.scheduleLockByDate = {};
       shifts.forEach(r => {
         const d = new Date(r.starts_at), ds = ymd(d), slot = SLOT_BY_START[pad(d.getHours())];
         if (!slot) return;
         const name = (rosterById[r.staff_id] || {}).displayName || "";
         (DB.scheduleByDate[ds] = DB.scheduleByDate[ds] || { "00-08": "", "08-20": "", "20-24": "" })[slot] = name;
-        // 培雅排的（不是護理師帳號自己選的）→ 護理師不能改
-        const by = r.updated_by || r.created_by;
-        (DB.scheduleLockByDate[ds] = DB.scheduleLockByDate[ds] || {})[slot] = !!(name && by && profileRole[by] !== "nurse");
       });
       applyTodaySlots();
     }
@@ -1028,12 +1024,11 @@
 
   // 今天的排班 → 頂部三個時段（培雅排的標記成鎖住）
   function applyTodaySlots() {
-    const DB = CareMasterDB, s = (DB.scheduleByDate || {})[todayStr()] || {}, lock = (DB.scheduleLockByDate || {})[todayStr()] || {};
+    const DB = CareMasterDB, s = (DB.scheduleByDate || {})[todayStr()] || {};
     // 排到離職或已不在名單的人，當成未排班（紀錄不能用離職的人署名；護理師頁會請值班的人重選）
     Object.keys(DB.staffSlots).forEach(k => {
       const ok = s[k] && DB.staffStatus(s[k]) === "active";
       DB.staffSlots[k].nurse = ok ? s[k] : "未排班";
-      DB.staffSlots[k].locked = ok && !!lock[k];
     });
   }
   // 排班改了今天的人，頂部的值班人員也要跟著換
@@ -1166,13 +1161,6 @@
     Object.keys(DB.staffSlots || {}).forEach(k => {
       const name = DB.staffSlots[k].nurse;
       if (name === snap.slots[k]) return;
-      // 培雅排好的時段，護理師帳號不能改（資料庫也會擋）→ 改回培雅排的人
-      if (isNurseAccount() && DB.staffSlots[k].locked) {
-        DB.staffSlots[k].nurse = snap.slots[k];
-        toast("這個時段培雅已經排班，如需更改請聯絡培雅");
-        callAll(["syncStaffSlotUI"]);
-        return;
-      }
       snap.slots[k] = name;
       const day = DB.scheduleByDate[today] = DB.scheduleByDate[today] || { "00-08": "", "08-20": "", "20-24": "" };
       day[k] = name === "未排班" ? "" : name;

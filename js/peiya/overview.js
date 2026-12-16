@@ -36,7 +36,7 @@ function renderShiftStatus() {
     return `
     <div class="flex items-center justify-between p-2.5 rounded-xl ${isCurrent ? 'bg-plum-50 border border-plum-200' : 'bg-walnut-50 border border-walnut-100'}">
       <span class="font-mono font-bold ${isCurrent ? 'text-plum-700' : 'text-walnut-500'}">${escHtml(s.label)}</span>
-      <span class="font-bold ${isCurrent ? 'text-plum-800' : 'text-walnut-600'}">${escHtml(CareModel.onDutyNurse(k))}${isCurrent ? ' ・值班中' : ''}</span>
+      <span class="font-bold break-all text-right ${isCurrent ? 'text-plum-800' : 'text-walnut-600'}">${escHtml(CareModel.onDutyNurse(k))}${isCurrent ? ' ・值班中' : ''}</span>
     </div>`;
   }).join('');
   // 「值班中」看排班表（登入後 getNurseForNow 會變成登入的人，不能拿來顯示值班）
