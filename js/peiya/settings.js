@@ -74,14 +74,14 @@ function deleteGuideAdmin(id) {
 }
 
 // ---- IV 選項 ----
-const chipHtml = (label, onDel) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-plum-50 border border-plum-200 text-plum-800 text-xs font-bold">${pEsc(label)}<button onclick="${onDel}" class="text-plum-400 hover:text-red-600" title="移除">✕</button></span>`;
+const chipHtml = (label, onDel, onEdit) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-plum-50 border border-plum-200 text-plum-800 text-xs font-bold">${onEdit ? `<button onclick="${onEdit}" class="hover:underline" title="改名">${pEsc(label)}</button><button onclick="${onEdit}" class="text-plum-400 hover:text-plum-700" title="改名">${UiIcon.html("pencil", "w-3 h-3")}</button>` : pEsc(label)}<button onclick="${onDel}" class="text-plum-400 hover:text-red-600" title="移除">✕</button></span>`;
 // 列出 IV 選項
 function renderIvOptions() {
   const box = document.getElementById("ivOptionList");
   if (!box) return;
   const list = CareMasterDB.ivPresetOptions || [];
   box.innerHTML = `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-walnut-100 text-walnut-600 text-xs font-bold">其他（公版固定）</span>` +
-    list.map((o, i) => chipHtml(o, `removeIvOption(${i})`)).join("");
+    list.map((o, i) => chipHtml(o, `removeIvOption(${i})`, `renameIvOption(${i})`)).join("");
   renderSettingBadges();
 }
 // 新增 IV 選項
@@ -103,13 +103,34 @@ function removeIvOption(i) {
   renderIvOptions();
 }
 
+// 幫 IV 選項改名（舊紀錄保留原本的名稱）
+function renameIvOption(i) {
+  const old = CareMasterDB.ivPresetOptions[i];
+  if (old == null) return;
+  showAppModal({
+    icon: 'pencil', tone: 'plum', title: '修改 IV 選項名稱', body: '只影響之後的選項，過去的點滴紀錄仍保留原本的名稱',
+    withInput: true, inputValue: old, confirmLabel: '儲存', cancelLabel: '取消',
+    onConfirm: (val) => {
+      const v = (val || "").trim();
+      if (!v) { showToast("名稱不可空白"); return; }
+      if (v === old) return;
+      if (v === "其他" || CareMasterDB.ivPresetOptions.includes(v)) { showToast("這個選項已經存在"); return; }
+      const idx = CareMasterDB.ivPresetOptions.indexOf(old);
+      if (idx < 0) { showToast("這個選項已經被移除了"); return; }
+      CareMasterDB.ivPresetOptions[idx] = v;
+      saveSharedConfig(`已把 IV 選項【${old}】改成【${v}】`);
+      renderIvOptions();
+    }
+  });
+}
+
 // ---- 症狀項目 ----
 function renderSymptomOptions() {
   const box = document.getElementById("symptomOptionList");
   if (!box) return;
   const fixed = ["咳嗽", "打噴嚏", "疼痛", "過度換氣", "噁心", "嘔吐"].map(t => `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-walnut-100 text-walnut-600 text-xs font-bold">${t}</span>`).join("");
   box.innerHTML = fixed + (CareMasterDB.extraSymptomOptions || []).map((o, i) =>
-    chipHtml(`${o.label}（${o.type === "time" ? "起迄時間" : "次數"}）`, `removeSymptomOption(${i})`)).join("");
+    chipHtml(`${o.label}（${o.type === "time" ? "起迄時間" : "次數"}）`, `removeSymptomOption(${i})`, `renameSymptomOption(${i})`)).join("");
   renderSettingBadges();
 }
 // 新增一個症狀選項
@@ -123,6 +144,26 @@ function addSymptomOption() {
   el.value = "";
   saveSharedConfig(`已新增症狀【${label}】`);
   renderSymptomOptions();
+}
+// 幫症狀選項改名（舊紀錄跟著新名稱顯示，因為紀錄是用代號存的）
+function renameSymptomOption(i) {
+  const o = (CareMasterDB.extraSymptomOptions || [])[i];
+  if (!o) return;
+  showAppModal({
+    icon: 'pencil', tone: 'plum', title: '修改症狀名稱', body: `記錄方式（${o.type === "time" ? "起迄時間" : "次數"}）不變`,
+    withInput: true, inputValue: o.label, confirmLabel: '儲存', cancelLabel: '取消',
+    onConfirm: (val) => {
+      const v = (val || "").trim();
+      if (!v) { showToast("名稱不可空白"); return; }
+      if (v === o.label) return;
+      if (CareMasterDB.extraSymptomOptions.some(x => x !== o && x.label === v)) { showToast("這個症狀已經存在"); return; }
+      if (!CareMasterDB.extraSymptomOptions.includes(o)) { showToast("這個症狀已經被移除了"); return; }
+      const old = o.label;
+      o.label = v;
+      saveSharedConfig(`已把症狀【${old}】改成【${v}】`);
+      renderSymptomOptions();
+    }
+  });
 }
 // 移除症狀選項（舊紀錄不會動到）
 function removeSymptomOption(i) {
@@ -203,6 +244,35 @@ function removePeiyaMedication(i) {
     onConfirm: () => { CareMasterDB.peiyaMedications.splice(i, 1); medEditKey = null; saveSharedConfig(`已移除藥物【${m.name}】`); renderMedList(); }
   });
 }
+// 醫囑的藥停用（護理師頁不再顯示，已給藥紀錄保留）
+function removeDefaultMedication(key) {
+  const m = medByKey(key);
+  if (!m) return;
+  showAppModal({
+    icon: 'trash-2', tone: 'red', title: `確定移除【${m.name}】？`, body: '醫師停藥時使用。移除後護理師頁面不再顯示這個藥物，已給藥紀錄不受影響',
+    confirmLabel: '確定移除', cancelLabel: '取消',
+    onConfirm: () => {
+      CareMasterDB.medicationOrders = CareMasterDB.medicationOrders.filter(x => x !== m);
+      if (m.dbId && /^[0-9a-f-]{36}$/i.test(m.dbId)) (CareMasterDB.removedMedIds = CareMasterDB.removedMedIds || []).push(m.dbId);
+      medEditKey = null;
+      saveSharedConfig(`已移除藥物【${m.name}】`);
+      renderMedList();
+    }
+  });
+}
+// 按「完成」：存下這一列改的藥名、頻率
+function saveMedEdit(key) {
+  const m = medByKey(key);
+  if (!m) { medEditKey = null; renderMedList(); return; }
+  const nameEl = document.getElementById(`medEditName-${key}`), freqEl = document.getElementById(`medEditFreq-${key}`);
+  const name = nameEl ? nameEl.value.trim() : m.name, freq = freqEl ? freqEl.value.trim() : (m.freq || "");
+  if (!name) { showToast("藥名不可空白"); return; }
+  const changed = name !== m.name || freq !== (m.freq || "");
+  m.name = name; m.freq = freq;
+  medEditKey = null;
+  if (changed) saveSharedConfig(`已更新藥物【${name}】`);
+  renderMedList();
+}
 // 依 key 找到那一種藥
 function medByKey(key) {
   const i = Number(key.slice(1));
@@ -250,13 +320,19 @@ function renderMedList() {
         <span class="text-xs font-bold text-plum-700 flex items-center gap-0.5">${editing ? "收起" : "改時間"}<i data-lucide="${editing ? "chevron-up" : "chevron-down"}" class="w-3.5 h-3.5"></i></span>
       </button>
       ${editing ? `<div class="px-3 pb-3 space-y-2">
+        <div class="flex flex-wrap gap-2">
+          <label class="flex-1 min-w-[10rem] text-xs font-bold text-walnut-500">藥名
+            <input type="text" id="medEditName-${key}" value="${pEsc(m.name)}" class="w-full mt-0.5 text-xs p-2 bg-white border border-walnut-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-plum-300"></label>
+          <label class="w-28 text-xs font-bold text-walnut-500">頻率
+            <input type="text" id="medEditFreq-${key}" value="${pEsc(m.freq || "")}" class="w-full mt-0.5 text-xs p-2 bg-white border border-walnut-200 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-plum-300"></label>
+        </div>
         ${hourPickHtml(hours, `toggleMedHour('${key}', '%H')`)}
         ${key[0] === "d" ? `<div class="flex flex-wrap items-center gap-1"><span class="text-xs text-walnut-500 mr-1">只在星期</span>
           ${WEEKDAY_LABELS.map((w, d) => `<button type="button" onclick="toggleMedWeekday('${key}', ${d})" aria-pressed="${days.includes(d)}" class="w-8 py-0.5 rounded text-xs font-bold border ${days.includes(d) ? "bg-plum-600 text-white border-plum-600" : "bg-white text-walnut-500 border-walnut-200"}">${w}</button>`).join("")}
           <span class="text-xs text-walnut-400 ml-1">${days.length ? "" : "（都不選＝每天）"}</span></div>` : ""}
         <div class="flex justify-between items-center">
-          <button type="button" onclick="toggleMedEdit('${key}')" class="px-3 py-1.5 rounded-lg bg-plum-600 text-white text-xs font-bold">完成</button>
-          ${key[0] === "p" ? `<button type="button" onclick="removePeiyaMedication(${Number(key.slice(1))})" class="text-xs font-bold text-walnut-400 hover:text-red-600">移除這個藥</button>` : ""}
+          <button type="button" onclick="saveMedEdit('${key}')" class="px-3 py-1.5 rounded-lg bg-plum-600 text-white text-xs font-bold">完成</button>
+          <button type="button" onclick="${key[0] === "p" ? `removePeiyaMedication(${Number(key.slice(1))})` : `removeDefaultMedication('${key}')`}" class="text-xs font-bold text-walnut-400 hover:text-red-600">移除這個藥</button>
         </div>
       </div>` : ""}
     </div>`;

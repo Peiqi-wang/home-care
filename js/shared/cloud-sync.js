@@ -417,8 +417,9 @@
     DB.medicationOrders = meds.filter(m => m.source !== "peiya" && !m.is_prn).map(m => ({
       name: [m.name, m.dose].filter(Boolean).join(" "), freq: m.frequency || "",
       hours: (m.scheduled_hours || []).map(pad), weekdays: m.weekdays || [],
-      addedByNurse: m.source === "nurse", dbId: m.id
+      addedByNurse: m.source === "nurse", dbId: m.id, origName: [m.name, m.dose].filter(Boolean).join(" ")
     }));
+    DB.removedMedIds = DB.removedMedIds || [];
     // 培雅在後台新增的藥（source = peiya）：後台設定頁用 peiyaMedications 編輯，護理師頁接在清單後面
     DB.peiyaMedications = meds.filter(m => m.source === "peiya").map(m => ({
       name: m.name, freq: m.frequency || "", hours: (m.scheduled_hours || []).map(pad), dbId: m.id
@@ -945,10 +946,12 @@
       supervisorRow = live.find(r => r.role === "supervisor") || null;
       DB.supervisorPhone = (supervisorRow && supervisorRow.phone) || "";
       if (supervisorRow && supervisorRow.profile_id && profileName[supervisorRow.profile_id]) DB.patient.supervisor = profileName[supervisorRow.profile_id];
-      DB.staffProfiles = live.filter(r => r.role === "nurse").map(r => ({
-        id: r.id, dbId: r.id, profileId: r.profile_id || null, name: rosterById[r.id].displayName, phone: r.phone || "", active: r.active
+      // 護理師共用的登入帳號（名單上有連到帳號的那一列）不是一個人：不放進名單、不能排班，另外記起來給名單卡片顯示
+      DB.nurseLoginAccounts = live.filter(r => r.role === "nurse" && r.profile_id).map(r => ({ name: rosterById[r.id].displayName, active: r.active }));
+      DB.staffProfiles = live.filter(r => r.role === "nurse" && !r.profile_id).map(r => ({
+        id: r.id, dbId: r.id, profileId: null, name: rosterById[r.id].displayName, phone: r.phone || "", active: r.active
       }));
-      // 護理師共用帳號不是一個人，不放進名單（名單只有培雅在排班新增的人）；下拉選單只放在職的人
+      // 下拉選單只放在職的人
       DB.refreshStaffList();
     }
 
@@ -1087,18 +1090,27 @@
     if (has.wounds) await syncWounds();
   }
 
-  // ---- 培雅指定的給藥時間（整點、星期）：有改的就寫回 medication_orders ----
-  const medTimeKey = m => JSON.stringify([m.hours || [], m.weekdays || []]);
+  // ---- 醫囑的藥：培雅改的名稱、頻率、給藥時間（整點、星期）寫回 medication_orders；移除＝停用 ----
+  const medTimeKey = m => JSON.stringify([m.name, m.freq || "", m.hours || [], m.weekdays || []]);
   async function syncMedTimes() {
     snap.medTimes = snap.medTimes || {};
     for (const m of CareMasterDB.medicationOrders || []) {
       if (!isUuid(m.dbId) || m.addedByPeiya) continue;
       const k = medTimeKey(m);
       if (snap.medTimes[m.dbId] === k) continue;
-      const ok = await guarded(`【${m.name}】給藥時間`, () => q(Cloud.sb.from("medication_orders").update({
-        scheduled_hours: (m.hours || []).map(Number), weekdays: (m.weekdays || []).map(Number)
-      }).eq("id", m.dbId)));
-      if (ok) snap.medTimes[m.dbId] = k;
+      const row = { frequency: m.freq || null, scheduled_hours: (m.hours || []).map(Number), weekdays: (m.weekdays || []).map(Number) };
+      // 改了藥名：劑量原本跟藥名合在一起顯示，改名後整串存在藥名
+      if (m.origName !== undefined && m.name !== m.origName) Object.assign(row, { name: m.name, dose: null });
+      const ok = await guarded(`藥物【${m.name}】`, () => q(Cloud.sb.from("medication_orders").update(row).eq("id", m.dbId)));
+      if (ok) { snap.medTimes[m.dbId] = k; m.origName = m.name; }
+    }
+    const removed = CareMasterDB.removedMedIds || [];
+    while (removed.length) {
+      const id = removed[0];
+      const ok = await guarded("移除藥物", () => q(Cloud.sb.from("medication_orders").update({ active: false }).eq("id", id)));
+      if (!ok) break;
+      removed.shift();
+      delete snap.medTimes[id];
     }
   }
 
@@ -1216,11 +1228,6 @@
     });
   }
 
-  // 以前刪掉、有登入帳號的人，用名字找回帳號
-  function removedProfileByName(name) {
-    const r = Object.values(rosterById).find(x => x.removed_at && x.profile_id && x.role === "nurse" && x.displayName === name);
-    return r ? r.profile_id : null;
-  }
 
   // ---- 人員名單（管理者）：新的新增、改的更新、刪掉的標記移除 ----
   async function syncRoster() {
@@ -1232,14 +1239,11 @@
       if (isUuid(p.dbId)) rosterDbIdByLocal[p.id] = p.dbId;
       if (snap.roster[p.id] === k) continue;
       const ok = await guarded(`人員【${p.name}】`, async () => {
-        // 有帳號的人只存「是哪個帳號」，姓名從帳號來
-        const row = { active: !!p.active, sort_order: i, phone: (p.phone || "").trim() || null };
-        // 重新加回以前刪掉的人：用名字找回他的帳號，他就能再登入
-        if (!p.profileId && !p.dbId) p.profileId = removedProfileByName(p.name);
-        if (!p.profileId) row.name = p.name;
+        // 名單上的人都沒有自己的帳號（護理師共用一個帳號），姓名直接存在名單
+        const row = { name: p.name, active: !!p.active, sort_order: i, phone: (p.phone || "").trim() || null };
         if (p.dbId) await q(Cloud.sb.from("staff_roster").update(row).eq("id", p.dbId));
         else {
-          const ins = await q(Cloud.sb.from("staff_roster").insert(Object.assign(row, { patient_id: PID(), profile_id: p.profileId || null })).select("*").single());
+          const ins = await q(Cloud.sb.from("staff_roster").insert(Object.assign(row, { patient_id: PID(), profile_id: null })).select("*").single());
           p.dbId = ins.id;
           rosterDbIdByLocal[p.id] = ins.id;
           rosterById[ins.id] = Object.assign({}, ins, { displayName: p.name });

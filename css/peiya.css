@@ -105,3 +105,7 @@ body { background-color: #F5F6FC; background-image: radial-gradient(circle at 10
 .ov-editing .ov-card.ov-dragging { cursor: grabbing; animation: none; opacity: .75; transform: scale(.97); outline: 3px solid #7C5CE0; box-shadow: 0 24px 48px -16px rgba(60,40,140,.45); z-index: 5; }
 @keyframes ovWiggle { from { transform: rotate(-0.35deg); } to { transform: rotate(0.35deg); } }
 @media (prefers-reduced-motion: reduce) { .ov-editing .ov-card { animation: none; } }
+
+/* 後台設定裡借用的卡片（護理人員名單、照護指引、病人備註、訓練 AI）：去掉外框和重複的標題，看起來像後台設定的一區 */
+.in-settings { border: 0 !important; box-shadow: none !important; padding: 0 !important; max-width: none !important; background: transparent !important; }
+.in-settings > .portal-head { display: none !important; }

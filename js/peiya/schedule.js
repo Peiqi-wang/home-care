@@ -33,31 +33,51 @@ function renderStaffRoster() {
   const el = document.getElementById("staffRosterContainer");
   if (!el) return;
   const list = CareMasterDB.staffProfiles;
-  el.innerHTML = list.map(p => {
+  const accounts = (CareMasterDB.nurseLoginAccounts || []).map(a => `「${escapeStaffText(a.name)}」`).join("、");
+  const accountNote = `<div class="p-2.5 rounded-xl bg-sky-50 border border-sky-100 text-xs text-sky-800 leading-relaxed flex gap-2">
+      <i data-lucide="key-round" class="w-4 h-4 flex-shrink-0 mt-0.5"></i>
+      <span>護理師全部共用一個登入帳號${accounts ? ` ${accounts}` : ""}，不用每個人開帳號。登入後在護理師頁上方選「這個時段是誰」，紀錄就會署名那個人。下面的名單就是可以選的人。</span>
+    </div>`;
+  el.innerHTML = accountNote + (list.map(p => {
     const pal = avatarPalette(p.name);
     return `
     <div class="p-2.5 rounded-xl border ${p.active ? 'bg-white border-walnut-200' : 'bg-walnut-50 border-walnut-200 opacity-60'} text-xs flex items-center gap-2.5 transition-colors">
       <span class="w-8 h-8 rounded-full ${pal.bg} ${pal.text} flex items-center justify-center font-bold text-xs flex-shrink-0">${escapeStaffText(p.name.slice(0, 1))}</span>
       <div class="flex-1 min-w-0">
-        <p class="font-bold text-walnut-800 truncate">${escapeStaffText(p.name)}${staffLoginBadge(p)}</p>
+        <p class="font-bold text-walnut-800 truncate">${escapeStaffText(p.name)}</p>
       </div>
       <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button onclick="renameStaffAdmin('${escJsAttr(p.id)}')" class="text-walnut-300 hover:text-plum-700 hover:bg-plum-50 p-1.5 rounded-lg transition-colors" title="改名字" aria-label="改名字"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
         <button onclick="toggleStaffActive('${escJsAttr(p.id)}')" title="${p.active ? '按一下改成離職' : '按一下改回在職'}" class="text-xs font-bold px-2.5 py-1 rounded-full transition-colors ${p.active ? 'bg-honey-100 text-honey-700 hover:bg-honey-200' : 'bg-walnut-200 text-walnut-500 hover:bg-walnut-300'}">${p.active ? '在職' : '離職'}</button>
         <button onclick="deleteStaffAdmin('${escJsAttr(p.id)}')" class="text-walnut-300 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-lg transition-colors" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
       </div>
     </div>`;
-  }).join('') || '<p class="text-xs text-walnut-400 text-center py-4">尚無人員資料</p>';
+  }).join('') || '<p class="text-xs text-walnut-400 text-center py-4">尚無人員資料</p>');
   document.getElementById("staffRosterCount").innerText = `共 ${list.filter(p => p.active).length} 位在職`;
   safeCreateIcons();
 }
 
-// 有登入帳號的人，標出現在能不能登入
-function staffLoginBadge(p) {
-  // 護理師共用一個帳號：名單上的人不用各自開帳號（在護理師頁上方選自己）
-  if (!p.profileId) return "";
-  return p.active
-    ? ' <span class="ml-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full align-middle">可登入</span>'
-    : ' <span class="ml-1 text-[10px] font-bold text-walnut-500 bg-walnut-200 px-1.5 py-0.5 rounded-full align-middle">已無法登入</span>';
+// 改某位人員的名字：排班表上的名字一起換（過去紀錄上的署名維持當時的名字）
+function renameStaffAdmin(id) {
+  const p = CareMasterDB.staffProfiles.find(x => x.id === id);
+  if (!p) return;
+  showAppModal({
+    icon: 'pencil', title: `改【${p.name}】的名字`, withInput: true, inputValue: p.name,
+    body: '排班表上會一起改成新名字；以前寫的紀錄上的署名不會變。',
+    confirmLabel: '儲存', cancelLabel: '取消',
+    onConfirm: (v) => {
+      const name = String(v || "").trim();
+      if (!name || name === p.name) return;
+      if (CareMasterDB.staffProfiles.some(x => x.id !== id && x.name === name)) { showToast("已有相同姓名的人員"); return; }
+      const old = p.name;
+      p.name = name;
+      Object.values(CareMasterDB.scheduleByDate || {}).forEach(day => Object.keys(day).forEach(k => { if (day[k] === old) day[k] = name; }));
+      Object.values(CareMasterDB.staffSlots || {}).forEach(s => { if (s && s.nurse === old) s.nurse = name; });
+      CareMasterDB.refreshStaffList();
+      afterStaffChange();
+      showToast(`已把【${old}】改成【${name}】`);
+    }
+  });
 }
 
 // 名單上的文字放進畫面前先轉義
@@ -86,8 +106,7 @@ function toggleStaffActive(id) {
     if (!p.active) CareMasterDB.clearUpcomingShifts(p.name);
     CareMasterDB.refreshStaffList();
     afterStaffChange();
-    const login = p.profileId ? (p.active ? "，可以再登入了" : "，他已無法登入") : "";
-    showToast(`【${p.name}】已改為${p.active ? '在職' : '離職'}${login}`);
+    showToast(`【${p.name}】已改為${p.active ? '在職' : '離職'}`);
   };
   if (p.active) {
     const upcoming = CareMasterDB.upcomingShiftsOf(p.name);
@@ -126,7 +145,7 @@ function deleteStaffAdmin(id) {
   if (!p) return;
   showAppModal({
     icon: 'trash-2', tone: 'red', title: `確定刪除人員？`,
-    body: `【${p.name}】刪除後將自人員名單移除${p.profileId ? "，也不能再登入" : ""}（過去排班和照護紀錄仍會保留姓名）。之後想復職，用同一個名字重新新增即可。` +
+    body: `【${p.name}】刪除後將自人員名單移除（過去排班和照護紀錄仍會保留姓名）。之後想復職，用同一個名字重新新增即可。` +
       (CareMasterDB.upcomingShiftsOf(p.name).length ? `\n\n他還沒上的 ${CareMasterDB.upcomingShiftsOf(p.name).length} 個班會變成「未排班」：\n${upcomingText(CareMasterDB.upcomingShiftsOf(p.name))}` : ""),
     confirmLabel: '確定刪除', cancelLabel: '取消',
     onConfirm: () => {

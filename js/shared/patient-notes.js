@@ -1,7 +1,7 @@
 /* 共用｜總覽的「病人備註」卡片（培雅頁 pd、護理師頁 dash）
  *
  * 醫護人員寫給彼此看的注意事項：分類（照護注意／過敏禁忌／溝通習慣／喜好／其他）、可以標重要（排最上面）。
- * 寫好就不能改內容（醫療紀錄）；按刪除只是從畫面拿掉，資料庫會留紀錄（archived_at）。
+ * 寫錯可以按鉛筆修改內容和分類；按刪除只是從畫面拿掉，資料庫會留紀錄（archived_at）。
  * 登入後存資料庫 patient_notes（supabase/patches/012-patient-notes.sql）；示範模式只存在這次畫面。
  */
 const PatientNotes = (() => {
@@ -16,6 +16,7 @@ const PatientNotes = (() => {
   let notes = [];             // 這位病人所有備註（含刪除的）
   let loaded = false, missingTable = false;
   const formCat = {};         // 每個畫面新增表單目前選的分類
+  const editId = {};          // 每個畫面正在修改的備註（沒有＝新增）
   const $ = id => document.getElementById(id);
   const esc = v => window.escHtml(v);
   const logged = () => !!(window.Cloud && Cloud.enabled && Cloud.me && Cloud.patient);
@@ -59,6 +60,7 @@ const PatientNotes = (() => {
           ${n.pinned && !off ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-500 text-white">重要</span>` : ""}
           ${off ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-walnut-200 text-walnut-600">不再適用</span>` : ""}
           ${off ? "" : `<span class="ml-auto flex items-center gap-0.5">
+            <button type="button" onclick="PatientNotes.edit('${px}','${esc(n.id)}')" class="p-1 rounded-lg text-walnut-400 hover:text-plum-600 hover:bg-white" title="修改" aria-label="修改"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
             <button type="button" onclick="PatientNotes.togglePin('${esc(n.id)}')" class="p-1 rounded-lg text-walnut-400 hover:text-red-500 hover:bg-white" title="${n.pinned ? "取消重要" : "標成重要（排最上面）"}" aria-label="${n.pinned ? "取消重要" : "標成重要"}"><i data-lucide="${n.pinned ? "pin-off" : "pin"}" class="w-3.5 h-3.5"></i></button>
             <button type="button" onclick="PatientNotes.archive('${esc(n.id)}')" class="p-1 rounded-lg text-walnut-400 hover:text-red-600 hover:bg-white" title="刪除" aria-label="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
           </span>`}
@@ -73,6 +75,7 @@ const PatientNotes = (() => {
     const cur = formCat[px] || "care";
     return `
       <div class="rounded-xl border border-plum-200 bg-plum-50/40 p-3 space-y-2">
+        ${editId[px] ? `<p class="text-xs font-bold text-plum-700">修改備註</p>` : ""}
         <div class="flex flex-wrap gap-1.5">
           ${Object.entries(CATS).map(([k, c]) => `<button type="button" onclick="PatientNotes.pickCat('${px}','${k}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${k === cur ? `${c.chip} border-transparent ring-2 ring-plum-300` : "bg-white text-walnut-500 border-walnut-200"}"><i data-lucide="${c.icon}" class="w-3 h-3"></i>${esc(c.label)}</button>`).join("")}
         </div>
@@ -80,7 +83,7 @@ const PatientNotes = (() => {
         <div class="flex items-center gap-2">
           <label class="flex items-center gap-1.5 text-xs font-bold text-walnut-600 mr-auto"><input id="${px}NotesPin" type="checkbox" class="w-4 h-4 accent-red-500"> 重要（排最上面）</label>
           <button type="button" onclick="PatientNotes.closeForm('${px}')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-walnut-500 hover:bg-walnut-100">取消</button>
-          <button type="button" onclick="PatientNotes.add('${px}')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-plum-600 text-white hover:bg-plum-700">儲存</button>
+          <button type="button" onclick="PatientNotes.add('${px}')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-plum-600 text-white hover:bg-plum-700">${editId[px] ? "儲存修改" : "儲存"}</button>
         </div>
       </div>`;
   }
@@ -110,9 +113,10 @@ const PatientNotes = (() => {
   const renderAll = () => prefixes().forEach(render);
 
   // 打開／關上新增表單
-  function openForm(px) {
+  function openForm(px, keep) {
     const f = $(px + "NotesForm");
     if (!f) return;
+    if (!keep) { delete editId[px]; formCat[px] = "care"; }   // 按「新增」從空白開始
     if (missingTable) return showToast("請先在 Supabase 跑 012-patient-notes.sql");
     f.innerHTML = formHtml(px);
     f.classList.remove("hidden");
@@ -120,14 +124,28 @@ const PatientNotes = (() => {
     $(px + "NotesInput").focus();
   }
   function closeForm(px) {
+    delete editId[px];
+    formCat[px] = "care";
     const f = $(px + "NotesForm");
     if (f) { f.classList.add("hidden"); f.innerHTML = ""; }
+  }
+  // 修改一則：把內容帶進表單
+  function edit(px, id) {
+    const n = notes.find(x => String(x.id) === String(id));
+    if (!n || n.archived_at) return;
+    editId[px] = n.id;
+    formCat[px] = CATS[n.category] ? n.category : "other";
+    openForm(px, true);
+    $(px + "NotesInput").value = n.content || "";
+    $(px + "NotesPin").checked = !!n.pinned;
+    const f = $(px + "NotesForm");
+    if (f && f.scrollIntoView) f.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   // 選分類（保留已經打的字）
   function pickCat(px, k) {
     const text = ($(px + "NotesInput") || {}).value || "", pin = ($(px + "NotesPin") || {}).checked;
     formCat[px] = k;
-    openForm(px);
+    openForm(px, true);
     $(px + "NotesInput").value = text;
     $(px + "NotesPin").checked = !!pin;
   }
@@ -144,6 +162,12 @@ const PatientNotes = (() => {
     const content = ($(px + "NotesInput").value || "").trim();
     if (!content) return showToast("請先寫備註內容");
     const row = { category: formCat[px] || "care", content: content.slice(0, MAX_LEN), pinned: $(px + "NotesPin").checked };
+    // 修改模式：只改內容、分類、重要
+    if (editId[px]) {
+      const id = editId[px];
+      closeForm(px);
+      return patch(id, row, "已修改備註");
+    }
     const who = authorName();
     if (logged()) {
       const { error } = await Cloud.sb.from("patient_notes").insert(Object.assign({ patient_id: Cloud.patient.id, staff_name: who.staff, created_by: Cloud.me.id }, row));
@@ -154,8 +178,7 @@ const PatientNotes = (() => {
       notes.unshift(Object.assign({ id: "d" + Date.now(), author: who.show, created_at: new Date().toISOString() }, row));
       notes.sort((a, b) => (b.pinned - a.pinned) || (b.created_at > a.created_at ? 1 : -1));
     }
-    formCat[px] = "care";   // 下一則從預設分類開始
-    closeForm(px);
+    closeForm(px);          // 下一則從預設分類開始
     renderAll();
     showToast(logged() ? "已儲存備註" : "已新增（示範模式，重新整理後會還原）");
   }
@@ -181,8 +204,11 @@ const PatientNotes = (() => {
     if (n) patch(id, { pinned: !n.pinned }, n.pinned ? "已取消重要" : "已標成重要，排在最上面");
   }
   function archive(id) {
-    if (!confirm("確定刪除這則備註？")) return;
-    patch(id, { archived_at: new Date().toISOString() }, "已刪除備註");
+    const n = notes.find(x => String(x.id) === String(id));
+    if (!n) return;
+    const go = () => patch(id, { archived_at: new Date().toISOString() }, "已刪除備註");
+    if (typeof window.showAppModal !== "function") { if (confirm("確定刪除這則備註？")) go(); return; }
+    window.showAppModal({ icon: "trash-2", tone: "red", title: "確定刪除這則備註？", body: n.content || "", confirmLabel: "確定刪除", cancelLabel: "取消", onConfirm: go });
   }
 
   // 別的裝置改了（即時同步通知）就重抓
@@ -190,5 +216,5 @@ const PatientNotes = (() => {
   window.refreshPatientNotes = refresh;
 
   document.addEventListener("DOMContentLoaded", () => { if (prefixes().length) { renderAll(); refresh(); } });
-  return { openForm, closeForm, pickCat, add, togglePin, archive, refresh };
+  return { openForm, closeForm, pickCat, add, edit, togglePin, archive, refresh };
 })();

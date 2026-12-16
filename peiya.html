@@ -22,12 +22,12 @@
   <script src="js/shared/icons.js?v=bb46f5dc"></script>
   <script src="js/shared/demo-data.js?v=184ca318"></script>
   <script src="js/shared/offline-queue.js?v=00f3a38d"></script>
-  <script src="js/shared/cloud-sync.js?v=e27151c7"></script>
+  <script src="js/shared/cloud-sync.js?v=a5be7991"></script>
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
   <script src="js/shared/push.js?v=a695c179"></script>
   <script src="js/shared/care-model.js?v=e8a24539"></script>
-  <link rel="stylesheet" href="css/tw-main.css?v=89e04814">
-  <link rel="stylesheet" href="css/peiya.css?v=e304a857">
+  <link rel="stylesheet" href="css/tw-main.css?v=a094491e">
+  <link rel="stylesheet" href="css/peiya.css?v=d976793a">
 </head>
 
 <body class="text-walnut-800 min-h-screen flex flex-col font-sans selection:bg-plum-100">
@@ -198,7 +198,7 @@
           <div class="flex flex-wrap items-center gap-1.5"><h3 class="dash-title mr-auto">近期關鍵提醒</h3><span id="pdAlertChips" class="flex flex-wrap gap-1"></span></div>
           <ul id="pdAlertList" class="mt-3 space-y-2 flex-1"></ul>
         </div>
-        <div data-card="notes" data-name="病人備註" class="ov-card dash-card lg:col-span-12 min-[1500px]:col-span-4 p-4 flex flex-col">
+        <div data-card="notes" id="notesCard" data-name="病人備註" class="ov-card dash-card lg:col-span-12 min-[1500px]:col-span-4 p-4 flex flex-col">
           <div class="flex items-center gap-2">
             <h3 class="dash-title flex items-center gap-1.5 text-amber-700"><i data-lucide="notebook-pen" class="w-4 h-4"></i>病人備註</h3>
             <span id="pdNotesCount" class="text-xs font-bold text-walnut-400"></span>
@@ -349,9 +349,9 @@
     <div id="tab-schedule" class="hidden space-y-4 fade-anim">
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- 護理人員名單＋新增人員 -->
-        <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
-          <div class="flex items-center justify-between border-b border-walnut-100 pb-2.5">
+        <!-- 護理人員名單＋新增人員（後台設定也會用同一張卡片，見 js/peiya/settings-portal.js） -->
+        <div id="staffRosterCard" class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
+          <div class="portal-head flex items-center justify-between border-b border-walnut-100 pb-2.5">
             <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5"><i data-lucide="users" class="w-4 h-4 text-honey-600"></i> 護理人員名單</h3>
             <span id="staffRosterCount" class="text-xs font-bold text-honey-700 bg-honey-50 px-2 py-0.5 rounded-full"></span>
           </div>
@@ -399,8 +399,8 @@
     <!-- TAB：照護指引（0914 會議：取代原「照護規範及工作範疇」勾選清單；不需勾選，同步顯示於護理師端「照護指引」） -->
     <!-- ============================================================ -->
     <div id="tab-guide" class="hidden space-y-4 fade-anim">
-      <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3 max-w-3xl">
-        <div class="flex items-center justify-between border-b border-walnut-100 pb-2.5">
+      <div id="guideCard" class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3 max-w-3xl">
+        <div class="portal-head flex items-center justify-between border-b border-walnut-100 pb-2.5">
           <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5"><i data-lucide="clipboard-check" class="w-4 h-4 text-honey-600"></i> 照護指引</h3>
           <span id="guideCount" class="text-xs font-bold text-honey-700 bg-honey-50 border border-honey-200 px-2 py-0.5 rounded-full"></span>
         </div>
@@ -546,6 +546,24 @@
             <button onclick="saveMilkNote()" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold">儲存牛奶備註</button>
           </div>
         </details>
+        <details id="setGuideSec" class="set-sec" data-portal="guideCard">
+          <summary class="set-sum">
+            <span class="set-ico set-ico--plum"><i data-lucide="clipboard-check" class="w-5 h-5"></i></span>
+            <span class="flex-1 min-w-0"><span class="set-title">照護指引</span><span class="set-desc">護理師頁「照護指引」顯示的固定事項（照護指引頁是同一份）</span></span>
+            <span id="setGuideSecBadge" class="set-badge"></span>
+            <i data-lucide="chevron-down" class="set-chev w-5 h-5"></i>
+          </summary>
+          <div class="set-body"><div data-portal-slot="guideCard"></div></div>
+        </details>
+        <details id="setNotesSec" class="set-sec" data-portal="notesCard">
+          <summary class="set-sum">
+            <span class="set-ico set-ico--plum"><i data-lucide="notebook-pen" class="w-5 h-5"></i></span>
+            <span class="flex-1 min-w-0"><span class="set-title">病人備註</span><span class="set-desc">過敏、溝通習慣、喜好…（總覽的病人備註是同一份）</span></span>
+            <span id="setNotesSecBadge" class="set-badge"></span>
+            <i data-lucide="chevron-down" class="set-chev w-5 h-5"></i>
+          </summary>
+          <div class="set-body"><div data-portal-slot="notesCard"></div></div>
+        </details>
       </section>
 
       <section class="space-y-2">
@@ -604,7 +622,16 @@
       </section>
 
       <section class="space-y-2">
-        <p class="set-group">帳號</p>
+        <p class="set-group">人員與帳號</p>
+        <details id="setStaffSec" class="set-sec" data-portal="staffRosterCard">
+          <summary class="set-sum">
+            <span class="set-ico set-ico--sky"><i data-lucide="users" class="w-5 h-5"></i></span>
+            <span class="flex-1 min-w-0"><span class="set-title">護理人員名單</span><span class="set-desc">可以排班的人、在職／離職、改名字（排班頁是同一份）</span></span>
+            <span id="setStaffSecBadge" class="set-badge"></span>
+            <i data-lucide="chevron-down" class="set-chev w-5 h-5"></i>
+          </summary>
+          <div class="set-body"><div data-portal-slot="staffRosterCard"></div></div>
+        </details>
         <details id="accountsCard" class="set-sec" style="scroll-margin-top: calc(var(--hdr, 72px) + 16px)">
           <summary class="set-sum">
             <span class="set-ico set-ico--walnut"><i data-lucide="key-round" class="w-5 h-5"></i></span>
@@ -613,7 +640,7 @@
             <i data-lucide="chevron-down" class="set-chev w-5 h-5"></i>
           </summary>
           <div class="set-body">
-            <p class="text-xs text-walnut-500">護理師共用一個帳號，不用在這裡開；護理師名單請到「排班」新增。這裡只開家屬帳號：對方第一次用這個 Email 登入時自己設密碼。</p>
+            <p class="text-xs text-walnut-500">護理師共用一個帳號，不用在這裡開；護理師名單在上面的「護理人員名單」（排班頁也有同一份）。這裡只開家屬帳號：對方第一次用這個 Email 登入時自己設密碼。</p>
             <div class="grid grid-cols-1 md:grid-cols-[1fr_1.4fr_auto] gap-2 bg-walnut-50 p-3 rounded-2xl border border-walnut-200 text-xs">
               <input type="text" id="acName" placeholder="家屬姓名" autocomplete="off" class="min-w-0 p-2.5 border border-walnut-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-plum-300">
               <input type="text" id="acEmail" inputmode="email" placeholder="Email（Gmail 只要打 @ 前面）" autocomplete="off" class="min-w-0 p-2.5 border border-walnut-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-plum-300" onkeydown="if(event.key==='Enter') submitAccountInvite()">
@@ -622,6 +649,19 @@
             </div>
             <div id="accountsList" class="space-y-4"></div>
           </div>
+        </details>
+      </section>
+
+      <section class="space-y-2">
+        <p class="set-group">AI</p>
+        <details id="setAiSec" class="set-sec" data-portal="aiRulesCard">
+          <summary class="set-sum">
+            <span class="set-ico set-ico--plum"><i data-lucide="graduation-cap" class="w-5 h-5"></i></span>
+            <span class="flex-1 min-w-0"><span class="set-title">訓練 AI</span><span class="set-desc">關鍵字 → 回覆內容（AI 智慧照護頁是同一份）</span></span>
+            <span id="setAiSecBadge" class="set-badge"></span>
+            <i data-lucide="chevron-down" class="set-chev w-5 h-5"></i>
+          </summary>
+          <div class="set-body"><div data-portal-slot="aiRulesCard"></div></div>
         </details>
       </section>
     </div>
@@ -674,8 +714,8 @@
 
       <!-- AI 訓練資料庫：培雅可自行新增「關鍵字 → 回覆內容」，讓 AI 對話優先參考這些內容
            分兩種類別：個案專屬（只適用奶奶）／通用護理知識（不限個案，未來可用於教育其他護理人員） -->
-      <div class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
-        <div class="flex items-center justify-between border-b border-walnut-100 pb-2.5 flex-wrap gap-2">
+      <div id="aiRulesCard" class="bg-white rounded-2xl p-5 border border-walnut-300 warm-card space-y-3">
+        <div class="portal-head flex items-center justify-between border-b border-walnut-100 pb-2.5 flex-wrap gap-2">
           <h3 class="text-sm font-bold text-walnut-800 flex items-center gap-1.5"><i data-lucide="graduation-cap" class="w-4 h-4 text-plum-600"></i> 訓練 AI</h3>
           <span class="text-xs bg-plum-50 text-plum-700 px-2 py-0.5 rounded-full font-bold border border-plum-200">關鍵字比對・示範版</span>
         </div>
@@ -694,16 +734,19 @@
             </div>
           </div>
           <div>
-            <label class="text-xs font-bold text-walnut-500">觸發關鍵字（逗號分隔，例如：喜歡,興趣,聊天話題）</label>
+            <label class="text-xs font-bold text-walnut-500">觸發關鍵字（多個用逗號分隔）</label>
             <input type="text" id="newAiRuleTrigger" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1">
           </div>
           <div>
             <label class="text-xs font-bold text-walnut-500">AI 應該回覆的內容</label>
             <textarea id="newAiRuleResponse" rows="2" class="w-full text-xs p-2.5 bg-white border border-walnut-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-plum-300 mt-1"></textarea>
           </div>
-          <button onclick="addAiTrainingRule()" class="bg-plum-600 hover:bg-plum-700 text-white font-bold text-xs py-2.5 rounded-xl warm-card flex items-center justify-center gap-1.5 transition-all">
-            <i data-lucide="brain-circuit" class="w-4 h-4"></i> 新增訓練內容
-          </button>
+          <div class="flex gap-2">
+            <button type="button" id="aiRuleCancelEdit" onclick="cancelAiRuleEdit()" class="hidden flex-1 bg-walnut-100 hover:bg-walnut-200 text-walnut-700 font-bold text-xs py-2.5 rounded-xl transition-all">取消修改</button>
+            <button id="aiRuleSaveBtn" onclick="addAiTrainingRule()" class="flex-[2] bg-plum-600 hover:bg-plum-700 text-white font-bold text-xs py-2.5 rounded-xl warm-card flex items-center justify-center gap-1.5 transition-all">
+              <i data-lucide="brain-circuit" class="w-4 h-4"></i> <span id="aiRuleSaveLabel">新增訓練內容</span>
+            </button>
+          </div>
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-1 flex-wrap" id="aiTrainingFilterBar">
@@ -777,7 +820,7 @@
   <!-- 培雅端的程式，依載入順序排列（後面的檔案會用到前面的） -->
   <script src="js/peiya/core.js?v=8c3eb8ef"></script>
   <script src="js/peiya/side-nav.js?v=e44bcfca"></script>
-  <script src="js/shared/patient-notes.js?v=6e949b95"></script>
+  <script src="js/shared/patient-notes.js?v=543237ba"></script>
   <script src="js/peiya/overview-layout.js?v=d158cbb0"></script>
   <script src="js/peiya/modal.js?v=670aa3b4"></script>
   <script src="js/peiya/overview.js?v=1eecfbc3"></script>
@@ -786,13 +829,14 @@
   <script src="js/peiya/notifications.js?v=2944dc3a"></script>
   <script src="js/peiya/quick-adjust.js?v=dc693e0d"></script>
   <script src="js/peiya/init.js?v=5780c63f"></script>
-  <script src="js/peiya/schedule.js?v=5c591d75"></script>
+  <script src="js/peiya/schedule.js?v=077f025d"></script>
   <script src="js/shared/temp-task.js?v=48f8ce86"></script>
   <script src="js/peiya/temp-tasks.js?v=4953a105"></script>
-  <script src="js/peiya/settings.js?v=c3251b48"></script>
+  <script src="js/peiya/settings.js?v=65436b8c"></script>
+  <script src="js/peiya/settings-portal.js?v=64a71e84"></script>
   <script src="js/peiya/accounts.js?v=90dac301"></script>
   <script src="js/peiya/risks.js?v=4580b4ab"></script>
-  <script src="js/peiya/ai.js?v=12cc4012"></script>
+  <script src="js/peiya/ai.js?v=5aed70de"></script>
   <script src="js/peiya/chat.js?v=e59cee0a"></script>
   <script src="js/peiya/reminders.js?v=b4fc198a"></script>
 </body>

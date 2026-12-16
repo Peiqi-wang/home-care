@@ -89,7 +89,10 @@ function renderAiTrainingRules() {
             <p class="text-walnut-700 leading-snug">${escHtml(r.response)}</p>
             <p class="text-xs text-walnut-400 mt-1">${escHtml(r.createdBy || '培雅')} 於 ${escHtml(r.createdAt)} 訓練</p>
           </div>
-          <button onclick="deleteAiTrainingRule('${escJsAttr(r.id)}')" class="text-walnut-300 hover:text-red-600 flex-shrink-0 p-1" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          <div class="flex flex-shrink-0">
+            <button onclick="editAiTrainingRule('${escJsAttr(r.id)}')" class="text-walnut-300 hover:text-plum-600 p-1" title="修改"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+            <button onclick="deleteAiTrainingRule('${escJsAttr(r.id)}')" class="text-walnut-300 hover:text-red-600 p-1" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
         </div>
       </div>`;
       }).join('');
@@ -103,6 +106,15 @@ function addAiTrainingRule() {
   const categoryInput = document.querySelector('input[name="newAiRuleCategory"]:checked');
   const category = categoryInput ? categoryInput.value : "case";
   if (!trigger || !response) { showToast("請輸入觸發關鍵字與回覆內容"); return; }
+  // 正在修改某一條：直接改那一條，不另外新增
+  if (aiRuleEditingId) {
+    const r = CareMasterDB.aiTrainingRules.find(x => x.id === aiRuleEditingId);
+    if (r) Object.assign(r, { trigger, response, category });
+    cancelAiRuleEdit();
+    renderAiTrainingRules();
+    showToast(r ? "已更新訓練內容" : "這則內容已經被刪除了");
+    return;
+  }
   const now = new Date();
   const createdAt = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
   CareMasterDB.aiTrainingRules.push({ id: "ai" + Date.now(), trigger, response, category, createdAt, createdBy: CareModel.me() || "培雅" });
@@ -112,8 +124,39 @@ function addAiTrainingRule() {
   showToast("已訓練 AI，往後對話符合關鍵字時會優先參考這則內容");
 }
 
+// 目前正在修改的 AI 規則（沒有就是新增模式）
+let aiRuleEditingId = null;
+
+// 把一條 AI 規則帶回上面的表單來修改
+function editAiTrainingRule(id) {
+  const r = CareMasterDB.aiTrainingRules.find(x => x.id === id);
+  if (!r) return;
+  aiRuleEditingId = id;
+  document.getElementById("newAiRuleTrigger").value = r.trigger;
+  document.getElementById("newAiRuleResponse").value = r.response;
+  const radio = document.querySelector(`input[name="newAiRuleCategory"][value="${r.category === "general" ? "general" : "case"}"]`);
+  if (radio) radio.checked = true;
+  document.getElementById("aiRuleSaveLabel").textContent = "儲存修改";
+  document.getElementById("aiRuleCancelEdit").classList.remove("hidden");
+  const t = document.getElementById("newAiRuleTrigger");
+  t.scrollIntoView({ block: "center", behavior: "smooth" });
+  t.focus();
+}
+
+// 取消修改，表單回到新增模式
+function cancelAiRuleEdit() {
+  aiRuleEditingId = null;
+  document.getElementById("newAiRuleTrigger").value = "";
+  document.getElementById("newAiRuleResponse").value = "";
+  const radio = document.querySelector('input[name="newAiRuleCategory"][value="case"]');
+  if (radio) radio.checked = true;
+  document.getElementById("aiRuleSaveLabel").textContent = "新增訓練內容";
+  document.getElementById("aiRuleCancelEdit").classList.add("hidden");
+}
+
 // 刪掉一條 AI 規則
 function deleteAiTrainingRule(id) {
+  if (aiRuleEditingId === id) cancelAiRuleEdit();
   const r = CareMasterDB.aiTrainingRules.find(x => x.id === id);
   CareMasterDB.aiTrainingRules = CareMasterDB.aiTrainingRules.filter(x => x.id !== id);
   renderAiTrainingRules();
