@@ -26,7 +26,7 @@
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
   <script src="js/shared/push.js?v=2d3c7e12"></script>
   <script src="js/shared/care-model.js?v=e8a24539"></script>
-  <link rel="stylesheet" href="css/tw-main.css?v=879513ca">
+  <link rel="stylesheet" href="css/tw-main.css?v=bf471a6c">
   <link rel="stylesheet" href="css/peiya.css?v=e304a857">
 </head>
 
@@ -193,16 +193,7 @@
           <div class="flex flex-wrap items-center gap-1.5"><h3 class="dash-title mr-auto">近期關鍵提醒</h3><span id="pdAlertChips" class="flex flex-wrap gap-1"></span></div>
           <ul id="pdAlertList" class="mt-3 space-y-2 flex-1"></ul>
         </div>
-        <div data-card="decision" data-name="AI 健康判斷" class="ov-card dash-card lg:col-span-7 min-[1500px]:col-span-4 dash-card--rose p-4 flex flex-col">
-          <h3 class="dash-title flex items-center gap-1.5 text-rose-700"><i data-lucide="brain" class="w-4 h-4"></i>AI 健康判斷<span class="dash-demo ml-auto">示意</span></h3>
-          <div class="bg-white/80 rounded-2xl p-4 mt-3 flex-1 flex flex-col gap-4">
-            <div id="pdDecisionNode"></div>
-            <button type="button" onclick="CareModel.discussDecision('pd')" class="mt-auto w-full sm:w-auto sm:self-end sm:px-8 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-red-500 hover:from-rose-600 hover:to-red-600 text-white text-xs font-bold shadow-md flex items-center justify-center gap-1 transition-colors">
-              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> 和護理師討論
-            </button>
-          </div>
-        </div>
-        <div data-card="notes" data-name="病人備註" class="ov-card dash-card lg:col-span-5 min-[1500px]:col-span-4 p-4 flex flex-col">
+        <div data-card="notes" data-name="病人備註" class="ov-card dash-card lg:col-span-12 min-[1500px]:col-span-4 p-4 flex flex-col">
           <div class="flex items-center gap-2">
             <h3 class="dash-title flex items-center gap-1.5 text-amber-700"><i data-lucide="notebook-pen" class="w-4 h-4"></i>病人備註</h3>
             <span id="pdNotesCount" class="text-xs font-bold text-walnut-400"></span>
@@ -245,6 +236,22 @@
             <span class="dash-demo">示意</span>
           </div>
           <ul id="pdRiskList" class="mt-3 space-y-2.5 text-xs flex-1"></ul>
+        </div>
+        <div data-card="decision" data-name="AI 健康判斷" class="ov-card dash-card lg:col-span-7 min-[1500px]:col-span-4 dash-card--rose p-4 flex flex-col">
+          <h3 class="dash-title flex items-center gap-1.5 text-rose-700"><i data-lucide="brain" class="w-4 h-4"></i>AI 健康判斷<span class="dash-demo ml-auto">示意</span></h3>
+          <div class="bg-white/80 rounded-2xl p-4 mt-3 flex-1 flex flex-col gap-4">
+            <div id="pdDecisionNode"></div>
+            <button type="button" onclick="CareModel.discussDecision('pd')" class="mt-auto w-full sm:w-auto sm:self-end sm:px-8 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-red-500 hover:from-rose-600 hover:to-red-600 text-white text-xs font-bold shadow-md flex items-center justify-center gap-1 transition-colors">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> 和護理師討論
+            </button>
+          </div>
+        </div>
+        <div data-card="handover" data-name="AI 智慧交班總結" class="ov-card dash-card lg:col-span-5 min-[1500px]:col-span-12 dash-card--violet p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="dash-title flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4 text-plum-600"></i> AI 智慧交班總結</h3>
+            <button onclick="switchAdminTab('tab-ai')" class="dash-link">前往 AI 智慧照護 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <p class="text-xs text-walnut-700 whitespace-pre-line leading-relaxed bg-white/80 p-3 rounded-xl border border-plum-100" id="overviewAiSummaryBox"></p>
         </div>
         <div data-card="vitals" data-name="生命徵象與體液平衡" class="ov-card dash-card col-span-full p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-walnut-100 pb-2.5">
@@ -299,16 +306,9 @@
             <div class="space-y-2" id="overviewNurseNoteBox"></div>
           </div>
         </div>
-        <div data-card="handover" data-name="AI 智慧交班總結" class="ov-card dash-card lg:col-span-7 xl:col-span-8 dash-card--violet p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="dash-title flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4 text-plum-600"></i> AI 智慧交班總結</h3>
-            <button onclick="switchAdminTab('tab-ai')" class="dash-link">前往 AI 智慧照護 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
-          </div>
-          <p class="text-xs text-walnut-700 whitespace-pre-line leading-relaxed bg-white/80 p-3 rounded-xl border border-plum-100" id="overviewAiSummaryBox"></p>
-        </div>
-        <div data-card="actions" data-name="快速行動" class="ov-card dash-card lg:col-span-5 xl:col-span-4 p-4">
+        <div data-card="actions" data-name="快速行動" class="ov-card dash-card col-span-full p-4">
           <h3 class="dash-title">快速行動</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 min-[1360px]:grid-cols-3 gap-2.5 mt-3">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mt-3">
             <button type="button" class="dash-action" onclick="openAssignTask()"><i data-lucide="list-plus" class="w-4 h-4 text-plum-600"></i>指定待辦</button>
             <button type="button" class="dash-action" onclick="switchAdminTab('tab-carelog')"><i data-lucide="clipboard-list" class="w-4 h-4 text-blue-500"></i>護理紀錄</button>
             <button type="button" class="dash-action" onclick="switchAdminTab('tab-schedule')"><i data-lucide="calendar-range" class="w-4 h-4 text-amber-500"></i>排班</button>
@@ -750,7 +750,7 @@
   <script src="js/peiya/core.js?v=8c3eb8ef"></script>
   <script src="js/peiya/side-nav.js?v=e44bcfca"></script>
   <script src="js/shared/patient-notes.js?v=349adc23"></script>
-  <script src="js/peiya/overview-layout.js?v=a23ac31b"></script>
+  <script src="js/peiya/overview-layout.js?v=d158cbb0"></script>
   <script src="js/peiya/modal.js?v=670aa3b4"></script>
   <script src="js/peiya/overview.js?v=1eecfbc3"></script>
   <script src="js/peiya/overview-vitals.js?v=0104a121"></script>

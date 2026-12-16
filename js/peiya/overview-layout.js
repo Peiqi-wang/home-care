@@ -5,7 +5,7 @@
  * 順序存在 CareMasterDB.overviewLayout（登入後存資料庫 option_lists 的 overviewLayout，換裝置也一樣）。
  */
 const OverviewLayout = (() => {
-  const LAYOUT_VER = "v3";   // 預設順序大改時換版本號，之前存的舊順序就不套用（v2：病人資料移到最前面；v3：返診卡換成病人備註）
+  const LAYOUT_VER = "v4";   // 預設順序大改時換版本號，之前存的舊順序就不套用（v2：病人資料移到最前面；v3：返診卡換成病人備註；v4：AI 卡片排在一起）
   const HOLD_MS = 800;       // 按住多久進入編輯
   const MOVE_CANCEL = 10;    // 按住時手指移動超過幾 px 就當成捲動，不進入編輯
   let editing = false, holdTimer = null, holdStart = null, drag = null, defaultOrder = [];

@@ -30,7 +30,7 @@
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
   <script src="js/shared/push.js?v=2d3c7e12"></script>
   <script src="js/shared/care-model.js?v=e8a24539"></script>
-  <link rel="stylesheet" href="css/tw-main.css?v=879513ca">
+  <link rel="stylesheet" href="css/tw-main.css?v=bf471a6c">
   <link rel="stylesheet" href="css/nurse.css?v=0897bea2">
 </head>
 
@@ -258,8 +258,53 @@
         </div>
       </div>
 
-      <!-- 第一列：AI 風險總覽／風險預警／關鍵提醒／返診 -->
-      <div class="grid grid-cols-1 md:grid-cols-2 min-[1360px]:grid-cols-4 gap-4">
+      <!-- 第一列：病人（基本資料／近期關鍵提醒／病人備註） -->
+      <div class="grid grid-cols-1 md:grid-cols-2 min-[1360px]:grid-cols-12 gap-4">
+
+        <div class="dash-card p-4 min-[1360px]:col-span-3 flex flex-col">
+          <div class="flex items-center justify-between gap-2"><h3 class="dash-title">病人基本資料</h3><span class="text-xs text-walnut-400 whitespace-nowrap">由培雅填寫</span></div>
+          <div class="flex flex-col items-center mt-3">
+            <span class="w-24 h-24 rounded-full bg-gradient-to-br from-honey-100 to-plum-100 border-4 border-white shadow-md flex items-center justify-center">
+              <svg viewBox="0 0 64 64" class="w-16 h-16" aria-hidden="true">
+                <circle cx="32" cy="26" r="13" fill="#F5D6C6"/>
+                <path d="M18 24c0-9 6-14 14-14s14 5 14 14c-2-5-6-7-14-7s-12 2-14 7z" fill="#C9CED8"/>
+                <circle cx="27" cy="27" r="1.4" fill="#5B4B44"/><circle cx="37" cy="27" r="1.4" fill="#5B4B44"/>
+                <path d="M28 32c2 2 6 2 8 0" stroke="#B9786B" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                <path d="M12 60c2-11 10-16 20-16s18 5 20 16z" fill="#7FA6C9"/>
+              </svg>
+            </span>
+            <p class="text-xl font-extrabold text-walnut-900 mt-2" id="dashPatientName2">—</p>
+            <p class="text-xs text-walnut-500 font-bold">床號 <span id="dashPatientBed">—</span></p>
+          </div>
+          <dl class="mt-3 space-y-1.5 text-xs text-walnut-600 flex-1">
+            <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">照護等級：</dt><dd class="font-bold" id="dashCareLevel">—</dd></div>
+            <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">管路：</dt><dd class="font-bold" id="dashTubes">—</dd></div>
+            <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">傷口：</dt><dd class="font-bold" id="dashWounds">—</dd></div>
+            <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">照護主管：</dt><dd class="font-bold" id="dashSupervisor">—</dd></div>
+            <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">值班護理師：</dt><dd class="font-bold" id="dashOnDuty">—</dd></div>
+            <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">下次返診：</dt><dd class="font-bold text-blue-700" id="dashNextVisit">—</dd></div>
+          </dl>
+          <button type="button" onclick="switchMainTab('tab-history')" class="mt-3 w-full py-1.5 rounded-full border border-honey-300 text-honey-700 text-xs font-bold hover:bg-honey-50 transition-colors">查看完整病歷</button>
+        </div>
+
+        <div class="dash-card p-4 min-[1360px]:col-span-5 flex flex-col">
+          <div class="flex flex-wrap items-center gap-1.5"><h3 class="dash-title mr-auto">近期關鍵提醒</h3><span id="dashAlertChips" class="flex flex-wrap gap-1"></span></div>
+          <ul id="dashAlertList" class="mt-3 space-y-2 flex-1"></ul>
+        </div>
+
+        <div class="dash-card p-4 md:col-span-2 min-[1360px]:col-span-4 flex flex-col">
+          <div class="flex items-center gap-2">
+            <h3 class="dash-title flex items-center gap-1.5 text-amber-700"><i data-lucide="notebook-pen" class="w-4 h-4"></i>病人備註</h3>
+            <span id="dashNotesCount" class="text-xs font-bold text-walnut-400"></span>
+            <button type="button" onclick="PatientNotes.openForm('dash')" class="ml-auto text-xs font-bold text-plum-700 bg-plum-50 hover:bg-plum-100 border border-plum-200 px-2.5 py-1 rounded-full whitespace-nowrap"><i data-lucide="plus" class="w-4 h-4 inline-block align-[-3px]"></i> 新增</button>
+          </div>
+          <div id="dashNotesForm" class="hidden mt-3"></div>
+          <ul id="dashNotesList" class="mt-3 space-y-2 flex-1 overflow-y-auto max-h-80"></ul>
+        </div>
+      </div>
+
+      <!-- 第二列：AI 分析放一起（健康風險總覽／風險預警／健康判斷） -->
+      <div class="grid grid-cols-1 md:grid-cols-2 min-[1360px]:grid-cols-3 gap-4">
 
         <div class="dash-card dash-card--violet p-4">
           <div class="flex items-center justify-between">
@@ -298,61 +343,7 @@
           <ul id="dashRiskList" class="mt-3 space-y-2.5 text-xs flex-1"></ul>
         </div>
 
-        <div class="dash-card p-4 flex flex-col">
-          <div class="flex flex-wrap items-center gap-1.5"><h3 class="dash-title mr-auto">近期關鍵提醒</h3><span id="dashAlertChips" class="flex flex-wrap gap-1"></span></div>
-          <ul id="dashAlertList" class="mt-3 space-y-2 flex-1"></ul>
-        </div>
-
-        <div class="dash-card p-4 flex flex-col">
-          <div class="flex items-center gap-2">
-            <h3 class="dash-title flex items-center gap-1.5 text-amber-700"><i data-lucide="notebook-pen" class="w-4 h-4"></i>病人備註</h3>
-            <span id="dashNotesCount" class="text-xs font-bold text-walnut-400"></span>
-            <button type="button" onclick="PatientNotes.openForm('dash')" class="ml-auto text-xs font-bold text-plum-700 bg-plum-50 hover:bg-plum-100 border border-plum-200 px-2.5 py-1 rounded-full whitespace-nowrap"><i data-lucide="plus" class="w-4 h-4 inline-block align-[-3px]"></i> 新增</button>
-          </div>
-          <div id="dashNotesForm" class="hidden mt-3"></div>
-          <ul id="dashNotesList" class="mt-3 space-y-2 flex-1 overflow-y-auto max-h-80"></ul>
-        </div>
-      </div>
-
-      <!-- 第二列：病人基本資料／生理數據概覽／AI 決策節點 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-
-        <div class="dash-card p-4 lg:col-span-3 min-[1360px]:col-span-2 flex flex-col">
-          <div class="flex items-center justify-between gap-2"><h3 class="dash-title">病人基本資料</h3><span class="text-xs text-walnut-400 whitespace-nowrap">由培雅填寫</span></div>
-          <div class="flex flex-col items-center mt-3">
-            <span class="w-24 h-24 rounded-full bg-gradient-to-br from-honey-100 to-plum-100 border-4 border-white shadow-md flex items-center justify-center">
-              <svg viewBox="0 0 64 64" class="w-16 h-16" aria-hidden="true">
-                <circle cx="32" cy="26" r="13" fill="#F5D6C6"/>
-                <path d="M18 24c0-9 6-14 14-14s14 5 14 14c-2-5-6-7-14-7s-12 2-14 7z" fill="#C9CED8"/>
-                <circle cx="27" cy="27" r="1.4" fill="#5B4B44"/><circle cx="37" cy="27" r="1.4" fill="#5B4B44"/>
-                <path d="M28 32c2 2 6 2 8 0" stroke="#B9786B" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-                <path d="M12 60c2-11 10-16 20-16s18 5 20 16z" fill="#7FA6C9"/>
-              </svg>
-            </span>
-            <p class="text-xl font-extrabold text-walnut-900 mt-2" id="dashPatientName2">—</p>
-            <p class="text-xs text-walnut-500 font-bold">床號 <span id="dashPatientBed">—</span></p>
-          </div>
-          <dl class="mt-3 space-y-1.5 text-xs text-walnut-600 flex-1">
-            <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">照護等級：</dt><dd class="font-bold" id="dashCareLevel">—</dd></div>
-            <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">管路：</dt><dd class="font-bold" id="dashTubes">—</dd></div>
-            <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">傷口：</dt><dd class="font-bold" id="dashWounds">—</dd></div>
-            <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">照護主管：</dt><dd class="font-bold" id="dashSupervisor">—</dd></div>
-            <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">值班護理師：</dt><dd class="font-bold" id="dashOnDuty">—</dd></div>
-            <div class="flex flex-wrap gap-x-1"><dt class="text-walnut-400 flex-shrink-0">下次返診：</dt><dd class="font-bold text-blue-700" id="dashNextVisit">—</dd></div>
-          </dl>
-          <button type="button" onclick="switchMainTab('tab-history')" class="mt-3 w-full py-1.5 rounded-full border border-honey-300 text-honey-700 text-xs font-bold hover:bg-honey-50 transition-colors">查看完整病歷</button>
-        </div>
-
-        <div class="dash-card p-4 lg:col-span-9 min-[1360px]:col-span-7">
-          <div class="flex items-center justify-between">
-            <h3 class="dash-title">生理數據概覽</h3>
-            <button type="button" onclick="switchMainTab('tab-charts')" class="dash-link">完整圖表 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
-          </div>
-          <div id="dashVitalRange" class="mt-2"></div>
-          <div id="dashVitalGrid" class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3"></div>
-        </div>
-
-        <div class="dash-card dash-card--rose p-4 lg:col-span-12 min-[1360px]:col-span-3 flex flex-col">
+        <div class="dash-card dash-card--rose p-4 md:col-span-2 min-[1360px]:col-span-1 flex flex-col">
           <h3 class="dash-title flex items-center gap-1.5 text-rose-700"><i data-lucide="brain" class="w-4 h-4"></i>AI 健康判斷<span class="dash-demo ml-auto">示意</span></h3>
           <div class="bg-white/80 rounded-2xl p-4 mt-3 flex-1 flex flex-col gap-4">
             <div id="dashDecisionNode"></div>
@@ -361,6 +352,16 @@
             </button>
           </div>
         </div>
+      </div>
+
+      <!-- 第三列：生理數據概覽 -->
+      <div class="dash-card p-4">
+        <div class="flex items-center justify-between">
+          <h3 class="dash-title">生理數據概覽</h3>
+          <button type="button" onclick="switchMainTab('tab-charts')" class="dash-link">完整圖表 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+        </div>
+        <div id="dashVitalRange" class="mt-2"></div>
+        <div id="dashVitalGrid" class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3"></div>
       </div>
 
       <!-- 第四列：趨勢分析／快速行動 -->
