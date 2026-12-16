@@ -27,7 +27,7 @@
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
   <script src="js/shared/push.js?v=a695c179"></script>
   <script src="js/shared/care-model.js?v=cf662806"></script>
-  <link rel="stylesheet" href="css/tw-main.css?v=a094491e">
+  <link rel="stylesheet" href="css/tw-main.css?v=a4333766">
   <link rel="stylesheet" href="css/peiya.css?v=d976793a">
 </head>
 
@@ -65,12 +65,6 @@
       </div>
 
       <div class="flex items-center gap-2.5 flex-shrink-0 ml-auto">
-        <!-- 護理師聊天室：放在右上角按鈕最前面 -->
-        <button type="button" onclick="togglePeiyaChatDrawer()" class="relative h-10 px-3 rounded-2xl bg-plum-600 hover:bg-plum-700 active:scale-95 text-white flex items-center gap-1.5 text-xs font-bold warm-card transition-all" title="護理師通訊" aria-label="護理師通訊">
-          <i data-lucide="message-circle" class="w-[18px] h-[18px]"></i><span class="hidden sm:inline">護理師通訊</span>
-          <span id="peiyaChatUnreadBadge" class="hidden absolute -top-1.5 -right-1.5 bg-red-500 text-white w-5 h-5 rounded-full text-xs flex items-center justify-center font-bold border-2 border-white">0</span>
-        </button>
-
         <a href="nurse.html?admin=1" class="hidden sm:flex items-center gap-1.5 text-xs font-bold text-walnut-500 hover:text-honey-700 bg-white border border-walnut-200 px-3 py-2 rounded-xl warm-card transition-all">
           <i data-lucide="external-link" class="w-3.5 h-3.5"></i> 查看護理師頁面
         </a>
@@ -135,7 +129,7 @@
   <button type="button" id="pnavOpen" onclick="togglePeiyaNav()" aria-label="打開選單" title="打開選單" class="pnav-open"><i data-lucide="chevron-right" class="w-[18px] h-[18px]"></i></button>
 
   <!-- ================= 主內容容器 ================= -->
-  <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 pb-28 flex-1 flex flex-col space-y-4">
+  <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 pb-28 sm:pb-28 flex-1 flex flex-col space-y-4">
 
 
     <!-- ============================================================ -->
@@ -789,7 +783,12 @@
 
   <!-- ================= 14. 護理師聊天室（按鈕在上方標題列，不會擋到畫面內容） ================= -->
 
-  <div id="peiyaChatDrawer" style="top: calc(var(--hdr, 72px) + 8px); max-height: calc(100dvh - var(--hdr, 72px) - 16px)" class="fixed left-3 right-3 sm:left-auto sm:right-6 z-[110] sm:w-96 bg-white rounded-2xl shadow-2xl border border-walnut-200 overflow-hidden flex hidden flex-col">
+  <!-- 護理師聊天室：右下角圓形按鈕，只佔一個小圓，頁面底部有留白，捲到最下面也不會蓋到內容 -->
+  <button type="button" id="peiyaChatFab" onclick="togglePeiyaChatDrawer()" class="fixed bottom-5 right-5 z-[105] w-14 h-14 rounded-full bg-plum-600 hover:bg-plum-700 active:scale-95 text-white flex items-center justify-center shadow-lg ring-4 ring-white/80 transition-all" title="護理師通訊" aria-label="護理師通訊">
+    <i data-lucide="message-circle" class="w-6 h-6"></i>
+    <span id="peiyaChatUnreadBadge" class="hidden absolute -top-1 -right-1 bg-red-500 text-white min-w-[22px] h-[22px] px-1 rounded-full text-xs flex items-center justify-center font-bold border-2 border-white">0</span>
+  </button>
+  <div id="peiyaChatDrawer" style="bottom: 92px; max-height: calc(100dvh - var(--hdr, 72px) - 108px)" class="fixed left-3 right-3 sm:left-auto sm:right-6 z-[110] sm:w-96 bg-white rounded-2xl shadow-2xl border border-walnut-200 overflow-hidden flex hidden flex-col">
     <div class="bg-plum-600 text-white p-3.5 flex justify-between items-center">
       <div class="flex items-center space-x-2 min-w-0">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 flex-shrink-0"></span>
