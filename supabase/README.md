@@ -124,7 +124,7 @@ iPhone／iPad 關著 App 也能在通知列收到：聊天新訊息、生命徵�
 **可以調整的設定**（Edge Functions → Secrets，不設就用預設值）
 | 名稱 | 預設 | 說明 |
 |---|---|---|
-| `AI_MODEL` | `claude-opus-5-5` | 想更省可改 `claude-sonnet-5-5` |
+| `AI_MODEL` | `claude-opus-5-5` | 最準。測試階段想省錢改 `claude-haiku-5-5`（一題約台幣 0.05 元）；中間的是 `claude-sonnet-5-5` |
 | `AI_EFFORT` | `low` | AI 想多深：`low`／`medium`／`high`，越高越準但越貴越慢 |
 | `AI_HOURLY_LIMIT` | `30` | 每個人每小時最多問幾次 |
 

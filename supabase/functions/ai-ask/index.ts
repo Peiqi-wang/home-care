@@ -7,6 +7,8 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 const MODEL = Deno.env.get("AI_MODEL") || "claude-opus-5-5";
 const EFFORT = (Deno.env.get("AI_EFFORT") || "low") as "low" | "medium" | "high";
+// AI 拒答時自動換別的模型重答，只有這幾種模型有（Haiku 沒有，帶了會出錯）
+const HAS_FALLBACK = /^claude-(opus-5|sonnet-5-5|fable-5)/.test(MODEL);
 const HOURLY_LIMIT = Number(Deno.env.get("AI_HOURLY_LIMIT") || 30);
 const MAX_QUESTION = 500;
 const RECORD_CHARS = 30000;   // 最近 24 小時的照護紀錄最多帶這麼多字，控制費用
@@ -173,8 +175,7 @@ Deno.serve(async (req) => {
     const res = await client.beta.messages.create({
       model: MODEL,
       max_tokens: 4000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      ...(HAS_FALLBACK ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
       output_config: { effort: EFFORT },
       system: [
         { type: "text", text: RULES },

@@ -12,6 +12,7 @@
 - AI 回答下面加「這個回答不對，教它」：把問題帶到訓練表單，培雅寫正確內容存起來，之後回答會參考
 - 訓練 AI 的關鍵字改成選填，直接寫一句話就能教
 - AI 還沒設定、網路斷掉或太忙時，自動改用原本的規則回答
+- 模型可以在 Supabase Secrets 用 `AI_MODEL` 換，換成最便宜的 `claude-haiku-5-5` 也能用
 - 新增 `supabase/patches/016-ai-logs.sql`、`supabase/functions/ai-ask/index.ts`，設定步驟寫在 `supabase/README.md`「AI 問答」
 
 ### 培雅頁聊天按鈕回到右下角
