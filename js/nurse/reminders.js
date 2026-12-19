@@ -213,7 +213,7 @@ function checkTimeReminders() {
   refreshDisposalDates();
   CareMasterDB.disposals.forEach(d => {
     if (reminderState.ackedDisposal.has(d.id)) return;
-    if (d.daysLeft <= 1) {
+    if (CareModel.hasDue(d) && d.daysLeft <= 1) {
       reminderState.ackedDisposal.add(d.id);
       newItems.push({
         category: "disposal",
@@ -349,7 +349,7 @@ function getPendingReminderList() {
     list.push({ icon: 'shopping-cart', tone: st.daysLeft <= 1 ? 'red' : 'honey', text: `${s.item}（${st.text}）`, action: () => switchMainTab('tab-handover') });
   });
   refreshDisposalDates();
-  CareMasterDB.disposals.filter(d => d.daysLeft <= 3).forEach(d =>
+  CareMasterDB.disposals.filter(d => CareModel.hasDue(d) && d.daysLeft <= 3).forEach(d =>
     list.push({ icon: 'refresh-cw', tone: d.daysLeft <= 1 ? 'red' : 'honey', text: `${d.name}（${disposalDaysText(d)}）`, action: () => switchMainTab('tab-disposal') }));
   if (chatUnreadCount > 0) {
     list.push({ icon: 'message-circle', tone: 'plum', text: `培雅有 ${chatUnreadCount} 則未讀訊息`, action: () => toggleChatDrawer() });

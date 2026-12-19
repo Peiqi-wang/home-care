@@ -440,13 +440,14 @@
     if (!tubes.length) return;
     const current = tubes.filter(t => !t.removed_on);
     CareMasterDB.disposals = current.map(t => {
-      const hist = tubes.filter(x => x.kind === t.kind).map(x => ({
+      // 還沒設定日期的那筆不算歷史
+      const hist = tubes.filter(x => x.kind === t.kind && x.inserted_on).map(x => ({
         changedAt: `${x.inserted_on} ${localHm(x.created_at)}`, operator: x.staff_name || profileName[x.created_by] || "", note: x.note || "常規更換"
       }));
       return {
         id: t.id, dbId: t.id, name: t.kind, cycle: cycleText(t.change_interval_days),
-        cycleDays: t.change_interval_days, verb: t.verb || "更換", lastDate: t.inserted_on,
-        nextDate: t.next_change_on, daysLeft: null, history: hist
+        cycleDays: t.change_interval_days, verb: t.verb || "更換", lastDate: t.inserted_on || "",
+        nextDate: t.next_change_on || "", daysLeft: null, history: hist
       };
     });
   }
@@ -821,6 +822,14 @@
     for (const d of CareMasterDB.disposals || []) {
       if (!d.dbId || snap.disposals[d.id] === d.lastDate) continue;
       const lastHist = (d.history || [])[d.history.length - 1];
+      // 還沒設定日期的管路：第一次填日期，直接寫在同一筆
+      if (!snap.disposals[d.id]) {
+        const ok = await guarded(`${d.name} 更換日期`, () => q(Cloud.sb.from("tubes").update({
+          inserted_on: d.lastDate, note: (lastHist && lastHist.note) || null, staff_name: staffNameFor(lastHist && lastHist.operator)
+        }).eq("id", d.dbId)));
+        if (ok) snap.disposals[d.id] = d.lastDate;
+        continue;
+      }
       const ok = await guarded(`${d.name} 更換日期`, async () => {
         await q(Cloud.sb.from("tubes").update({ removed_on: d.lastDate }).eq("id", d.dbId));
         const ins = await q(Cloud.sb.from("tubes").insert({

@@ -20,7 +20,7 @@ function refreshOverviewStats() {
   const pendingTasks = CareMasterDB.todayTasks.filter(t => !t.done).length;
   document.getElementById("statPendingTasks").innerText = pendingTasks;
 
-  const soonest = CareMasterDB.disposals.slice().sort((a, b) => a.daysLeft - b.daysLeft)[0];
+  const soonest = CareModel.soonestDisposal();
   document.getElementById("statNextDisposal").innerText = soonest ? `${soonest.name}（${disposalDaysText(soonest)}）` : "—";
 
   document.getElementById("statNotifCount").innerText = getPeiyaNotifications().filter(n => !n.checkedAt).length;

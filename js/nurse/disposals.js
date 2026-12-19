@@ -15,8 +15,8 @@ function disposalDaysText(d) { return CareModel.daysText(d); }
 function renderDisposals() {
   refreshDisposalDates();   // 每次渲染都依今天重新計算
   document.getElementById("disposalGrid").innerHTML = CareMasterDB.disposals.map(d => {
-    const severity = d.daysLeft <= 1 ? 'urgent' : (d.daysLeft <= 3 ? 'warn' : 'ok');
-    const badgeClass = severity === 'urgent' ? 'bg-red-100 text-red-700 border border-red-200' : (severity === 'warn' ? 'bg-honey-100 text-honey-800 border border-honey-200' : 'bg-honey-50 text-honey-700');
+    const severity = !CareModel.hasDue(d) ? 'none' : (d.daysLeft <= 1 ? 'urgent' : (d.daysLeft <= 3 ? 'warn' : 'ok'));
+    const badgeClass = severity === 'none' ? 'bg-walnut-100 text-walnut-500' : severity === 'urgent' ? 'bg-red-100 text-red-700 border border-red-200' : (severity === 'warn' ? 'bg-honey-100 text-honey-800 border border-honey-200' : 'bg-honey-50 text-honey-700');
     const hist = (d.history || []).slice().reverse(); // 最新的排最上面
     const histHtml = hist.length === 0
       ? `<p class="text-xs text-walnut-400 italic px-1">尚無歷史紀錄</p>`
@@ -33,8 +33,8 @@ function renderDisposals() {
         <span class="font-bold px-2 py-0.5 rounded text-xs ${badgeClass}">${escHtml(disposalDaysText(d))}</span>
       </div>
       <div class="text-xs text-walnut-400 space-y-0.5 font-mono">
-        <div>上次更換: ${escHtml(d.lastDate)}</div>
-        <div>預計更換: ${escHtml(d.nextDate)}</div>
+        <div>上次更換: ${escHtml(d.lastDate || "尚未設定")}</div>
+        <div>預計更換: ${escHtml(d.nextDate || "—")}</div>
       </div>
       <button onclick="adjustDisposalDate('${escJsAttr(d.name)}')" class="w-full py-1.5 rounded-lg bg-white border border-walnut-200 text-walnut-600 hover:text-honey-600 font-semibold text-xs">調整更換日期 (重設倒數)</button>
       <button onclick="toggleDisposalHistory('${escJsAttr(d.id)}')" class="w-full flex items-center justify-center gap-1 text-xs text-walnut-400 hover:text-honey-600 font-semibold pt-0.5">

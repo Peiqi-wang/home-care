@@ -319,7 +319,7 @@ create table if not exists public.tubes (
   id                    uuid primary key default gen_random_uuid(),
   patient_id            uuid not null references public.patients(id) on delete cascade,
   kind                  text not null,      -- 例：尿管、鼻胃管、PICC
-  inserted_on           date not null,
+  inserted_on           date,               -- 空的＝還沒設定上次更換日期
   change_interval_days  smallint check (change_interval_days > 0),
   next_change_on        date generated always as (inserted_on + change_interval_days) stored,
   removed_on            date,                 -- 「每 1 週」這種文字由天數算

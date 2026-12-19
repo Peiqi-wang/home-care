@@ -17,7 +17,7 @@ function refreshOverviewStats() {
   setStat("statPendingTasks", pendingTasks);
   setStat("statPeiyaHours", peiyaCount);
   refreshDisposalDates();   // 固定處置頁仍使用同一組重新計算後的結果（保留原本行為）
-  const soonest = CareMasterDB.disposals.slice().sort((a, b) => a.daysLeft - b.daysLeft)[0];
+  const soonest = CareModel.soonestDisposal();
   setStat("statNextDisposal", soonest ? `${soonest.name}（${disposalDaysText(soonest)}）` : "—");
 }
 

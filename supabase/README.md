@@ -24,6 +24,7 @@
 | `patches/017-guide-checks.sql` | 家務打勾存進資料庫：護理師頁「家務」勾了重新整理不會不見、別台裝置也看得到、隔天自動重來（要在 016 之後跑；新建的不用跑；可以重跑） |
 | `patches/018-nurse-can-change-shift.sql` | 培雅排好的班護理師也可以手動改；沒排的時段護理師自己選（拿掉 011 的「護理師不能改」；要在 011 之後跑；新建的不用跑；可以重跑） |
 | `patches/019-backfill-no-push.sql` | 補登以前的資料時，異常的生命徵象不發手機通知（量測時間超過 6 小時前就不通知；要在 007 之後跑；新建的不用跑；可以重跑） |
+| `patches/020-tube-date-optional.sql` | 管路的上次更換日期可以先空著（顯示「尚未設定日期」）；`tools/clear-test-data.sql` 已包含，跑過那個就不用跑（新建的不用跑；可以重跑） |
 | `functions/ai-ask/index.ts` | Supabase Edge Function「ai-ask」：培雅頁「AI 對話」用的真 AI。部署步驟見下面「AI 問答」 |
 | `functions/push/index.ts` | Supabase Edge Function「push」：真正把通知送到手機通知列。部署步驟見下面「手機通知（推播）」 |
 | `tools/shared-nurse-account.sql` | 建立（或改密碼）護理師共用帳號，例如 nurse@gmail.com。把 `CHANGE_ME` 改成密碼再跑；可以重跑 |
@@ -31,7 +32,7 @@
 | `tools/add-admin.sql` | 新增管理者（跟培雅一樣最高權限）：改 Email 後跑一次登記 → 後台 Add user 建帳號 → 再跑一次升成管理者 |
 | `tools/remove-user.sql` | 刪帳號（例如測試帳號）：後台直接刪會失敗時用。測試資料刪掉、還在用的資料改記在培雅名下，再刪帳號；可以重跑 |
 | `tools/reset-demo.sql` | 清空所有病人資料（測試用，帳號保留） |
-| `tools/clear-test-data.sql` | 清掉測試期間的假資料，準備補登真資料：照護紀錄、交班、待辦、聊天、傷口、採購、管路舊紀錄、病人備註、補充資訊、AI 規則。藥膏等選項、藥物、照護指引、人員、排班、帳號、病人資料都留著。**刪了救不回來** |
+| `tools/clear-test-data.sql` | 清掉測試期間的假資料，準備補登真資料：照護紀錄、交班、待辦、聊天、傷口、採購、管路的日期和舊紀錄、病人備註、補充資訊、AI 規則。藥膏等選項、藥物、照護指引、人員、排班、管路種類和週期、帳號、病人資料都留著。**要在網站更新到 12/19 版之後再跑**。**刪了救不回來** |
 
 ## 第一次設定
 1. Supabase 後台左側 **SQL Editor** → New query → 貼上 `schema.sql` 全部內容 → **Run**

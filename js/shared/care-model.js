@@ -68,6 +68,13 @@
   function supervisorName() { return (DB().patient && DB().patient.supervisor) || ""; }
 
   // ---------- 管路與固定處置：下次更換日與剩幾天 ----------
+  // 有算出剩幾天的管路（還沒設定更換日期的不算到期）
+  function hasDue(d) { return !!d && typeof d.daysLeft === "number" && !isNaN(d.daysLeft); }
+  // 最快到期的那一條（沒設定日期的排最後）
+  function soonestDisposal() {
+    const list = (DB().disposals || []).slice().sort((a, b) => (hasDue(a) ? a.daysLeft : 1e9) - (hasDue(b) ? b.daysLeft : 1e9));
+    return list[0] || null;
+  }
   function calcNext(lastDateStr, cycleDays) {
     const last = parseYmd(lastDateStr);
     if (!last || !cycleDays) return { nextDate: "", daysLeft: null };
@@ -88,6 +95,7 @@
     });
   }
   function daysText(d) {
+    if (d && !d.lastDate) return "尚未設定日期";
     if (!d || typeof d.daysLeft !== "number" || isNaN(d.daysLeft)) return "—";
     if (d.daysLeft < 0) return `已逾期 ${-d.daysLeft} 天`;
     if (d.daysLeft === 0) return "今天到期";
@@ -568,7 +576,7 @@
   window.CareModel = {
     ymd, parseYmd, fmtDay, fmtDateTime, esc, avg, lastNum,
     SLOT_KEYS, slotKeyByHour, onDutyNurse, onDutyNow, scheduledNurses, me, meTitle, loggedIn, supervisorName,
-    calcNext, refreshDisposals, daysText, openWounds, currentTubes,
+    calcNext, refreshDisposals, daysText, hasDue, soonestDisposal, openWounds, currentTubes,
     risks, decisionNode, keyAlerts, glucoseSummary,
     V_KEYS, IO_KEYS, IO_ITEMS, dailyValue, ioField, toNum, pureNum, dayStats, todayStats, range, lastDays, ensureRange, addDays, todayDate,
     hasVitals, hasIO, intakeOf, outputOf, rangePicker, rangeBounds,

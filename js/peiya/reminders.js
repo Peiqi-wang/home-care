@@ -94,7 +94,7 @@ function checkPeiyaReminders() {
   });
 
   // 固定處置即將到期
-  CareMasterDB.disposals.filter(d => d.daysLeft <= 1).forEach(d => {
+  CareMasterDB.disposals.filter(d => CareModel.hasDue(d) && d.daysLeft <= 1).forEach(d => {
     if (!peiyaReminderState.ackedDisposal.has(d.id)) {
       peiyaReminderState.ackedDisposal.add(d.id);
       newItems.push({ level: 'important', icon: 'dot-orange', title: `固定處置即將到期：${d.name}`, body: `${disposalDaysText(d)}需${d.verb || '更換'}`, action: () => switchAdminTab('tab-carelog') });
