@@ -24,6 +24,7 @@ function refreshOverviewStats() {
 // 培雅在「指定測量／攝取數值」選了不是今天的日期時，會先存進 CareMasterDB.pendingHourAssignments 排隊，
 // 等 nurse.html 開啟、系統日期正好走到那一天時，這裡把它們真的寫進當天的 hourlyRecords，並從排隊清單移除
 function applyPendingHourAssignmentsForToday() {
+  if (isBackfill()) return false;   // 補登別天時先不套，回到今天會重新套
   if (!CareMasterDB.pendingHourAssignments || CareMasterDB.pendingHourAssignments.length === 0) return false;
   const todayStr = getTodayDateStr();
   const dueList = CareMasterDB.pendingHourAssignments.filter(p => p.date === todayStr);

@@ -9,7 +9,7 @@ function loadHourData(h) {
   const rec = CareMasterDB.hourlyRecords[h];
   if (!rec) return;
 
-  document.getElementById("topSelectedHourText").innerText = `${h}:00`;
+  document.getElementById("topSelectedHourText").innerText = isBackfill() ? `${getRecordDateStr().slice(5).replace("-", "/")} ${h}:00` : `${h}:00`;
   document.getElementById("formTitleHour").innerText = `${h}:00`;
   
   // 這個小時所屬的「當日紀錄人員時段」與該時段上班護理師（不是班別）

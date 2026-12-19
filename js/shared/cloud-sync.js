@@ -285,6 +285,9 @@
 
   // ===== 載入全部資料 =====
   const PID = () => Cloud.patient.id;
+  // 照護登錄正在看哪一天（null＝今天；補登以前的資料時才是別天）
+  let recordDay = null;
+  const recDay = () => recordDay || todayStr();
   // 後台設定只剩這兩項；IV／症狀選項在 option_lists、培雅的藥在 medication_orders、培雅的電話在 staff_roster
   const CONFIG_FIELDS = ["aiTrainingRules", "milkNote"];
   const profileName = {};   // uuid → 顯示名稱
@@ -334,19 +337,28 @@
     // ---- 今天的每小時紀錄；其他天的紀錄等頁面程式載完再整理成歷史紀錄（applyHistoryRows） ----
     blankHourRecords();
     blankRec = clone(DB.hourlyRecords["00"] || null);
-    const today = todayStr();
+    const today = todayStr(), recD = recDay();
     const past = [];
+    // 補登的那天比一個月還早，另外抓那一天的紀錄
+    if (recD < ymd(new Date(since31))) {
+      const dayRows = await q(sb.from("care_records").select("id, item_key, performed_at, data, created_by, created_at")
+        .eq("patient_id", pid).is("voided_at", null).gte("performed_at", new Date(`${recD}T00:00:00`).toISOString())
+        .lt("performed_at", new Date(new Date(`${recD}T00:00:00`).getTime() + 864e5).toISOString()).order("created_at"));
+      careRows.push(...dayRows);
+    }
     careRows.forEach(r => {
       const d = new Date(r.performed_at);
       const dateStr = ymd(d), hh = pad(d.getHours());
-      if (dateStr === today) {
+      // 補登時，那一天的紀錄放進時段，也照樣放進歷史紀錄
+      if (dateStr !== today) past.push(r);
+      if (dateStr === recD) {
         const rec = DB.hourlyRecords[hh];
         if (rec && ITEM_FIELDS[r.item_key]) {
           applyItem(rec, r.item_key, (r.data && r.data.rec) || {});
           setOperator(rec, r.item_key, r.created_by, r.data && r.data.by);
           if (r.item_key !== "_hour") rec.isCompleted = true;
         }
-      } else past.push(r);
+      }
     });
     DB.historyByDate = {};
     pendingHistory = past;
@@ -666,13 +678,14 @@
 
   // ---- 每小時照護紀錄 ----
   async function syncItems() {
-    const DB = CareMasterDB, today = todayStr();
+    const DB = CareMasterDB, day = recDay();
+    const tag = recordDay ? `${day.slice(5).replace("-", "/")} ` : "";
     for (const h of Object.keys(DB.hourlyRecords)) {
       const rec = DB.hourlyRecords[h];
       for (const k of ITEM_KEYS) {
         const key = `${h}|${k}`, now = itemSnapshot(rec, k);
         if (snap.items[key] === now) continue;
-        const ok = await guarded(k === "_hour" ? `${h}:00` : `${h}:00 ${itemLabel(k)}`, () => persistItem(today, h, k, rec));
+        const ok = await guarded(k === "_hour" ? `${tag}${h}:00` : `${tag}${h}:00 ${itemLabel(k)}`, () => persistItem(day, h, k, rec));
         if (ok) { snap.items[key] = now; scheduleDerivedRefresh(); }
       }
     }
@@ -683,12 +696,25 @@
     clearTimeout(derivedTimer);
     derivedTimer = setTimeout(async () => {
       try {
+        if (recordDay) { await refreshBackfillDay(recordDay); return; }
         const vitals = await q(Cloud.sb.from("vitals").select("measured_at, bt, hr, rr, spo2, sbp, dbp, glucose, insulin_units")
           .eq("patient_id", PID()).gte("measured_at", dayStartIso(0)).lt("measured_at", dayStartIso(1)).order("measured_at"));
         buildChartData(vitals);
         callAll(["renderCharts", "renderMonthlyTable", "renderDashboard", "renderOverviewVitals", "renderPeiyaDashboard", "renderRiskAlerts", "renderGlucoseAnalysis"]);
       } catch (e) { console.warn("[cloud] 圖表更新失敗：", e.message); }
     }, 1500);
+  }
+  // 補登存了以前的紀錄：重抓那一天的量測和進出量，圖表、月表的那一天跟著更新
+  async function refreshBackfillDay(ds) {
+    const from = new Date(`${ds}T00:00:00`), to = new Date(from.getTime() + 864e5);
+    const [vitals, io] = await Promise.all([
+      q(Cloud.sb.from("vitals").select("measured_at, bt, hr, rr, spo2, sbp, dbp, glucose, insulin_units")
+        .eq("patient_id", PID()).gte("measured_at", from.toISOString()).lt("measured_at", to.toISOString())),
+      q(Cloud.sb.from("intake_output").select("occurred_at, kind, amount_ml")
+        .eq("patient_id", PID()).gte("occurred_at", from.toISOString()).lt("occurred_at", to.toISOString()))
+    ]);
+    delete CareMasterDB.daily[ds];
+    mergeDaily(vitals, io);
   }
   // 照護項目的中文名稱
   function itemLabel(k) {
@@ -1585,6 +1611,21 @@
     } catch (e) { console.error(e); }
   }
   Cloud.reloadAll = () => remoteReload();
+  // 照護登錄換日期（補登）：先把還沒存的送出去，再載入那一天的紀錄；回到今天就整份重抓
+  Cloud.isBackfill = () => !!recordDay;
+  Cloud.recordDate = () => recDay();
+  Cloud.setRecordDate = async ds => {
+    await tick();
+    if (hasUnsynced() || offlineCount()) throw new Error("還有紀錄沒存上雲端，等存好再換日期");
+    recordDay = ds && ds !== todayStr() ? ds : null;
+    await loadAll();
+    applyHistoryRows();
+    applySupplementNotes();
+    if (PAGE === "nurse.html" && !recordDay) callAll(["applyPendingHourAssignmentsForToday"]);
+    takeSnapshots();
+    markAppliedAssignments();
+    refreshAllViews();
+  };
   // 給其他共用程式（例如病人備註）用：值班護理師署名、帳號 id 換名字、記下「剛剛是自己寫的」
   Cloud.staffNameFor = staffNameFor;
   Cloud.nameOf = id => profileName[id] || "";

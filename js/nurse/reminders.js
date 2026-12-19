@@ -132,6 +132,7 @@ const TURN_REMINDER_MINUTES = 120;   // 翻身提醒門檻：兩小時
 
 // 每 20 秒跑一次，看有沒有該提醒的事
 function checkTimeReminders() {
+  if (isBackfill()) return;   // 補登以前的資料時，時段裡是別天的紀錄，不跳提醒
   const now = new Date();
   const hh = now.getHours().toString().padStart(2, "0");
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
@@ -336,7 +337,7 @@ function getPendingReminderList() {
   // 本時段尚未完成的照護項目：只要實際紀錄還沒保存就一直留在提醒中心
   const nowForBell = new Date();
   const hhForBell = nowForBell.getHours().toString().padStart(2, "0");
-  getHourPendingCareItems(hhForBell, nowForBell).forEach(item =>
+  if (!isBackfill()) getHourPendingCareItems(hhForBell, nowForBell).forEach(item =>
     list.push({ icon: 'alarm-clock', tone: 'red', text: `${hhForBell}:00 ${item.label}`,
                 action: () => { switchMainTab('tab-record'); jumpToHour(hhForBell); } }));
   const todayStrForBell = getTodayDateStr();

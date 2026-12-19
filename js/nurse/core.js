@@ -86,6 +86,7 @@ function getTodayDateStr() {
 
 // 9. 頁籤切換
 function switchMainTab(tabId) {
+  if (typeof leaveBackfillIfNeeded === "function") leaveBackfillIfNeeded(tabId);
   ['tab-dashboard', 'tab-record', 'tab-handover', 'tab-disposal', 'tab-charts', 'tab-monthly', 'tab-preview', 'tab-history', 'tab-care-guide'].forEach(id => {
     document.getElementById(id).classList.add('hidden');
     document.getElementById(`btn-${id}`).className = "flex-shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-walnut-600 font-bold border border-transparent hover:border-honey-200 hover:bg-honey-50 hover:text-honey-700 flex items-center gap-1.5 transition-all";

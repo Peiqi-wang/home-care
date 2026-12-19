@@ -26,11 +26,11 @@
   <script src="js/shared/icons.js?v=bb46f5dc"></script>
   <script src="js/shared/demo-data.js?v=5a70573d"></script>
   <script src="js/shared/offline-queue.js?v=00f3a38d"></script>
-  <script src="js/shared/cloud-sync.js?v=d17c35ce"></script>
+  <script src="js/shared/cloud-sync.js?v=eb9b9407"></script>
   <script src="js/shared/session-guard.js?v=7d577d0a"></script>
   <script src="js/shared/push.js?v=a695c179"></script>
   <script src="js/shared/care-model.js?v=cf662806"></script>
-  <link rel="stylesheet" href="css/tw-main.css?v=c3ef4427">
+  <link rel="stylesheet" href="css/tw-main.css?v=b6a2ebc9">
   <link rel="stylesheet" href="css/nurse.css?v=02a916fd">
 </head>
 
@@ -392,7 +392,18 @@
     <!-- 照護紀錄 -->
     <div id="tab-record" class="hidden space-y-4 fade-anim">
 
-      <!-- 護理紀錄頁上方的日期導覽列已移除（歷史資料主功能與歷史日曆不受影響，jumpToAdjacentDay() 保留供其他地方使用） -->
+      <!-- 紀錄日期：平常是今天；選以前的日期就是補登，存的紀錄記在那一天 -->
+      <div id="recordDateBar" class="bg-white rounded-2xl px-4 py-3 border border-walnut-300 warm-card flex flex-wrap items-center gap-2">
+        <i data-lucide="calendar-days" class="w-4 h-4 text-honey-600 flex-shrink-0"></i>
+        <span class="text-xs font-bold text-walnut-700">紀錄日期</span>
+        <input type="date" id="recordDateInput" onchange="changeRecordDate(this.value)"
+          class="text-xs font-mono font-bold text-walnut-800 bg-white border border-walnut-300 rounded-lg px-2 py-1.5 focus:outline-none focus:border-honey-400">
+        <span id="recordDateHint" class="text-xs text-walnut-400">今天的紀錄；要補登以前的資料，選以前的日期</span>
+        <button type="button" id="recordDateTodayBtn" onclick="changeRecordDate('')"
+          class="hidden ml-auto whitespace-nowrap text-xs font-bold text-white bg-honey-600 hover:bg-honey-700 px-3 py-1.5 rounded-lg flex items-center gap-1">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> 回到今天
+        </button>
+      </div>
 
       <!-- 24H 時間軸選單 (00:00 在最前面，左右預留 padding 避免箭頭遮擋) -->
       <div class="bg-white rounded-2xl p-4 border border-walnut-300 warm-card">
@@ -1748,17 +1759,18 @@
   </div>
 
   <!-- 護理師端的程式，依載入順序排列（後面的檔案會用到前面的） -->
-  <script src="js/nurse/core.js?v=d2901ec7"></script>
+  <script src="js/nurse/core.js?v=be75fd63"></script>
   <script src="js/nurse/modal.js?v=4738eaa9"></script>
   <script src="js/nurse/care-items.js?v=367b627b"></script>
   <script src="js/nurse/duty-staff.js?v=cfa7ce43"></script>
   <script src="js/nurse/timeline.js?v=7240859d"></script>
-  <script src="js/nurse/load-hour.js?v=be4e0825"></script>
+  <script src="js/nurse/load-hour.js?v=93b5431f"></script>
   <script src="js/nurse/form-intake.js?v=932ba42e"></script>
   <script src="js/nurse/form-body.js?v=02749358"></script>
   <script src="js/nurse/save-status.js?v=7b17b76c"></script>
-  <script src="js/nurse/exec-time.js?v=ab51e4ca"></script>
-  <script src="js/nurse/save-record.js?v=b49f1ac7"></script>
+  <script src="js/nurse/exec-time.js?v=bfb8de6d"></script>
+  <script src="js/nurse/save-record.js?v=55c2fa0d"></script>
+  <script src="js/nurse/backfill.js?v=cfad18f2"></script>
   <script src="js/shared/temp-task.js?v=48f8ce86"></script>
   <script src="js/nurse/admin-panel.js?v=e0815029"></script>
   <script src="js/nurse/wounds.js?v=79215492"></script>
@@ -1768,12 +1780,12 @@
   <script src="js/nurse/disposals.js?v=9512a833"></script>
   <script src="js/nurse/monthly-table.js?v=9a7b58be"></script>
   <script src="js/nurse/preview.js?v=4f72491a"></script>
-  <script src="js/nurse/history.js?v=844a8b14"></script>
+  <script src="js/nurse/history.js?v=86093730"></script>
   <script src="js/nurse/charts.js?v=5075ee11"></script>
   <script src="js/nurse/doctor-report.js?v=cf2069be"></script>
   <script src="js/nurse/chat.js?v=7d6c92f0"></script>
-  <script src="js/nurse/reminders.js?v=da6e5aa6"></script>
-  <script src="js/nurse/init.js?v=49f8d032"></script>
+  <script src="js/nurse/reminders.js?v=c60d038c"></script>
+  <script src="js/nurse/init.js?v=3c3d71a1"></script>
   <script src="js/nurse/side-nav.js?v=200f8833"></script>
   <script src="js/nurse/dashboard.js?v=1f181cd1"></script>
   <script src="js/shared/patient-notes.js?v=543237ba"></script>

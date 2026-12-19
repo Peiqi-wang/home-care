@@ -38,8 +38,8 @@ function saveSingleItem(itemKey) {
     return;
   }
 
-  // 執行護理師看這筆紀錄的時間
-  const nurse = getNurseForHour(activeHour);
+  // 執行護理師看這筆紀錄的時間；補登以前的資料，記現在在補登的人
+  const nurse = isBackfill() ? getNurseForNow() : getNurseForHour(activeHour);
   const rec = CareMasterDB.hourlyRecords[activeHour];
   const wasCompleted = rec.isCompleted;
   rec.isCompleted = true;
@@ -231,7 +231,7 @@ function saveSingleItem(itemKey) {
       // 這次換藥視為一筆紀錄：更新各傷口使用的藥膏（可複選），並往歷史陣列新增一筆（不覆蓋舊紀錄）
       // 換藥時間以護理師在卡片中選擇的「本次換藥時間」為準
       const time = getRecordExecTime(activeHour, "woundExecTime");
-      const date = getTodayDateStr();
+      const date = getRecordDateStr();
       const applied = [];
       // 只處理目前顯示中且未癒合的傷口；已癒合的不再新增塗藥紀錄
       getVisibleWounds().filter(w => w.status !== "已癒合").forEach(w => {

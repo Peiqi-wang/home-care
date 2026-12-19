@@ -46,7 +46,7 @@ function fillExecTime(id, saved, hour) {
   const input = document.getElementById(id);
   if (!input) return;
   const box = input.closest(".exec-time-field");
-  const isNowHour = hour === String(new Date().getHours()).padStart(2, "0");
+  const isNowHour = !isBackfill() && hour === String(new Date().getHours()).padStart(2, "0");
   if (saved) { input.value = saved; if (box) box.dataset.follow = ""; return; }
   input.value = isNowHour ? nowHm() : `${hour}:00`;
   if (box) box.dataset.follow = isNowHour ? "1" : "";

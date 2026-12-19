@@ -1084,6 +1084,8 @@ language plpgsql security definer set search_path = public as $$
 declare v record; msgs text[] := '{}'; hh text;
 begin
   if new.voided_at is not null or new.item_key not in ('vitals', 'sugar') then return null; end if;
+  -- 補登以前的資料（量測時間超過 6 小時前）不通知
+  if new.performed_at < now() - interval '6 hours' then return null; end if;
   select * into v from public.vitals where care_record_id = new.id;
   if not found then return null; end if;
   if v.bt >= 39 then msgs := msgs || ('體溫 ' || v.bt || '°C 過高'); end if;

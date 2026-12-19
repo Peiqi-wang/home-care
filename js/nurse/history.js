@@ -54,7 +54,7 @@ function notifyParentCareEdit(icon, title, detail, actor) {
 // 存紀錄時順便記一筆到歷史
 function appendCareHistory(rec, itemKey) {
   if (!rec) return;
-  const date = getTodayDateStr();
+  const date = getRecordDateStr();
   // itemKey 與 buildRecordEntries() 產生的 itemKey 一致（按摩＝belly、水腫＝edema）
   const keys = [itemKey === "note" ? "note" : itemKey];
   buildRecordEntries(rec)
